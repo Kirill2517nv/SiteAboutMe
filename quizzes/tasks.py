@@ -325,8 +325,9 @@ def update_user_answer_from_submission(submission):
             # выводится из question.points. У самостоятельной попытка одна,
             # поэтому сумма по её ответам – и есть итог работы.
             total_score = sum(
-                answer.score if answer.score is not None
-                else (answer.question.points if answer.is_correct else 0)
+                (answer.score if answer.score is not None
+                 else (answer.question.points if answer.is_correct else 0))
+                + (answer.teacher_points or 0)  # листок самостоятельной
                 for answer in UserAnswer.objects
                 .filter(user_result=user_result)
                 .select_related('question')

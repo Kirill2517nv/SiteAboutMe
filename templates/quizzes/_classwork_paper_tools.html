@@ -1,0 +1,62 @@
+{% load textbook_tags %}
+{% comment %}
+Работа с листком (quiz.classwork_manual_points > 0): калькулятор и обозначения
+в правой колонке страницы работы. Колонка прилипает к экрану, поэтому при
+длинном условии калькулятор и буквы остаются на виду – листать вверх не надо.
+Обозначения – описание работы (Quiz.description) до строки «---», после неё –
+правила записи, их страница ставит слева под номерами задач. Всё – чтобы все писали формулы
+одними буквами; калькулятор – static/js/paper-calc.js, вместо системного:
+другое окно засчиталось бы уходом со страницы.
+{% endcomment %}
+<style>
+    /* Таблица обозначений: рамка у каждой ячейки, чтобы строки не сливались;
+       кегль ячеек – 12px, ступень шкалы для таблиц, колонка узкая. */
+    .paper-legend table { width: 100%; border-collapse: collapse; margin: 0.5rem 0 0.75rem; font-size: 12px; line-height: 1.35; }
+    .paper-legend th, .paper-legend td { border: 1px solid #d1d5db; padding: 0.25rem 0.5rem; vertical-align: middle; text-align: left; }
+    .paper-legend th { background: #f3f4f6; font-weight: 600; }
+    .paper-legend td:first-child, .paper-legend td:last-child { white-space: nowrap; }
+    .paper-legend p { margin: 0 0 0.5rem; }
+    .paper-legend ol { margin: 0 0 0.5rem; padding-left: 1.25rem; }
+    html.dark .paper-legend th, html.dark .paper-legend td { border-color: #475569; }
+    html.dark .paper-legend th { background: #1e293b; }
+</style>
+<div class="space-y-3">
+    <div x-data="paperCalc()" class="bg-white dark:bg-slate-800 rounded-xl border border-gray-100 dark:border-slate-700 p-3">
+        <input x-ref="calcInput" x-model="calcExpr" @keydown.enter.prevent="calcRun()"
+               type="text" inputmode="decimal" autocomplete="off" spellcheck="false"
+               placeholder="Калькулятор: 2^10 * 8 / 1024"
+               class="w-full px-3 py-2 rounded-lg border border-gray-200 dark:border-slate-600 bg-white dark:bg-slate-900 text-gray-900 dark:text-white font-mono text-base">
+        <p class="mt-1 text-xs text-red-600 dark:text-red-400" x-show="calcError" x-text="calcError" x-cloak></p>
+
+        <div class="mt-2 grid grid-cols-6 gap-1 text-sm font-medium">
+            <template x-for="key in ['7','8','9','÷','(',')','4','5','6','×','^','log₂(','1','2','3','−','⌈','⌉','0',',','+','⌊','⌋']" :key="key">
+                <button type="button" @click="calcPress(key)" x-text="key"
+                        class="h-8 rounded-lg bg-gray-100 dark:bg-slate-700 text-gray-800 dark:text-slate-100 hover:bg-gray-200 dark:hover:bg-slate-600"></button>
+            </template>
+            <button type="button" @click="calcBack()"
+                    class="h-8 rounded-lg bg-gray-100 dark:bg-slate-700 text-gray-800 dark:text-slate-100 hover:bg-gray-200 dark:hover:bg-slate-600">⌫</button>
+            <button type="button" @click="calcClear()"
+                    class="h-8 col-span-2 rounded-lg bg-gray-100 dark:bg-slate-700 text-gray-800 dark:text-slate-100 hover:bg-gray-200 dark:hover:bg-slate-600">Стереть</button>
+            <button type="button" @click="calcRun()"
+                    class="h-8 col-span-4 rounded-lg bg-brand-600 text-white hover:bg-brand-700">=</button>
+        </div>
+        <p class="mt-1.5 text-xs text-gray-400 dark:text-slate-500">⌈ ⌉ – вверх, ⌊ ⌋ – вниз, ^ – степень, Enter – посчитать</p>
+
+        {# Последние три вычисления видны сразу, остальные – прокруткой внутри. #}
+        <ul class="mt-2 max-h-20 overflow-y-auto space-y-0.5 font-mono text-sm" x-show="calcHistory.length" x-cloak>
+            <template x-for="(row, i) in calcHistory" :key="i">
+                <li class="flex justify-between gap-3 text-gray-500 dark:text-slate-400">
+                    <span class="truncate" x-text="row.expr"></span>
+                    <span class="text-gray-900 dark:text-white select-all whitespace-nowrap" x-text="'= ' + row.value"></span>
+                </li>
+            </template>
+        </ul>
+    </div>
+
+    <div class="paper-legend task-text bg-white dark:bg-slate-800 rounded-xl border border-gray-100 dark:border-slate-700 p-3 text-sm leading-relaxed text-gray-700 dark:text-slate-300">{{ paper_legend|markdownify }}</div>
+
+    {% if paper_rules %}
+    {# Правила записи стоят слева под номерами задач; та колонка видна с md, здесь – копия для телефона. #}
+    <div class="md:hidden paper-legend task-text bg-white dark:bg-slate-800 rounded-xl border border-gray-100 dark:border-slate-700 p-3 text-sm leading-relaxed text-gray-700 dark:text-slate-300">{{ paper_rules|markdownify }}</div>
+    {% endif %}
+</div>

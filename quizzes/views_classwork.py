@@ -62,12 +62,23 @@ def intro_view(request, quiz_id):
     drawn = quiz.classwork_size
     if drawn and drawn >= count:
         drawn = None
+    # Критерий работы с листком – до старта. Шкала в баллах только когда
+    # максимум у всех один: задачи банка с равными баллами.
+    paper = None
+    if quiz.classwork_manual_points:
+        points = set(quiz.questions.values_list('points', flat=True))
+        paper = {'manual': quiz.classwork_manual_points,
+                 'points': min(points) if points else 1}
+        if len(points) == 1:
+            paper['max'] = (drawn or count) * (paper['points'] + paper['manual'])
+            paper['scale'] = classwork.fine_scale_rows(paper['max'])
     return render(request, 'quizzes/classwork_intro.html', {
         'quiz': quiz,
         'open': classwork.window_open(quiz, request.user),
         'minutes': classwork.minutes(quiz),
         'count': count,
         'drawn': drawn,
+        'paper': paper,
     })
 
 
@@ -107,8 +118,13 @@ def work_view(request, pk):
             'title': question.get_title(),
             'files': question.file_names,
         })
+    # Описание работы с листком: до строки «---» – обозначения (правая
+    # колонка), после – как оформить решение (левая, под номерами задач).
+    legend, _, rules = (quiz.description or '').replace('\r\n', '\n').partition('\n---\n')
     return render(request, 'quizzes/classwork_work.html', {
         'quiz': quiz,
+        'paper_legend': legend.strip(),
+        'paper_rules': rules.strip(),
         'attempt': attempt,
         'questions': questions,
         'tasks_json': js_json(tasks),
@@ -132,11 +148,15 @@ def result_view(request, pk):
 
     quiz = attempt.quiz
     released = quiz.check_released()
+    # Работа с листком: барабан – только баллы за ответы (их ставит сайт),
+    # остальное – в карточке проверки учителя.
+    auto_only = bool(quiz.classwork_manual_points)
     return render(request, 'quizzes/classwork_result.html', {
         'quiz': quiz,
         'attempt': attempt,
-        'score': classwork.score(attempt.result),
-        'max': classwork.attempt_max(attempt),
+        'paper': classwork.paper_status(attempt),
+        'score': classwork.score(attempt.result, manual=not auto_only),
+        'max': classwork.attempt_max(attempt, manual=not auto_only),
         'pending': classwork.pending(attempt.result),
         'released': released,
         'tasks_json': js_json(_task_rows(attempt) if released else []),
@@ -274,9 +294,10 @@ def score_view(request, pk):
     if not attempt.is_finished:
         return JsonResponse({'error': 'Работа не сдана'}, status=409)
     released = attempt.quiz.check_released()
+    auto_only = bool(attempt.quiz.classwork_manual_points)
     return JsonResponse({
-        'score': classwork.score(attempt.result),
-        'max': classwork.attempt_max(attempt),
+        'score': classwork.score(attempt.result, manual=not auto_only),
+        'max': classwork.attempt_max(attempt, manual=not auto_only),
         'pending': classwork.pending(attempt.result),
         'released': released,
         # Разбор – только после закрытия работы, как и на самой странице.
@@ -348,6 +369,32 @@ def grade_view(request, pk):
     attempt.grade = int(value) if value in ('2', '3', '4', '5') else None
     attempt.save(update_fields=['grade'])
     return JsonResponse({'ok': True, 'grade': classwork.final_grade(attempt)})
+
+
+@login_required
+@user_passes_test(_teacher)
+@require_POST
+def teacher_points_view(request, pk):
+    """Баллы за ход решения с листка – форма на странице разбора попытки."""
+    # Только работа с листком: у обычной лимит 0, и запрос записал бы нули.
+    attempt = get_object_or_404(ClassworkAttempt, pk=pk, result__isnull=False,
+                                quiz__classwork_manual_points__gt=0)
+    values = {
+        int(key[len('tp_'):]): value
+        for key, value in request.POST.items()
+        if key.startswith('tp_') and key[len('tp_'):].isdecimal()
+    }
+    classwork.set_teacher_points(attempt.result, values)
+    messages.success(request, 'Баллы сохранены')
+    return redirect('quizzes:attempt_detail', result_id=attempt.result_id)
+
+
+@login_required
+@user_passes_test(_teacher)
+@require_GET
+def reels_view(request):
+    """Отладка анимаций итога (static/js/result-reels.js) без сдачи работы."""
+    return render(request, 'quizzes/classwork_reels.html')
 
 
 # --- управление работами ---
@@ -592,14 +639,22 @@ def _rows(quiz, students):
                     0, int((attempt.deadline - now).total_seconds()))
                 row['left'] = _mmss(row['left_seconds'])
             elif state == 'finished':
-                points = classwork.score(attempt.result)
+                parts = classwork.score_parts(attempt.result)
+                points = parts['auto'] + parts['manual']
                 # Максимум у каждой попытки свой: задачи достались разные.
                 maximum = classwork.attempt_max(attempt)
-                auto = classwork.auto_grade(points, maximum)
+                auto = classwork.auto_grade(points, maximum,
+                                            fine=bool(quiz.classwork_manual_points))
+                # Листок ещё не проверен: хоть одна задача без баллов учителя.
+                # Оценки тогда нет – по неполным баллам она ничего не значит.
+                unchecked = bool(quiz.classwork_manual_points) and parts['unchecked'] > 0
+                if unchecked:
+                    auto = None
                 row.update({
                     'score': points,
                     'max': maximum,
                     'pending': classwork.pending(attempt.result),
+                    'unchecked': unchecked,
                     'auto': auto,
                     'final': attempt.grade if attempt.grade is not None else auto,
                 })
@@ -712,4 +767,4 @@ def rows_view(request, quiz_id):
     # Закрытая вкладка ученика иначе держала бы работу незакрытой до учителя.
     classwork.expire(quiz)
     students, _, _, _ = _class_filter(request)
-    return render(request, 'quizzes/_classwork_rows.html', {'rows': _rows(quiz, students)})
+    return render(request, 'quizzes/_classwork_rows.html', {'rows': _rows(quiz, students), 'quiz': quiz})

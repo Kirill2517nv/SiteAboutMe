@@ -14,7 +14,7 @@ from datetime import timedelta
 import random
 
 from django.db import transaction
-from django.db.models import Sum
+from django.db.models import Count, Q, Sum
 from django.urls import reverse
 from django.utils import timezone
 
@@ -123,6 +123,11 @@ def za_warudo_context(user, kind, obj_id, allowed=True):
 
 # Шкала одна на все работы; править здесь.
 GRADE_SCALE = ((85, 5), (65, 4), (45, 3))  # процент от максимума -> оценка, ниже – 2
+# Работа с листком (classwork_manual_points > 0): школьная шкала с плюсами и
+# минусами. Пороги подобраны под 15 баллов (5 задач по 1 + 2) и записаны в
+# процентах, чтобы другой максимум не ломал её: 14–15 → 5, 13 → 5-, … 0–1 → 1.
+FINE_SCALE = ((93, '5'), (86, '5-'), (80, '4+'), (73, '4'), (66, '4-'),
+              (60, '3+'), (53, '3'), (46, '3-'), (40, '2+'), (26, '2'), (13, '2-'))
 DRAFT_LIMIT = 20000
 
 
@@ -213,9 +218,14 @@ def attempt_questions(attempt):
     return [found[pk] for pk in ids if pk in found]
 
 
-def attempt_max(attempt):
-    """Максимум попытки – сумма баллов доставшихся задач, а не всего банка."""
-    return sum(question.points for question in attempt_questions(attempt))
+def attempt_max(attempt, manual=True):
+    """Максимум попытки – сумма баллов доставшихся задач, а не всего банка.
+
+    У работы с листком к каждой задаче прибавляются баллы учителя; manual=False
+    – только то, что проверяет сайт (барабан ученика).
+    """
+    extra = attempt.quiz.classwork_manual_points if manual else 0
+    return sum(question.points + extra for question in attempt_questions(attempt))
 
 
 def topic_counts(quiz):
@@ -351,22 +361,85 @@ def max_score(quiz):
     return quiz.questions.aggregate(total=Sum('points'))['total'] or 0
 
 
-def score(result):
-    """Балл попытки – сумма points верно решённых задач."""
+def score_parts(result):
+    """
+    Баллы попытки одним запросом: auto – за верные ответы (ставит сайт),
+    manual – учителя за листок, unchecked – задач без баллов учителя.
+
+    Один агрегат, а не три: пульт зовёт это на каждую строку раз в 4 с.
+    """
     if result is None:
-        return 0
-    return result.answers.filter(is_correct=True).aggregate(
-        total=Sum('question__points'))['total'] or 0
+        return {'auto': 0, 'manual': 0, 'unchecked': 0}
+    row = result.answers.aggregate(
+        auto=Sum('question__points', filter=Q(is_correct=True)),
+        manual=Sum('teacher_points'),
+        unchecked=Count('id', filter=Q(teacher_points__isnull=True)),
+    )
+    return {key: value or 0 for key, value in row.items()}
 
 
-def auto_grade(points, maximum):
+def score(result, manual=True):
+    """Балл попытки – сумма points верно решённых задач плюс баллы учителя.
+
+    manual=False – только баллы за ответы, которые ставит сайт.
+    """
+    parts = score_parts(result)
+    return parts['auto'] + (parts['manual'] if manual else 0)
+
+
+def fine_scale_rows(maximum):
+    """Шкала с плюсами в баллах этого максимума: [('5', 14), ('5-', 13), …].
+
+    Порог в баллах – наименьшее целое, при котором процент дотягивает до
+    порога FINE_SCALE, то есть ровно то, что потом посчитает auto_grade.
+    При маленьком максимуме у соседних оценок порог совпадает – младшая тогда
+    недостижима (при 6 баллах «5» и «5-» обе от 6), и в шкалу она не идёт.
+    """
+    rows = []
+    for threshold, grade in FINE_SCALE:
+        need = -(-threshold * maximum // 100)
+        if not rows or need < rows[-1][1]:
+            rows.append((grade, need))
+    return rows
+
+
+def paper_status(attempt):
+    """
+    Работа с листком глазами ученика: проверил ли учитель и что вышло.
+
+    None – работа обычная. checked – у каждой задачи стоят баллы учителя;
+    до этого итог и оценку не показываем: 3 из 15 до проверки листка
+    напугали бы ученика, у которого всё решено верно.
+    """
+    manual = attempt.quiz.classwork_manual_points
+    if not manual or not attempt.result_id:
+        return None
+    parts = score_parts(attempt.result)
+    checked = not parts['unchecked']
+    points = [question.points for question in attempt_questions(attempt)]
+    maximum = sum(points) + manual * len(points)   # то же, что attempt_max
+    total = parts['auto'] + parts['manual']
+    return {
+        'manual': manual,
+        'points': min(points) if points else 1,
+        'checked': checked,
+        'score': total if checked else None,
+        'max': maximum,
+        'grade': (attempt.grade if attempt.grade is not None
+                  else auto_grade(total, maximum, fine=True)) if checked else None,
+        'scale': fine_scale_rows(maximum),
+    }
+
+
+def auto_grade(points, maximum, fine=False):
+    """Оценка по проценту; fine – шкала с плюсами и минусами (строка)."""
     if not maximum:
         return None
     percent = points * 100 / maximum
-    for threshold, grade in GRADE_SCALE:
+    for threshold, grade in (FINE_SCALE if fine else GRADE_SCALE):
         if percent >= threshold:
             return grade
-    return 2
+    return '1' if fine else 2
 
 
 def final_grade(attempt):
@@ -374,7 +447,29 @@ def final_grade(attempt):
         return attempt.grade
     if not attempt.result_id:
         return None
-    return auto_grade(score(attempt.result), attempt_max(attempt))
+    return auto_grade(score(attempt.result), attempt_max(attempt),
+                      fine=bool(attempt.quiz.classwork_manual_points))
+
+
+def set_teacher_points(result, values):
+    """
+    Баллы учителя за ход решения: {answer_id: строка из формы}.
+
+    Пустое поле – «ещё не проверено» (None), число зажимается в 0..максимум
+    работы. После записи пересчитывается UserResult.score – его читают
+    отчёты, которые о самостоятельной ничего не знают.
+    """
+    from .models import UserAnswer
+
+    limit = result.quiz.classwork_manual_points
+    answers = list(result.answers.all())
+    for answer in answers:
+        value = (values.get(answer.id) or '').strip()
+        # isdecimal, а не isdigit: «²» – digit, и int() на нём падает.
+        answer.teacher_points = min(int(value), limit) if value.isdecimal() else None
+    UserAnswer.objects.bulk_update(answers, ['teacher_points'])
+    result.score = score(result)
+    result.save(update_fields=['score'])
 
 
 def accepts_answers(attempt, now=None):

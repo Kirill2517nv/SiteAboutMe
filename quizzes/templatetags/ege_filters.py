@@ -20,8 +20,13 @@ def _rstrip(line):
     return line.rstrip(LINE_RSTRIP)
 
 
-def _render_table(rows):
-    """Convert list of tab-separated strings to a styled HTML table."""
+def _render_table(rows, row_headers=True):
+    """Convert list of tab-separated strings to a styled HTML table.
+
+    row_headers=False – первый столбец обычный: в задании 2 это фрагмент
+    таблицы истинности, а не подписи строк, и тёмный левый столбец путал
+    учеников (казался отдельной переменной).
+    """
     raw = [row.split('\t') for row in rows]
 
     # Merge continuation rows: the EGE parser splits multi-line table headers
@@ -71,7 +76,7 @@ def _render_table(rows):
             html.append('<tr>')
             for j, cell in enumerate(row):
                 content = escape(cell.strip())
-                if j == 0:
+                if j == 0 and row_headers:
                     # Row header
                     html.append(
                         f'<th class="border border-gray-300 px-2 py-1 bg-gray-100 '
@@ -146,7 +151,7 @@ def render_question_text(text, question=None):
 
     def flush_table():
         if table_rows:
-            result.append(_render_table(table_rows))
+            result.append(_render_table(table_rows, row_headers=getattr(question, 'ege_number', None) != 2))
             table_rows.clear()
 
     for line in lines:

@@ -5,6 +5,7 @@
 
 {% block extra_css %}
 <link rel="stylesheet" href="{% static 'vendor/highlight-11.9.0/atom-one-dark.min.css' %}">
+{% if paper %}{% include 'quizzes/_task_text_css.html' %}{% endif %}
 {% endblock extra_css %}
 
 {% block content %}
@@ -18,6 +19,9 @@
             </svg>
             Назад к списку попыток
         </a>
+        {% if paper %}
+        <a href="{% url 'classwork:panel' result.quiz.id %}" class="ml-6 text-brand-600 hover:underline">Пульт работы</a>
+        {% endif %}
     </nav>
 
     <!-- Заголовок -->
@@ -36,7 +40,11 @@
                 </div>
                 <div>
                     <p class="text-xs text-gray-500 uppercase tracking-wider mb-1">Результат</p>
+                    {% if paper %}
+                    <p class="font-semibold text-gray-900">{{ paper.score }} из {{ paper.max }} · {% if paper.checked %}оценка {{ paper.grade }}{% else %}<span class="text-amber-700">листок не проверен</span>{% endif %}</p>
+                    {% else %}
                     <p class="font-semibold text-gray-900">{{ result.score }} баллов</p>
+                    {% endif %}
                 </div>
                 <div>
                     <p class="text-xs text-gray-500 uppercase tracking-wider mb-1">Дата</p>
@@ -47,6 +55,10 @@
     </header>
 
     <!-- Ответы -->
+    {% if paper %}
+    <form method="post" action="{% url 'classwork:teacher_points' paper.attempt.pk %}">
+    {% csrf_token %}
+    {% endif %}
     <div class="space-y-4">
         {% for answer in answers %}
         <div class="bg-white rounded-xl shadow-sm border overflow-hidden {% if answer.is_correct %}border-green-200{% else %}border-red-200{% endif %}"
@@ -55,7 +67,7 @@
             <!-- Заголовок вопроса -->
             <div class="px-6 py-4 {% if answer.is_correct %}bg-green-50 border-b border-green-100{% else %}bg-red-50 border-b border-red-100{% endif %}">
                 <div class="flex items-center justify-between">
-                    <h3 class="font-semibold text-gray-900 flex-1">{{ answer.question.text }}</h3>
+                    <h3 class="font-semibold text-gray-900 flex-1">{% if paper %}{{ answer.question.get_title }}{% else %}{{ answer.question.text }}{% endif %}</h3>
                     <span class="ml-4 flex-shrink-0 inline-flex items-center px-2.5 py-1 rounded-full text-xs font-medium 
                         {% if answer.is_correct %}bg-green-100 text-green-700{% else %}bg-red-100 text-red-700{% endif %}">
                         {% if answer.is_correct %}
@@ -73,12 +85,16 @@
                 </div>
             </div>
             
+            {% if paper %}
+            <div class="px-6 pt-4">{% include 'quizzes/_classwork_question_body.html' with question=answer.question %}</div>
+            {% endif %}
+
             <!-- Изображения и файлы -->
-            {% for img in answer.question.images.all %}
+            {% if not paper %}{% for img in answer.question.images.all %}
             <div class="mx-6 mt-4 rounded-lg overflow-hidden border border-gray-200 max-w-2xl">
                 <img src="{{ img.image.url }}" alt="{{ img.alt_text|default:'Изображение к вопросу' }}" class="w-full h-auto">
             </div>
-            {% endfor %}
+            {% endfor %}{% endif %}
             {% for file in answer.question.files.all %}
             <div class="mx-6 mt-2">
                 <a href="{% url 'quizzes:question_file_download' file.id %}"
@@ -152,10 +168,30 @@
                     {% endif %}
                 </div>
                 {% endif %}
+
+                {% if paper %}
+                <label class="mt-4 flex items-center gap-3 rounded-lg border border-amber-200 bg-amber-50 px-4 py-3 text-sm text-amber-900">
+                    <span class="font-medium">Баллы за ход решения</span>
+                    <input type="number" name="tp_{{ answer.id }}" min="0" max="{{ paper.limit }}"
+                           value="{{ answer.teacher_points|default_if_none:'' }}"
+                           class="w-16 px-2 py-1 rounded-lg border border-amber-300 bg-white text-gray-900 text-center">
+                    <span>из {{ paper.limit }}</span>
+                    {% if answer.teacher_points is None %}<span class="text-amber-700">не проверено</span>{% endif %}
+                </label>
+                {% endif %}
             </div>
         </div>
         {% endfor %}
     </div>
+    {% if paper %}
+    <div class="sticky bottom-4 mt-6 flex justify-end">
+        <button type="submit"
+                class="px-6 py-3 bg-brand-600 text-white font-medium rounded-lg shadow-lg hover:bg-brand-700 transition-colors">
+            Сохранить баллы
+        </button>
+    </div>
+    </form>
+    {% endif %}
 </div>
 
 <script src="{% static 'vendor/highlight-11.9.0/highlight.min.js' %}"></script>

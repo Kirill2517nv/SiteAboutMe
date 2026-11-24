@@ -97,7 +97,8 @@
     {% if zawarudo_on or zawarudo_hunt %}{% include 'quizzes/_za_warudo.html' %}{% endif %}
     {% include 'quizzes/_stranger_intro.html' %}
 
-    <div class="flex gap-6">
+    {# flex-wrap: правая колонка листка шириной w-full на узком экране уходит под задачу. #}
+    <div class="flex flex-wrap gap-6">
         <aside class="hidden md:block w-52 shrink-0">
             <div class="sticky top-24 space-y-3">
             <div class="bg-white dark:bg-slate-800 rounded-xl border border-gray-100 dark:border-slate-700 p-3">
@@ -109,6 +110,10 @@
                     </template>
                 </div>
             </div>
+
+            {% if quiz.classwork_manual_points and paper_rules %}
+            <div class="paper-legend task-text bg-white dark:bg-slate-800 rounded-xl border border-gray-100 dark:border-slate-700 p-3 text-sm leading-relaxed text-gray-700 dark:text-slate-300">{{ paper_rules|markdownify }}</div>
+            {% endif %}
 
             {% include 'quizzes/_brainrot_feed.html' %}
             </div>
@@ -192,6 +197,14 @@
                 </button>
             </div>
         </div>
+
+        {% if quiz.classwork_manual_points %}
+        <aside class="w-full lg:w-80 lg:shrink-0">
+            <div class="lg:sticky lg:top-24 lg:max-h-[calc(100vh-7rem)] lg:overflow-y-auto">
+                {% include 'quizzes/_classwork_paper_tools.html' %}
+            </div>
+        </aside>
+        {% endif %}
     </div>
 
     <div x-show="showConfirm" x-cloak class="fixed inset-0 z-40 flex items-center justify-center p-4">
@@ -249,6 +262,7 @@
 <script src="{% static 'js/code-lang.js' %}"></script>
 <script src="{% static 'js/code-run.js' %}"></script>
 <script src="{% static 'js/brainrot-feed.js' %}"></script>
+{% if quiz.classwork_manual_points %}<script src="{% static 'js/paper-calc.js' %}"></script>{% endif %}
 {% if zawarudo_on or zawarudo_hunt %}<script src="{% static 'js/za-warudo.js' %}"></script>{% endif %}
 {% if stranger_on %}<script src="{% static 'js/stranger-intro.js' %}"></script>{% endif %}
 {% include 'quizzes/_mathjax.html' %}

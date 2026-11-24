@@ -2839,6 +2839,17 @@ class QuestionTableRenderTests(SimpleTestCase):
         self.assertIn('a<sub>0</sub>', html)
         self.assertIn('q<sub>0</sub>', html)
 
+    def test_task2_has_no_row_header_column(self):
+        """В задании 2 тёмная только шапка: тёмный левый столбец путал учеников."""
+        from types import SimpleNamespace
+        text = '\t\t\t\tF\n\t0\t1\t0\t0\n0\t\t\t0\t0'
+        def q(n):
+            return SimpleNamespace(ege_number=n, images=SimpleNamespace(all=lambda: []))
+        task2 = render_question_text(text, q(2))
+        self.assertEqual(task2.count('<th '), 5)  # только первая строка
+        other = render_question_text(text, q(5))
+        self.assertEqual(other.count('<th '), 7)  # + первый столбец двух строк
+
 
 class TestCaseDedupeTests(TestCase):
     """

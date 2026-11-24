@@ -1,0 +1,156 @@
+{% extends 'base.html' %}
+{% load static %}
+
+{% block title %}Анимация итога – отладка{% endblock title %}
+
+{% block content %}
+{% comment %}
+Отладка анимаций итога самостоятельной (static/js/result-reels.js) – только
+учителю. Страница итога крутит анимацию один раз и по настоящему опросу;
+здесь то же самое запускается кнопками: «Сдать» – крутиться, пока «идёт
+проверка», и встать на выбранный балл, или крутить и останавливать вручную.
+{% endcomment %}
+<div class="max-w-5xl mx-auto px-4 sm:px-6 lg:px-8 py-8" x-data="reelsDebug()">
+    {% include 'quizzes/_ege_teacher_bar.html' %}
+
+    <div class="mb-6">
+        <h1 class="text-2xl sm:text-3xl font-bold text-gray-900 dark:text-white">Анимация итога – отладка</h1>
+        <p class="text-base text-gray-500 dark:text-slate-400 mt-1">
+            То, что видит ученик сразу после сдачи самостоятельной. Ничего не сохраняется.
+        </p>
+    </div>
+
+    <div class="grid gap-6 md:grid-cols-[1fr_20rem]">
+        <div class="bg-white dark:bg-slate-800 rounded-2xl shadow-sm border border-gray-100 dark:border-slate-700 p-8 text-center">
+            <div data-reel class="flex justify-center"></div>
+            <p class="mt-3 text-sm text-gray-500 dark:text-slate-400" x-text="status"></p>
+        </div>
+
+        <div class="space-y-4 text-sm">
+            <section class="bg-white dark:bg-slate-800 rounded-xl border border-gray-100 dark:border-slate-700 p-4 space-y-3">
+                <label class="block text-gray-500 dark:text-slate-400">
+                    Анимация
+                    <select x-model="name" @change="rebuild()"
+                            class="mt-1 w-full px-3 py-2 rounded-lg border border-gray-200 dark:border-slate-600 bg-white dark:bg-slate-900 text-gray-900 dark:text-white">
+                        <template x-for="option in names" :key="option">
+                            <option :value="option" x-text="option" :selected="option === name"></option>
+                        </template>
+                    </select>
+                </label>
+                <div class="flex gap-3">
+                    <label class="flex-1 text-gray-500 dark:text-slate-400">
+                        Максимум
+                        <input type="number" min="1" max="10" x-model.number="max" @change="rebuild()"
+                               class="mt-1 w-full px-3 py-2 rounded-lg border border-gray-200 dark:border-slate-600 bg-white dark:bg-slate-900 text-gray-900 dark:text-white">
+                    </label>
+                    <label class="flex-1 text-gray-500 dark:text-slate-400">
+                        Проверка, с
+                        <input type="number" min="0" max="30" step="0.5" x-model.number="delay"
+                               class="mt-1 w-full px-3 py-2 rounded-lg border border-gray-200 dark:border-slate-600 bg-white dark:bg-slate-900 text-gray-900 dark:text-white">
+                    </label>
+                </div>
+            </section>
+
+            <section class="bg-white dark:bg-slate-800 rounded-xl border border-gray-100 dark:border-slate-700 p-4">
+                <div class="text-gray-500 dark:text-slate-400 mb-2">Балл ученика</div>
+                <div class="flex flex-wrap gap-1.5">
+                    <template x-for="n in max + 1" :key="n">
+                        <button type="button" @click="score = n - 1" x-text="n - 1"
+                                class="w-9 h-9 rounded-lg font-semibold"
+                                :class="score === n - 1 ? 'bg-brand-600 text-white' : 'bg-gray-100 dark:bg-slate-700 text-gray-800 dark:text-slate-100 hover:bg-gray-200 dark:hover:bg-slate-600'"></button>
+                    </template>
+                </div>
+            </section>
+
+            <section class="bg-white dark:bg-slate-800 rounded-xl border border-gray-100 dark:border-slate-700 p-4 grid grid-cols-2 gap-2">
+                <button type="button" @click="submit()"
+                        class="col-span-2 px-4 py-2 rounded-lg bg-brand-600 text-white font-medium hover:bg-brand-700">
+                    Сдать работу
+                </button>
+                <button type="button" @click="spin()"
+                        class="px-3 py-2 rounded-lg bg-gray-100 dark:bg-slate-700 text-gray-800 dark:text-slate-100 hover:bg-gray-200 dark:hover:bg-slate-600">
+                    Крутить
+                </button>
+                <button type="button" @click="stop()"
+                        class="px-3 py-2 rounded-lg bg-gray-100 dark:bg-slate-700 text-gray-800 dark:text-slate-100 hover:bg-gray-200 dark:hover:bg-slate-600">
+                    Встать на балл
+                </button>
+                <button type="button" @click="show()"
+                        class="px-3 py-2 rounded-lg bg-gray-100 dark:bg-slate-700 text-gray-800 dark:text-slate-100 hover:bg-gray-200 dark:hover:bg-slate-600">
+                    Сразу показать
+                </button>
+                <button type="button" @click="rebuild()"
+                        class="px-3 py-2 rounded-lg bg-gray-100 dark:bg-slate-700 text-gray-800 dark:text-slate-100 hover:bg-gray-200 dark:hover:bg-slate-600">
+                    Сбросить
+                </button>
+            </section>
+            <p class="text-xs text-gray-400 dark:text-slate-500">
+                «Сдать работу» – как у ученика: крутится, пока идёт проверка, и встаёт на балл.
+                «Встать на балл» во время торможения перенацеливает – так ведёт себя страница,
+                если балл сменился, пока колесо тормозило.
+            </p>
+        </div>
+    </div>
+</div>
+{% endblock content %}
+
+{% block pre_alpine_js %}
+<script src="{% static 'js/result-reels.js' %}"></script>
+<script>
+function reelsDebug() {
+    // Узел и колесо – в замыкании, а не в состоянии Alpine: DOM-узел в его
+    // Proxy ломает встроенные методы («Illegal invocation»).
+    let host = null, reel = null, timer = null;
+    return {
+        names: ResultReels.names,
+        name: ResultReels.current,
+        max: 5,
+        score: 5,
+        delay: 5,
+        status: '',
+
+        // Место под колесо – один раз в init: в обработчике клика $el – это
+        // нажатая кнопка, а не корень компонента, и querySelector от неё
+        // колеса не находил (так «Сдать работу» и «Сбросить» и падали).
+        init() {
+            host = this.$el.querySelector('[data-reel]');
+            this.rebuild();
+        },
+
+        rebuild() {
+            clearTimeout(timer);
+            if (reel) reel.destroy();
+            this.max = Math.max(1, Math.min(10, Number(this.max) || 5));
+            if (this.score > this.max) this.score = this.max;
+            reel = ResultReels.create(host, this.max, this.name);
+            this.status = 'Готово к запуску';
+        },
+        spin() {
+            clearTimeout(timer);
+            reel.start();
+            this.status = 'Крутится';
+        },
+        stop() {
+            clearTimeout(timer);
+            const score = this.score;
+            const label = `Тормозит на ${score}…`;
+            this.status = label;
+            reel.stop(score).then(() => {
+                if (this.status === label) this.status = `Встало на ${score}`;
+            });
+        },
+        show() {
+            clearTimeout(timer);
+            reel.set(this.score);
+            this.status = `Показано ${this.score} без анимации`;
+        },
+        submit() {
+            this.rebuild();
+            reel.start();
+            this.status = 'Идёт проверка…';
+            timer = setTimeout(() => this.stop(), (Number(this.delay) || 0) * 1000);
+        },
+    };
+}
+</script>
+{% endblock pre_alpine_js %}

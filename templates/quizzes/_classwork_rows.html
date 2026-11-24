@@ -43,13 +43,19 @@
         {% if row.pending %}
         <div class="text-xs text-amber-600 dark:text-amber-400">проверяется…</div>
         {% endif %}
+        {% if row.unchecked %}
+        <div class="text-xs text-amber-600 dark:text-amber-400">листок не проверен</div>
+        {% endif %}
         {% else %}
         <span class="text-gray-300 dark:text-slate-600">–</span>
         {% endif %}
     </td>
 
     <td class="px-3 py-2.5">
-        {% if row.state == 'finished' %}
+        {% if row.state == 'finished' and quiz.classwork_manual_points %}
+        {# Работа с листком: оценку задают баллы в разборе, ручной 2–5 тут лишний. #}
+        <span class="font-semibold text-gray-900 dark:text-white">{{ row.auto|default:'–' }}</span>
+        {% elif row.state == 'finished' %}
         <select data-grade-url="{% url 'classwork:grade' row.attempt.id %}"
                 class="px-2 py-1 rounded-lg border border-gray-200 dark:border-slate-600 bg-white dark:bg-slate-900 text-gray-900 dark:text-white text-sm">
             <option value="" {% if not row.grade %}selected{% endif %}>{% if row.auto %}авто ({{ row.auto }}){% else %}авто{% endif %}</option>

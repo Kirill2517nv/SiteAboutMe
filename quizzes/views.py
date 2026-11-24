@@ -1750,10 +1750,26 @@ def attempt_detail_view(request, result_id):
 
     full_name = f"{result.user.last_name} {result.user.first_name}".strip() or result.user.username
 
+    # Самостоятельная с листком: учитель дописывает баллы за ход решения
+    # здесь же, рядом с условием и ответом ученика.
+    paper = None
+    attempt = getattr(result, 'classwork_attempt', None)
+    if attempt and result.quiz.classwork_manual_points:
+        from . import classwork
+        paper = {
+            'attempt': attempt,
+            'limit': result.quiz.classwork_manual_points,
+            'score': classwork.score(result),
+            'max': classwork.attempt_max(attempt),
+            'grade': classwork.final_grade(attempt),
+            'checked': not result.answers.filter(teacher_points__isnull=True).exists(),
+        }
+
     return render(request, 'quizzes/attempt_detail.html', {
         'result': result,
         'answers': answers,
-        'student_name': full_name
+        'student_name': full_name,
+        'paper': paper,
     })
 
 

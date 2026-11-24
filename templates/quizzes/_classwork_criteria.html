@@ -1,0 +1,21 @@
+{% load textbook_tags %}
+{% comment %}
+Критерий работы с листком (Quiz.classwork_manual_points): одна разметка на
+странице перед работой и на итоге, чтобы ученик видел одно и то же правило.
+Контекст: paper = {manual, points, max?, scale?}.
+{% endcomment %}
+<ul class="list-disc pl-5 space-y-1 text-base text-gray-700 dark:text-slate-300">
+    <li>Верный ответ на сайте – {{ paper.points }} балл{{ paper.points|plural:",а,ов" }} за задачу. Его ставит сайт сразу после сдачи.</li>
+    <li>Формула в общем виде и ход решения на листке – максимум {{ paper.manual }} балл{{ paper.manual|plural:",а,ов" }} за задачу. Их ставит учитель, когда проверит листки.</li>
+    {% if paper.max %}<li>Всего – {{ paper.max }} балл{{ paper.max|plural:",а,ов" }}.</li>{% endif %}
+</ul>
+{% if paper.scale %}
+<div class="mt-3 flex flex-wrap gap-1.5">
+    {% for grade, need in paper.scale %}
+    <span class="px-2 py-0.5 rounded-lg bg-gray-100 dark:bg-slate-700 text-xs text-gray-700 dark:text-slate-300 tabular-nums">
+        <span class="font-semibold">{{ grade }}</span> – от {{ need }}
+    </span>
+    {% endfor %}
+    <span class="px-2 py-0.5 rounded-lg bg-gray-100 dark:bg-slate-700 text-xs text-gray-700 dark:text-slate-300"><span class="font-semibold">1</span> – меньше</span>
+</div>
+{% endif %}

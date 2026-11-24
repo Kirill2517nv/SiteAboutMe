@@ -64,6 +64,13 @@ class Quiz(models.Model):
                   "рядом с номерами задач. Учитель разрешает на пульте, видят её "
                   "только ученики, включившие пасхалку в профиле.",
     )
+    classwork_manual_points = models.PositiveSmallIntegerField(
+        default=0, verbose_name="Баллов учителя за задачу",
+        help_text="Только у самостоятельной: решение пишут на листке, учитель "
+                  "добавляет до N баллов к каждой задаче в разборе попытки. Больше "
+                  "нуля – на странице работы обозначения из описания и калькулятор, "
+                  "оценка по шкале с плюсами и минусами.",
+    )
     za_warudo_allowed = models.BooleanField(
         default=False, verbose_name="Остановка времени разрешена",
         help_text="Только у среза и самостоятельной: разрешает ученикам, нашедшим "
@@ -874,6 +881,11 @@ class UserAnswer(models.Model):
         help_text="Заполняется только там, где балл частичный (задания 26 и 27). Пусто – задача оценивается «верно/неверно».",
     )
     submission = models.ForeignKey(CodeSubmission, null=True, blank=True, on_delete=models.SET_NULL, verbose_name="Отправка кода")
+    teacher_points = models.PositiveSmallIntegerField(
+        null=True, blank=True, verbose_name="Баллы учителя",
+        help_text="Самостоятельная с решением на листке: баллы за ход решения. "
+                  "Пусто – ещё не проверено.",
+    )
 
     @property
     def code_language(self):

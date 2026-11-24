@@ -35,6 +35,11 @@
                 <li>Результат – после сдачи, разбор задач – когда учитель закроет работу.</li>
             </ul>
 
+            {% if paper %}
+            <h2 class="text-xl font-semibold text-gray-900 dark:text-white mt-6 mb-3">Как оценивается</h2>
+            {% include 'quizzes/_classwork_criteria.html' %}
+            {% endif %}
+
             <form method="post" action="{% url 'classwork:start' quiz.id %}" class="mt-6">
                 {% csrf_token %}
                 <button type="submit"
