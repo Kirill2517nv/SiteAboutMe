@@ -1,4 +1,5 @@
 import json
+from django.db.models import Q
 from django.shortcuts import render, get_object_or_404, redirect
 from django.contrib.auth.decorators import login_required, user_passes_test
 from django.views.decorators.http import require_POST
@@ -32,9 +33,12 @@ def games_landing_view(request):
 # ─── Своя игра: список паков ──────────────────────────────────────────────────
 
 def svoya_igra_list_view(request):
+    visibility = Q(is_public=True, classroom=False)
+    if request.user.is_staff:
+        visibility |= Q(classroom=True)
     packs = (
         GamePack.objects
-        .filter(is_public=True)
+        .filter(visibility)
         .prefetch_related('pack_categories__category__created_by')
     )
     return render(request, 'games/svoya_igra/list.html', {'packs': packs})
@@ -43,7 +47,7 @@ def svoya_igra_list_view(request):
 # ─── Своя игра: детали пака ───────────────────────────────────────────────────
 
 def svoya_igra_pack_detail_view(request, pack_id):
-    qs = {} if request.user.is_staff else {'is_public': True}
+    qs = {} if request.user.is_staff else {'is_public': True, 'classroom': False}
     pack = get_object_or_404(GamePack, id=pack_id, **qs)
     pack_categories = (
         pack.pack_categories
@@ -61,11 +65,11 @@ def svoya_igra_pack_detail_view(request, pack_id):
 
 @login_required
 def svoya_igra_play_view(request, pack_id):
-    pack = get_object_or_404(GamePack, id=pack_id, is_public=True)
+    pack = get_object_or_404(GamePack, id=pack_id, is_public=True, classroom=False)
 
     session = (
         GameSession.objects
-        .filter(game_pack=pack, created_by=request.user, is_active=True)
+        .filter(game_pack=pack, created_by=request.user, is_active=True, room__isnull=True)
         .first()
     )
     if not session:
@@ -94,6 +98,7 @@ def svoya_igra_play_view(request, pack_id):
             questions_data.append({
                 'id': q.id,
                 'text': q.text,
+                'code': q.code,
                 'answer': q.answer,
                 'points': q.points,
                 'order': q.order,
@@ -123,7 +128,7 @@ def svoya_igra_play_view(request, pack_id):
 @login_required
 @require_POST
 def svoya_igra_session_update_view(request, session_id):
-    session = get_object_or_404(GameSession, id=session_id, created_by=request.user)
+    session = get_object_or_404(GameSession, id=session_id, created_by=request.user, room__isnull=True)
     try:
         data = json.loads(request.body)
     except json.JSONDecodeError:
@@ -397,6 +402,7 @@ def svoya_igra_pack_create_view(request):
     approved_categories = (
         Category.objects
         .filter(status='approved')
+        .exclude(in_packs__game_pack__classroom=True)
         .prefetch_related('questions')
         .order_by('title')
     )

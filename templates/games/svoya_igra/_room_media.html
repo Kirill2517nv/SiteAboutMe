@@ -1,0 +1,7 @@
+<template x-for="media in {{ files }} || []" :key="media.url">
+    <div>
+        <template x-if="media.type === 'audio'"><audio controls preload="none" :src="media.url"></audio></template>
+        <template x-if="media.type === 'video'"><video controls preload="metadata" :src="media.url"></video></template>
+        <template x-if="media.type === 'image'"><img :src="media.url" alt="Иллюстрация к заданию"></template>
+    </div>
+</template>

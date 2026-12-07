@@ -348,7 +348,9 @@
 
             <!-- Текст вопроса – крупно по центру -->
             <p class="text-5xl sm:text-6xl lg:text-7xl font-bold text-white text-center leading-tight max-w-6xl"
+               style="white-space:pre-wrap;overflow-wrap:anywhere"
                x-text="activeQuestion?.text"></p>
+            <pre x-show="activeQuestion?.code" class="w-auto max-w-full overflow-x-auto text-left text-2xl text-white bg-slate-900 rounded-xl p-6 mt-6"><code x-text="activeQuestion?.code"></code></pre>
 
             <!-- Ответ (появляется по кнопке) -->
             <div class="mt-8 w-full max-w-5xl">

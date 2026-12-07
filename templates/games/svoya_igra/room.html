@@ -1,0 +1,253 @@
+{% load static %}
+<!doctype html>
+<html lang="ru">
+<head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>{{ pack.title }}{% if role == 'host' %} · Пульт{% elif role == 'captain' %} · Капитан{% endif %}</title>
+    <link rel="stylesheet" href="{% static 'vendor/inter-5.3.0/inter.css' %}">
+    <link rel="stylesheet" href="{% static 'css/svoya-igra-room.css' %}">
+    <script src="{% static 'js/svoya-igra-room.js' %}" defer></script>
+    <script src="{% static 'vendor/alpinejs-3.14.3/cdn.min.js' %}" defer></script>
+</head>
+<body class="room-{{ role }}">
+{{ config|json_script:'room-config' }}
+<main class="room" x-data="svoyaIgraRoom()" x-cloak>
+    {% csrf_token %}
+    <header class="room-header">
+        <div>
+            {% if role == 'host' %}<a class="room-back" href="{% url 'games:si_pack_detail' pack.pk %}">К пакету</a>{% endif %}
+            <h1>{{ pack.title }}</h1>
+            <p x-show="!['lobby', 'round_intro', 'finished'].includes(stage)" x-text="`Раунд ${state.round} из ${state.total_rounds}`"></p>
+        </div>
+        {% if role == 'host' %}
+            <a class="room-button room-subtle" href="{{ screen_url }}" target="_blank" rel="noopener">Открыть экран игры</a>
+        {% elif role == 'screen' %}
+            <div class="screen-controls">
+                <button class="room-subtle screen-theme" type="button" :aria-pressed="lightTheme" @click="toggleScreenTheme()">Светлая тема</button>
+                <button class="room-subtle" type="button" x-show="document.fullscreenEnabled" @click="fullscreen()">
+                    <span class="screen-fullscreen-enter">Полный экран</span>
+                    <span class="screen-fullscreen-exit">Выйти из полного экрана</span>
+                </button>
+            </div>
+        {% endif %}
+    </header>
+
+    <p class="room-notice" x-show="offline" role="status">Связь потеряна. Подключаемся снова…</p>
+    <p class="room-notice" x-show="error" x-text="error" role="alert"></p>
+
+    {% if role == 'captain' %}
+        <section class="captain-panel" @keydown.space.window="buzzFromKey($event)">
+            <h2 x-show="state.team" x-text="teamNameFor(state.team)"></h2>
+            <p class="room-status" role="status" x-text="captainStatus"></p>
+            <div x-show="!state.team && !state.pending && stage !== 'finished'" class="captain-teams">
+                <p x-show="!state.teams.length">Ведущий ещё добавляет команды.</p>
+                <template x-for="team in state.teams" :key="team.id">
+                    <button :disabled="busy || offline" @click="send('join', { team: team.id })" x-text="team.name"></button>
+                </template>
+            </div>
+            <button class="buzzer" x-show="state.team && stage !== 'finished'" :disabled="!state.can_buzz || busy || offline" @click="send('buzz')">Ответить</button>
+            <p x-show="state.can_buzz" class="buzzer-shortcut">Можно нажать пробел</p>
+        </section>
+    {% else %}
+        <div class="room-layout">
+            <div class="room-main">
+                {% if role == 'host' %}
+                    <section class="room-panel" x-show="stage === 'lobby'">
+                        <h2>Подготовка команд</h2>
+                        <form class="room-actions" x-show="state.teams.length < 6" @submit.prevent="addTeam()">
+                            <label class="room-field">Название команды<input x-model="teamName" maxlength="40" required></label>
+                            <button :disabled="busy || !teamName.trim()">Добавить</button>
+                        </form>
+                        <form class="room-actions" x-show="state.teams.length >= 3" @submit.prevent="send('start', { team: Number(selectedTeam) })">
+                            <label class="room-field">Первая клетка<select x-model="selectedTeam" required>
+                                <option value="">Выберите команду</option>
+                                <template x-for="team in state.teams" :key="team.id"><option :value="team.id" x-text="team.name"></option></template>
+                            </select></label>
+                            <button :disabled="busy || !selectedTeam">Начать игру</button>
+                        </form>
+                    </section>
+                {% else %}
+                    <section class="screen-lobby" x-show="stage === 'lobby'">
+                        <h2>Капитаны, подключайтесь</h2>
+                        <img class="room-qr" src="data:image/svg+xml;base64,{{ qr }}" alt="QR-код входа для капитанов">
+                        <a href="{{ join_url }}">Ссылка для капитанов</a>
+                        <p>Войдите на сайт и выберите свою команду.</p>
+                    </section>
+                {% endif %}
+
+                <section x-show="stage === 'round_intro'" class="round-intro">
+                    <h2 class="round-title">Раунд <strong x-text="state.round"></strong></h2>
+                    <div class="round-program">
+                        <h3>Темы раунда</h3>
+                        <ul class="round-topics">
+                            <template x-for="category in state.categories" :key="category.cells[0].id">
+                                <li x-text="category.title"></li>
+                            </template>
+                        </ul>
+                        {% if role == 'host' %}
+                            <button :disabled="busy || offline" @click="send('show_board')">Открыть табло</button>
+                        {% endif %}
+                    </div>
+                </section>
+
+                <section x-show="stage === 'board'" class="room-board">
+                    <h2>Выбирает <strong x-text="teamNameFor(state.chooser)"></strong></h2>
+                    <div class="board-scroll" role="region" tabindex="0" aria-label="Табло раунда">
+                        <table class="board-table">
+                            <colgroup>
+                                <col class="board-theme-column">
+                                <col :span="Math.max(1, ...state.categories.map(category => category.cells.length))">
+                            </colgroup>
+                            <tbody>
+                                <template x-for="category in state.categories" :key="category.cells[0].id">
+                                    <tr>
+                                        <th scope="row" x-text="category.title"></th>
+                                        <template x-for="cell in category.cells" :key="cell.id">
+                                            <td>
+                                                {% if role == 'host' %}
+                                                    <button class="board-cell" :disabled="state.used.includes(cell.id) || busy || offline" :aria-label="`${category.title}, ${cell.points}`" @click="send('open', { question: cell.id })" x-text="state.used.includes(cell.id) ? '—' : cell.points"></button>
+                                                {% else %}
+                                                    <span class="board-cell" :class="{ used: state.used.includes(cell.id) }" x-text="state.used.includes(cell.id) ? '—' : cell.points"></span>
+                                                {% endif %}
+                                            </td>
+                                        </template>
+                                    </tr>
+                                </template>
+                            </tbody>
+                        </table>
+                    </div>
+                    {% if role == 'host' %}
+                        <button class="room-subtle" :disabled="busy" @click="advance()" x-text="state.round === state.total_rounds ? 'Завершить игру' : 'Завершить раунд и перейти дальше'"></button>
+                    {% endif %}
+                </section>
+
+                <template x-for="question in current ? [current] : []" :key="question.id">
+                    <article class="room-question">
+                        <header class="question-header">
+                            <span x-text="question.title"></span><strong x-text="`${question.value} очков`"></strong>
+                        </header>
+                        <section class="special-reveal" x-show="stage === 'special'" :data-kind="question.kind" :class="{ playing: specialPlaying }" :style="{ '--reveal-delay': specialDelay + 'ms' }">
+                            <div class="special-mark" aria-hidden="true"><span></span></div>
+                            <h2 x-text="question.kind === 'auction' ? 'Аукцион' : 'Кот в мешке'"></h2>
+                            <p role="status" x-text="specialPlaying ? '' : question.kind === 'auction' ? 'Объявите ставки' : `Команда «${teamNameFor(state.chooser)}» передаёт вопрос другой команде`"></p>
+                            {% if role == 'host' %}
+                                <button class="room-subtle" x-show="specialPlaying" :disabled="busy || offline" @click="send('skip_special')">Пропустить анимацию</button>
+                            {% endif %}
+                        </section>
+                        <div class="question-body" x-show="stage !== 'special'">
+                            <p class="question-text" x-show="questionVisible" x-text="question.text"></p>
+                            <p class="question-text" x-show="!questionVisible">Вопрос пропущен</p>
+                            <pre x-show="questionVisible && question.code" tabindex="0" aria-label="Код вопроса"><code x-text="question.code"></code></pre>
+                            <div x-show="questionVisible && question.media?.length" class="question-media">
+                                {% include 'games/svoya_igra/_room_media.html' with files='question.media' %}
+                                {% if role == 'screen' %}<p x-show="audioBlocked">Нажмите кнопку воспроизведения на экране игры.</p>{% endif %}
+                            </div>
+                            {% if role == 'screen' %}
+                                <section class="room-answer" x-show="question.answer || question.answer_media?.length">
+                                    <h3>Ответ</h3><p x-text="question.answer"></p>
+                                    {% include 'games/svoya_igra/_room_media.html' with files='question.answer_media' %}
+                                </section>
+                            {% endif %}
+                        </div>
+                        <p class="room-status" :class="{ 'buzz-winner': stage === 'answering' && question.buzzed }" role="status" x-show="stage === 'answering' || stage === 'buzz'" x-text="answerStatus"></p>
+                        {% if role == 'host' %}
+                            <p class="room-status" x-show="question.host_note" x-text="question.host_note"></p>
+                            <section class="room-answer" x-show="stage !== 'special'">
+                                <h3>Ответ для ведущего</h3><p x-text="question.answer"></p>
+                                {% include 'games/svoya_igra/_room_media.html' with files='question.answer_media' %}
+                            </section>
+                            <form class="room-actions" x-show="stage === 'special' && !specialPlaying" @submit.prevent="send('assign', { team: Number(selectedTeam), stake: Number(stake) })">
+                                <label class="room-field">
+                                    <span x-text="question.kind === 'auction' ? 'Победитель торгов' : 'Кому передать вопрос'"></span>
+                                    <select x-model="selectedTeam" required>
+                                        <option value="">Выберите команду</option>
+                                        <template x-for="team in state.teams" :key="team.id">
+                                            <option :value="team.id" :disabled="question.kind === 'cat' && team.id === state.chooser" x-text="team.name"></option>
+                                        </template>
+                                    </select>
+                                </label>
+                                <label class="room-field" x-show="question.kind === 'auction'">Ставка<input type="number" x-model="stake" :min="question.points" :max="Math.max(question.points, state.teams.find(t => t.id === Number(selectedTeam))?.score || 0)" :disabled="question.kind !== 'auction'" required></label>
+                                <button :disabled="busy || offline || !selectedTeam">Показать вопрос</button>
+                            </form>
+                            <div class="room-actions">
+                                <button x-show="stage === 'ready'" :disabled="busy" @click="send('arm')">Открыть кнопки</button>
+                                <button class="room-subtle" x-show="stage !== 'special' && questionVisible && question.media?.some(media => media.type === 'audio')" :disabled="busy" @click="send('audio')">Проиграть на экране игры</button>
+                                <button class="room-subtle" x-show="stage !== 'special' && questionVisible && question.media?.some(media => media.type === 'audio')" :disabled="busy || offline" @click="send('pause_audio')">Пауза на экране игры</button>
+                                <button x-show="stage === 'answering'" :disabled="busy" @click="send('judge', { team: question.responding, correct: true })">Верно</button>
+                                <button class="room-subtle" x-show="stage === 'answering'" :disabled="busy" @click="send('judge', { team: question.responding, correct: false })">Неверно</button>
+                                <button class="room-subtle" x-show="!specialPlaying && ['special', 'ready', 'buzz', 'answering'].includes(stage)" :disabled="busy" @click="send('skip')">Пропустить вопрос</button>
+                                <button x-show="!question.revealed" :disabled="busy || offline" @click="send('reveal')">Показать ответ</button>
+                                <button class="room-subtle" x-show="stage === 'resolved'" :disabled="busy" @click="send('close')">К табло</button>
+                            </div>
+                            <form class="room-actions" x-show="['ready', 'buzz'].includes(stage)" @submit.prevent="send('pick', { team: Number(selectedTeam) })">
+                                <label class="room-field">Право ответа вручную
+                                    <select x-model="selectedTeam" required>
+                                        <option value="">Выберите команду</option>
+                                        <template x-for="team in eligible" :key="team.id"><option :value="team.id" x-text="team.name"></option></template>
+                                    </select>
+                                </label>
+                                <button class="room-subtle" :disabled="busy || !selectedTeam">Передать право</button>
+                            </form>
+                        {% endif %}
+                    </article>
+                </template>
+
+                <section class="room-finish" x-show="stage === 'finished'">
+                    <h2>Победители</h2><strong x-text="winners"></strong>
+                </section>
+            </div>
+            {% if role == 'host' %}
+                <aside class="room-side">
+                    <details class="room-panel" :open="stage === 'lobby' || state.requests.length > 0">
+                        <summary>Подключение капитанов</summary>
+                        <img class="room-qr" src="data:image/svg+xml;base64,{{ qr }}" alt="QR-код входа для капитанов">
+                        <a href="{{ join_url }}" target="_blank" rel="noopener">Ссылка для капитанов</a>
+                        <template x-for="application in state.requests" :key="application.user">
+                            <div class="pending-captain">
+                                <p><strong x-text="application.name"></strong> · <span x-text="teamNameFor(application.team)"></span></p>
+                                <div class="room-actions">
+                                    <button :disabled="busy || stage === 'finished'" @click="send('approve', { user: application.user })">Подтвердить</button>
+                                    <button class="room-subtle" :disabled="busy || stage === 'finished'" @click="send('reject', { user: application.user })">Отклонить</button>
+                                </div>
+                            </div>
+                        </template>
+                    </details>
+                    <section class="room-panel">
+                        <h2>Команды</h2>
+                        <ul class="host-teams">
+                            <template x-for="team in sortedTeams" :key="team.id">
+                                <li>
+                                    <div><strong x-text="team.name"></strong><small x-text="team.captain_name || 'Капитан не подключён'"></small></div>
+                                    <div class="host-team-actions">
+                                        <strong x-text="team.score"></strong>
+                                        <button class="room-subtle" :aria-label="`Изменить счёт команды «${team.name}»`" :disabled="busy || offline" @click="editScore(team)">Изменить счёт</button>
+                                        <template x-if="scoreEdit?.team === team.id">
+                                            <form class="score-editor" @submit.prevent="saveScore()">
+                                                <label class="room-field">Новый счёт<input type="number" step="1" required x-model="scoreEdit.score"></label>
+                                                <button :disabled="busy || offline">Сохранить</button>
+                                                <button type="button" class="room-subtle" :disabled="busy" @click="scoreEdit = null">Отмена</button>
+                                            </form>
+                                        </template>
+                                        <button class="room-subtle" x-show="team.captain && stage !== 'finished'" :disabled="busy" @click="send('remove_captain', { team: team.id })">Снять капитана</button>
+                                        <button class="room-subtle" x-show="stage === 'lobby'" :disabled="busy" @click="send('remove_team', { team: team.id })">Удалить команду</button>
+                                    </div>
+                                </li>
+                            </template>
+                        </ul>
+                    </section>
+                </aside>
+            {% endif %}
+        </div>
+    {% endif %}
+
+    {% if role != 'host' %}
+        <ul class="room-scores" aria-label="Счёт команд" x-show="state.teams.length{% if role == 'screen' %} && (stage !== 'round_intro' || state.round > 1){% endif %}">
+            <template x-for="team in sortedTeams" :key="team.id">
+                <li :class="{ selected: team.id === current?.responding && stage === 'answering' }"><span x-text="team.name"></span><strong x-text="team.score"></strong></li>
+            </template>
+        </ul>
+    {% endif %}
+</main>
+</body>
+</html>

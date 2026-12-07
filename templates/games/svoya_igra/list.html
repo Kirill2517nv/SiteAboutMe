@@ -70,7 +70,12 @@
                    class="text-sm text-gray-600 dark:text-slate-300 hover:text-brand-600 dark:hover:text-cyan-400 transition-colors">
                     Подробнее
                 </a>
-                {% if user.is_authenticated %}
+                {% if pack.classroom %}
+                <form method="post" action="{% url 'games:si_open_room' pack.id %}" class="ml-auto">
+                    {% csrf_token %}
+                    <button class="inline-flex items-center gap-1 px-4 py-1.5 text-sm font-medium text-white bg-brand-600 rounded-lg hover:bg-brand-700 transition-colors">Открыть пульт</button>
+                </form>
+                {% elif user.is_authenticated %}
                 <a href="{% url 'games:si_play' pack.id %}"
                    class="ml-auto inline-flex items-center gap-1 px-4 py-1.5 text-sm font-medium text-white bg-brand-600 rounded-lg hover:bg-brand-700 transition-colors">
                     Играть

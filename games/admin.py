@@ -7,13 +7,13 @@ from .models import Category, Question, QuestionMedia, GamePack, GamePackCategor
 class QuestionMediaInline(admin.TabularInline):
     model = QuestionMedia
     extra = 1
-    fields = ('media_type', 'file', 'order')
+    fields = ('media_type', 'file', 'order', 'is_answer')
 
 
 class QuestionInline(admin.TabularInline):
     model = Question
     extra = 0
-    fields = ('text', 'answer', 'points', 'order')
+    fields = ('text', 'code', 'answer', 'host_note', 'kind', 'points', 'order')
     show_change_link = True
 
 
@@ -58,7 +58,7 @@ class QuestionAdmin(admin.ModelAdmin):
 class GamePackCategoryInline(admin.TabularInline):
     model = GamePackCategory
     extra = 0
-    fields = ('category', 'order')
+    fields = ('category', 'round_number', 'order')
     raw_id_fields = ('category',)
 
 

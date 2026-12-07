@@ -47,12 +47,20 @@ class Category(models.Model):
 
 
 class Question(models.Model):
+    class Kind(models.TextChoices):
+        NORMAL = 'normal', 'Обычный'
+        AUCTION = 'auction', 'Аукцион'
+        CAT = 'cat', 'Кот в мешке'
+
     category = models.ForeignKey(
         Category, on_delete=models.CASCADE,
         related_name='questions', verbose_name='Тема'
     )
     text = models.TextField(verbose_name='Текст вопроса')
     answer = models.TextField(verbose_name='Ответ')
+    code = models.TextField(blank=True, verbose_name='Код')
+    host_note = models.CharField(max_length=200, blank=True, verbose_name='Заметка ведущему')
+    kind = models.CharField(max_length=7, choices=Kind.choices, default=Kind.NORMAL, verbose_name='Вид вопроса')
     points = models.IntegerField(default=100, verbose_name='Стоимость')
     order = models.PositiveIntegerField(default=0, verbose_name='Порядок')
 
@@ -97,6 +105,7 @@ class GamePack(models.Model):
         related_name='created_si_packs', verbose_name='Автор'
     )
     is_public = models.BooleanField(default=False, verbose_name='Публичный')
+    classroom = models.BooleanField(default=False, verbose_name='Партия с капитанами')
     categories = models.ManyToManyField(
         Category, through='GamePackCategory', verbose_name='Темы'
     )
@@ -122,6 +131,7 @@ class GamePackCategory(models.Model):
         related_name='in_packs', verbose_name='Тема'
     )
     order = models.PositiveIntegerField(default=0, verbose_name='Порядок')
+    round_number = models.PositiveSmallIntegerField(default=1, verbose_name='Раунд')
 
     class Meta:
         verbose_name = 'Тема в пакете'
@@ -145,6 +155,7 @@ class GameSession(models.Model):
     board_state = models.JSONField(default=dict, verbose_name='Состояние доски')
     players = models.JSONField(default=list, verbose_name='Игроки')
     is_active = models.BooleanField(default=True, verbose_name='Активна')
+    room = models.UUIDField(null=True, unique=True, editable=False)
     created_at = models.DateTimeField(auto_now_add=True, verbose_name='Начата')
     updated_at = models.DateTimeField(auto_now=True, verbose_name='Обновлена')
 
