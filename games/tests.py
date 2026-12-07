@@ -179,6 +179,26 @@ class ClassroomGameTests(TestCase):
         self.host.post(url, {'title': 'Обычный пакет', 'is_public': 'on', 'category_ids': [category.pk]})
         self.assertFalse(GamePack.objects.get(title='Обычный пакет').categories.exists())
 
+    def test_manage_visibility_with_authorless_pack(self):
+        pack = GamePack.objects.create(title='Старый пакет', is_public=True)
+        listing = reverse('games:si_list')
+        manage = reverse('games:si_pack_manage')
+        toggle = reverse('games:si_pack_toggle_public', args=[pack.pk])
+        student = self.clients[0]
+
+        self.assertContains(self.host.get(listing), 'Управление пакетами')
+        manage_page = self.host.get(manage)
+        self.assertContains(manage_page, 'Новогодняя игра')
+        self.assertContains(manage_page, toggle)
+        self.assertContains(student.get(listing), pack.title)
+        self.assertEqual(student.post(toggle).status_code, 302)
+        self.assertContains(student.get(listing), pack.title)
+        self.assertRedirects(self.host.post(toggle), manage)
+        self.assertNotContains(student.get(listing), pack.title)
+        self.assertEqual(student.get(reverse('games:si_pack_detail', args=[pack.pk])).status_code, 404)
+        self.assertRedirects(self.host.post(toggle), manage)
+        self.assertContains(student.get(listing), pack.title)
+
     def test_audio_cue_is_private_and_host_can_pause(self):
         question = self.questions[0].pk
         state = self.act('open', question=question)
