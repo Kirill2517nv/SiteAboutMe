@@ -94,3 +94,9 @@ tools/
 .run_tmp/
 conference/
 
+# Материалы с ответами и черновики идей (не публиковать)
+docs/svoya-igra-10.md
+docs/svoya-igra-10-draft.md
+docs/ideas-themes-and-easter-eggs.md
+
+
