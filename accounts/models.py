@@ -110,6 +110,9 @@ class Profile(models.Model):
     ]
 
     user = models.OneToOneField(User, on_delete=models.CASCADE, related_name='profile', verbose_name="Пользователь")
+    test_student_for = models.OneToOneField(
+        User, on_delete=models.SET_NULL, null=True, editable=False, related_name='test_student_profile',
+    )
     group = models.ForeignKey(StudentGroup, on_delete=models.SET_NULL, null=True, blank=True, verbose_name="Класс", related_name='students')
     is_ege = models.BooleanField(default=False, verbose_name="Сдаёт ЕГЭ")
     avatar = models.ImageField(upload_to='avatars/', blank=True, verbose_name="Аватар")

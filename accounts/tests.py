@@ -4,9 +4,10 @@ import tempfile
 from datetime import timedelta
 
 from django.conf import settings
+from django.contrib.auth import SESSION_KEY
 from django.contrib.auth.models import User
 from django.core.files.uploadedfile import SimpleUploadedFile
-from django.test import RequestFactory, TestCase, override_settings
+from django.test import Client, RequestFactory, TestCase, override_settings
 from django.urls import reverse
 from django.utils import timezone
 from PIL import Image
@@ -25,6 +26,62 @@ NO_MANIFEST_STATIC = override_settings(STORAGES={
     'default': {'BACKEND': 'django.core.files.storage.FileSystemStorage'},
     'staticfiles': {'BACKEND': 'django.contrib.staticfiles.storage.StaticFilesStorage'},
 })
+
+
+@NO_MANIFEST_STATIC
+class TestStudentSwitchTests(TestCase):
+    @classmethod
+    def setUpTestData(cls):
+        cls.admin = User.objects.create_superuser('preview-admin')
+        cls.student = User.objects.create_user('real-student')
+
+    def setUp(self):
+        self.profile = reverse('accounts:profile')
+        self.enter = reverse('accounts:enter_test_student')
+        self.leave = reverse('accounts:leave_test_student')
+
+    def test_switch_changes_identity_and_keeps_the_same_test_student(self):
+        self.client.force_login(self.admin)
+        old_session = self.client.session.session_key
+        self.assertContains(self.client.get(self.profile), 'Войти как тестовый ученик')
+        self.assertRedirects(self.client.post(self.enter, {'user_id': self.student.pk}), self.profile)
+        student = Profile.objects.get(test_student_for=self.admin).user
+        self.assertFalse(student.is_superuser or student.is_staff or student.has_usable_password())
+        self.assertEqual(self.client.session[SESSION_KEY], str(student.pk))
+        self.assertNotEqual(self.client.session.session_key, old_session)
+        self.assertContains(self.client.get(reverse('textbook:home')), 'Вернуться в профиль администратора')
+        self.assertEqual(self.client.get(reverse('accounts:student_profile', args=[self.student.pk])).status_code, 403)
+        self.assertRedirects(self.client.post(self.leave), self.profile)
+        self.assertEqual(self.client.session[SESSION_KEY], str(self.admin.pk))
+        self.assertNotIn('test_student_return', self.client.session)
+        self.assertContains(self.client.get(self.profile), 'Настроить класс')
+        self.assertRedirects(self.client.post(self.enter), self.profile)
+        self.assertEqual(self.client.session[SESSION_KEY], str(student.pk))
+
+    def test_student_cannot_switch_and_get_does_not_start_a_session(self):
+        self.client.force_login(self.student)
+        self.assertNotContains(self.client.get(self.profile), 'Войти как тестовый ученик')
+        self.assertEqual(self.client.post(self.enter).status_code, 403)
+        self.assertEqual(self.client.post(self.leave).status_code, 403)
+        self.client.force_login(self.admin)
+        self.assertEqual(self.client.get(self.enter).status_code, 405)
+        self.assertFalse(Profile.objects.filter(test_student_for=self.admin).exists())
+
+    def test_switch_and_return_require_csrf_and_admin_password_is_rechecked(self):
+        client = Client(enforce_csrf_checks=True)
+        client.force_login(self.admin)
+        client.get(self.profile)
+        self.assertEqual(client.post(self.enter).status_code, 403)
+        self.assertRedirects(client.post(self.enter, {'csrfmiddlewaretoken': client.cookies['csrftoken'].value}), self.profile)
+        self.assertEqual(client.get(self.leave).status_code, 405)
+        self.assertEqual(client.post(self.leave).status_code, 403)
+
+        self.admin.set_password('replacement-password')
+        self.admin.save(update_fields=['password'])
+        response = client.post(self.leave, {'csrfmiddlewaretoken': client.cookies['csrftoken'].value})
+        self.assertEqual(response.status_code, 403)
+        self.assertNotEqual(client.session[SESSION_KEY], str(self.admin.pk))
+        self.assertNotIn('test_student_return', client.session)
 
 
 @NO_MANIFEST_STATIC

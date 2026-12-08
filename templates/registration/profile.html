@@ -48,6 +48,21 @@
     </div>
     {% endif %}
 
+    {% if is_own and user.is_superuser %}
+    <section class="mb-6 rounded-xl border border-gray-200 dark:border-slate-700 bg-white dark:bg-slate-800 p-4 flex flex-wrap items-center justify-between gap-4">
+        <div>
+            <h2 class="font-semibold text-gray-900 dark:text-white">Тестовый ученик</h2>
+            {% if test_student %}
+            <p class="mt-1 text-sm text-gray-600 dark:text-slate-400">{{ test_student.group|default:"Без класса" }}{% if user.is_staff %} · <a href="{% url 'admin:auth_user_change' test_student.user_id %}" class="text-brand-600 dark:text-cyan-400 hover:underline">Настроить класс</a>{% endif %}</p>
+            {% endif %}
+        </div>
+        <form method="post" action="{% url 'accounts:enter_test_student' %}">
+            {% csrf_token %}
+            <button type="submit" class="px-4 py-2 rounded-lg bg-brand-600 text-white text-sm font-medium hover:bg-brand-700">Войти как тестовый ученик</button>
+        </form>
+    </section>
+    {% endif %}
+
     <!-- ===== Баннер ===== -->
     <div class="bg-gradient-to-r from-brand-600 to-brand-700 rounded-2xl p-6 sm:p-8 mb-8 text-white" data-aos="fade-up">
         <div class="flex flex-col sm:flex-row items-center sm:items-start gap-6">

@@ -1,3 +1,7 @@
+from datetime import datetime
+from uuid import uuid4
+
+from django.contrib.auth import BACKEND_SESSION_KEY, login
 from django.contrib.auth.decorators import login_required
 from django.contrib.auth.forms import AuthenticationForm, UserCreationForm
 from django.contrib.auth.mixins import LoginRequiredMixin, UserPassesTestMixin
@@ -10,6 +14,7 @@ from django.shortcuts import get_object_or_404, redirect, render
 from django.templatetags.static import static
 from django.urls import reverse
 from django.utils import timezone
+from django.utils.crypto import constant_time_compare
 from django.views import generic
 from django.views.decorators.http import require_POST
 from django import forms
@@ -19,6 +24,61 @@ from textbook.services import profile_textbook_stats
 
 from . import easter_eggs
 from .models import Notification, Profile, StudentGroup
+
+
+@login_required
+@require_POST
+def enter_test_student_view(request):
+    if not request.user.is_superuser:
+        raise PermissionDenied
+    with transaction.atomic():
+        administrator = User.objects.select_for_update().filter(
+            pk=request.user.pk, is_active=True, is_superuser=True,
+        ).first()
+        if administrator is None or not constant_time_compare(
+                request.user.get_session_auth_hash(), administrator.get_session_auth_hash()):
+            raise PermissionDenied
+        profile = (Profile.objects.filter(test_student_for=administrator)
+                   .select_related('user').first())
+        if profile is None:
+            student = User.objects.create_user(
+                username=f'test-student-{uuid4().hex}', first_name='Ученик', last_name='Тестовый',
+            )
+            Profile.objects.create(user=student, test_student_for=administrator)
+        else:
+            student = profile.user
+            if not student.is_active or student.is_superuser or student.is_staff:
+                raise PermissionDenied
+
+    expires = request.session.get_expiry_date()
+    browser_close = request.session.get_expire_at_browser_close()
+    # Django удаляет исходный сеанс при смене пользователя. Сохраняем только право вернуться.
+    login(request, student, backend=request.session[BACKEND_SESSION_KEY])
+    request.session.set_expiry(0 if browser_close else expires)
+    request.session['test_student_return'] = {
+        'admin': administrator.pk, 'hash': administrator.get_session_auth_hash(),
+        'expires': expires.isoformat(), 'browser_close': browser_close,
+    }
+    return redirect('accounts:profile')
+
+
+@login_required
+@require_POST
+def leave_test_student_view(request):
+    origin = request.session.pop('test_student_return', None)
+    if origin is None:
+        raise PermissionDenied
+    expires = datetime.fromisoformat(origin['expires'])
+    administrator = User.objects.filter(
+        pk=origin['admin'], is_active=True, is_superuser=True,
+        test_student_profile__user=request.user,
+    ).first()
+    if (administrator is None or expires <= timezone.now()
+            or not constant_time_compare(origin['hash'], administrator.get_session_auth_hash())):
+        raise PermissionDenied
+    login(request, administrator, backend=request.session[BACKEND_SESSION_KEY])
+    request.session.set_expiry(0 if origin['browser_close'] else expires)
+    return redirect('accounts:profile')
 
 
 class AlumniForm(forms.ModelForm):
@@ -191,6 +251,9 @@ class ProfileView(LoginRequiredMixin, generic.TemplateView):
                 .select_related('profile__group')
                 .order_by('profile__group__name', 'last_name', 'username')
             )
+            if is_own:
+                context['test_student'] = (Profile.objects.filter(test_student_for=user)
+                                           .select_related('user', 'group').first())
 
         return context
 
