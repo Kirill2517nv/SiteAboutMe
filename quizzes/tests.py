@@ -449,6 +449,57 @@ class EgeResultsMatrixTests(TestCase):
         fifth = [r for r in matrix[0]['task_results'] if r['ege_number'] == 5][0]
         self.assertIs(fifth['correct'], False)
 
+    def test_answers_visible_to_teacher_only(self):
+        # Неверный ответ ученика – «7» в задании 5, таблица 25-го через \n.
+        second = UserResult.objects.create(user=self.pupil, quiz=self.quiz, score=0)
+        UserAnswer.objects.create(user_result=second, question=self.skipped_q,
+                                  text_answer='7\n8 9', is_correct=False)
+        teacher = get_user_model().objects.create_superuser('teacher_answers',
+                                                            password='pwd')
+        task_url = f'/quizzes/question/{self.skipped_q.pk}/solutions/'
+        pupil_url = f'/ege/{self.quiz.pk}/results/student/{self.pupil.pk}/'
+        self.client.force_login(teacher)
+        # В таблице – только значки, ответы текстом – на странице задачи…
+        self.assertNotIn('7 / 8 9', self.client.get(f'/ege/{self.quiz.pk}/results/').content.decode())
+        html = self.client.get(task_url).content.decode()
+        self.assertIn('Ответы участников варианта', html)
+        self.assertIn('7 / 8 9', html)
+        # …и на странице ученика: его ответы, эталоны и условия.
+        html = self.client.get(pupil_url).content.decode()
+        self.assertIn('7 / 8 9', html)
+        self.assertIn('20 10', html)
+        self.assertIn('id="task-26"', html)
+        self.assertIn('10 20', html)  # эталон 26-го
+        # Ученик: у нерешённой задачи списка нет, страница ученика закрыта.
+        self.client.force_login(self.pupil)
+        self.assertNotIn('Ответы участников варианта', self.client.get(task_url).content.decode())
+        self.assertEqual(self.client.get(pupil_url).status_code, 403)
+        # У решённой – список есть, но без ссылок на страницу ученика и с
+        # подписью по выбору автора (по умолчанию аноним).
+        other = get_user_model().objects.create_user('pupil_other', password='pwd',
+                                                     last_name='Соседов')
+        UserAnswer.objects.create(
+            user_result=UserResult.objects.create(user=other, quiz=self.quiz, score=0),
+            question=self.text_q, text_answer='5', is_correct=False)
+        html = self.client.get(f'/quizzes/question/{self.text_q.pk}/solutions/').content.decode()
+        self.assertIn('Ответы участников варианта', html)
+        self.assertNotIn('/results/student/', html)
+        self.assertIn('Участник №', html)
+        self.assertNotIn('Соседов', html)
+
+    def test_reference_answer_only_for_those_who_see_gallery(self):
+        url = f'/quizzes/question/{self.code_q.pk}/solutions/'
+        teacher = get_user_model().objects.create_superuser('teacher_ref', password='pwd')
+        self.client.force_login(teacher)
+        html = self.client.get(url).content.decode()
+        self.assertIn('Правильный ответ', html)
+        self.assertIn('10 20', html)
+        # Ученик с частичным баллом галерею не открыл – эталона не видит.
+        self.client.force_login(self.pupil)
+        html = self.client.get(url).content.decode()
+        self.assertNotIn('Правильный ответ', html)
+        self.assertNotIn('10 20', html)
+
     def test_teacher_opens_solutions_of_unsolved_task(self):
         from quizzes import solutions
         teacher = get_user_model().objects.create_superuser('teacher_matrix',

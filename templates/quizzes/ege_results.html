@@ -31,12 +31,23 @@
     {% if results_matrix %}
     <!-- Results table -->
     <div class="bg-white rounded-2xl shadow-sm border border-gray-100 overflow-hidden" data-aos="fade-up">
-        <div class="overflow-x-auto">
+        {% comment %}
+        Высота ограничена окном, поэтому горизонтальный ползунок всегда виден
+        внизу экрана, а не под последней строкой длинной таблицы; шапка
+        прилипает сверху, столбец участника – слева.
+        {% endcomment %}
+        <div class="overflow-auto max-h-[80vh]">
             <table class="w-full text-sm">
-                <thead>
+                <thead class="sticky top-0 z-20">
                     <tr class="border-b border-gray-200 bg-gray-50">
                         <th class="sticky left-0 z-10 bg-gray-50 px-4 py-3 text-left font-semibold text-gray-700 min-w-[180px]">
-                            Участник
+                            <button type="button" @click="sortStudents('name')"
+                                    class="inline-flex items-center gap-1 hover:text-brand-600 transition-colors cursor-pointer"
+                                    :class="activeSortCol === 'name' ? 'text-brand-600' : ''"
+                                    title="Сортировать по алфавиту">
+                                Участник
+                                <span x-show="activeSortCol === 'name'" x-cloak x-text="sortDir === 1 ? 'А–Я' : 'Я–А'" class="text-xs font-normal"></span>
+                            </button>
                         </th>
                         {% for q in questions %}
                         <th class="px-2 py-3 text-center font-semibold text-gray-700 min-w-[40px] relative" x-data="{ popOpen: false }">
@@ -88,7 +99,15 @@
                         </th>
                         {% endfor %}
                         <th class="px-3 py-3 text-center font-semibold text-green-700 min-w-[40px]">&#10003;</th>
-                        <th class="px-3 py-3 text-center font-semibold text-gray-700 min-w-[60px]">Баллы</th>
+                        <th class="px-3 py-3 text-center font-semibold text-gray-700 min-w-[60px]">
+                            <button type="button" @click="sortStudents('score')"
+                                    class="inline-flex items-center gap-1 hover:text-brand-600 transition-colors cursor-pointer"
+                                    :class="activeSortCol === 'score' ? 'text-brand-600' : ''"
+                                    title="Сортировать по сумме баллов">
+                                Баллы
+                                <span x-show="activeSortCol === 'score'" x-cloak x-text="sortDir === -1 ? '↓' : '↑'"></span>
+                            </button>
+                        </th>
                         <th class="px-3 py-3 text-center font-semibold text-brand-600 min-w-[60px]" title="Тестовый балл ЕГЭ">Тест</th>
                         <th class="px-3 py-3 text-center font-semibold text-gray-500 min-w-[70px]">Время</th>
                     </tr>
@@ -97,7 +116,8 @@
                     {% for row in results_matrix %}
                     <tr class="hover:bg-gray-50 dark:hover:bg-transparent transition-colors"
                         data-row="{{ row.key }}"
-                        data-score="{{ row.score }}">
+                        data-score="{{ row.score }}"
+                        data-name="{{ row.full_name }}">
                         <!-- Sticky name column -->
                         <td class="sticky left-0 z-10 bg-white px-4 py-3 font-medium text-gray-900 whitespace-nowrap">
                             {% if user.is_superuser %}
@@ -115,11 +135,10 @@
                         <!-- Task results -->
                         {% for result in row.task_results %}
                         {% comment %}
-                        Учитель открывает «Решения других» из любой ячейки – ему
-                        галерея доступна вне зависимости от того, решал ли он
-                        сам (solutions.can_view). Ученику ссылка на неверный
-                        ответ вела бы в заглушку «сначала решите», поэтому там
-                        остаётся просто крестик.
+                        Любая ячейка ведёт на страницу задачи: условие открыто
+                        всем, а эталон, ответы участников и решения – тому, кто
+                        решил задачу верно, и учителю (solutions.can_view);
+                        остальные видят там «Решите задачу».
                         {% endcomment %}
                         <td class="px-2 py-3 text-center">
                             {% if result.correct is True %}
@@ -131,46 +150,25 @@
                                 </svg>
                             </a>
                             {% elif result.correct is False and result.score %}
-                            {% if user.is_superuser %}
                             <a href="{% url 'quizzes:solutions' result.question_id %}"
                                class="inline-flex items-center justify-center h-7 px-2 rounded-full bg-amber-100 text-amber-700 hover:bg-amber-200 transition-colors text-xs font-semibold"
-                               title="Частичный балл {{ result.score }} из {{ result.points }} – решения других">
+                               title="Частичный балл {{ result.score }} из {{ result.points }} – задача и ответы">
                                 {{ result.score }}/{{ result.points }}
                             </a>
-                            {% else %}
-                            <span class="inline-flex items-center justify-center h-7 px-2 rounded-full bg-amber-100 text-amber-700 text-xs font-semibold"
-                                  title="Частичный балл {{ result.score }} из {{ result.points }}">
-                                {{ result.score }}/{{ result.points }}
-                            </span>
-                            {% endif %}
                             {% elif result.correct is False %}
-                            {% if user.is_superuser %}
                             <a href="{% url 'quizzes:solutions' result.question_id %}"
                                class="inline-flex items-center justify-center w-7 h-7 rounded-full bg-red-100 text-red-700 hover:bg-red-200 transition-colors"
-                               title="Неверно – решения других">
+                               title="Неверно – задача и ответы">
                                 <svg class="w-3.5 h-3.5" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="3">
                                     <path stroke-linecap="round" stroke-linejoin="round" d="M6 18L18 6M6 6l12 12"/>
                                 </svg>
                             </a>
                             {% else %}
-                            <span class="inline-flex items-center justify-center w-7 h-7 rounded-full bg-red-100 text-red-700" title="Неверно">
-                                <svg class="w-3.5 h-3.5" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="3">
-                                    <path stroke-linecap="round" stroke-linejoin="round" d="M6 18L18 6M6 6l12 12"/>
-                                </svg>
-                            </span>
-                            {% endif %}
-                            {% else %}
-                            {% if user.is_superuser %}
                             <a href="{% url 'quizzes:solutions' result.question_id %}"
                                class="inline-flex items-center justify-center w-7 h-7 rounded-full bg-gray-100 text-gray-400 hover:bg-gray-200 transition-colors"
-                               title="Нет ответа – решения других">
+                               title="Нет ответа – задача и ответы">
                                 –
                             </a>
-                            {% else %}
-                            <span class="inline-flex items-center justify-center w-7 h-7 rounded-full bg-gray-100 text-gray-400" title="Нет ответа">
-                                –
-                            </span>
-                            {% endif %}
                             {% endif %}
                         </td>
                         {% endfor %}
@@ -341,6 +339,7 @@ function resultsPage() {
         questionTypes: {{ question_types_json|safe }},
         activeSortCol: null,
         activeSortCriterion: null,
+        sortDir: 1,
         originalOrder: [],
 
         init() {
@@ -386,6 +385,30 @@ function resultsPage() {
             for (const row of rows) {
                 tbody.appendChild(row);
             }
+        },
+
+        // По ученикам: имя – сначала А–Я, баллы – сначала по убыванию;
+        // второй щелчок разворачивает порядок, третий – сбрасывает. Подпись
+        // строки – та же, что в ячейке (у анонима «Участник №…»), поэтому
+        // data-name ничего не выдаёт.
+        sortStudents(field) {
+            const first = field === 'score' ? -1 : 1;
+            if (this.activeSortCol === field && this.sortDir === -first) {
+                this.resetSort();
+                return;
+            }
+            this.sortDir = this.activeSortCol === field ? -first : first;
+            this.activeSortCol = field;
+            this.activeSortCriterion = null;
+
+            const tbody = document.getElementById('results-tbody');
+            if (!tbody) return;
+            const byName = (a, b) => a.dataset.name.localeCompare(b.dataset.name, 'ru');
+            const rows = Array.from(tbody.querySelectorAll('tr[data-row]'));
+            rows.sort((a, b) => field === 'score'
+                ? (a.dataset.score - b.dataset.score) * this.sortDir || byName(a, b)
+                : byName(a, b) * this.sortDir);
+            for (const row of rows) tbody.appendChild(row);
         },
 
         _getSortValue(userId, egeNumber, criterion) {

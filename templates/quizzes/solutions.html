@@ -60,7 +60,36 @@
         </a>
         {% endfor %}
         {% endif %}
+
+        {% if reference %}
+        <div class="mt-5 pt-4 border-t border-gray-100 dark:border-slate-700">
+            <h2 class="text-sm font-semibold text-gray-500 dark:text-slate-400 mb-2">Правильный ответ</h2>
+            <div class="inline-block px-3 py-1.5 rounded-lg bg-emerald-50 text-emerald-800 dark:bg-emerald-900/30 dark:text-emerald-300 font-mono text-sm whitespace-pre-wrap">{{ reference }}</div>
+        </div>
+        {% endif %}
     </section>
+
+    {% if variant_answers %}
+    <section class="bg-white dark:bg-slate-800 rounded-xl border border-gray-200 dark:border-slate-700 p-5 mb-6">
+        <h2 class="text-sm font-semibold text-gray-500 dark:text-slate-400 mb-3">
+            Ответы участников варианта – {{ variant_answers|length }}
+        </h2>
+        <ul class="divide-y divide-gray-100 dark:divide-slate-700">
+            {% for row in variant_answers %}
+            <li class="flex items-center gap-3 py-2 text-sm">
+                {% include 'quizzes/_ege_verdict.html' with result=row %}
+                {% if user.is_superuser %}
+                <a href="{% url 'ege:ege_student_stats' quiz_id=question.quiz_id user_id=row.user_id %}#task-{{ question.ege_number }}"
+                   class="flex-1 min-w-0 truncate text-gray-800 dark:text-slate-200 hover:text-brand-600">{{ row.name }}</a>
+                {% else %}
+                <span class="flex-1 min-w-0 truncate text-gray-800 dark:text-slate-200">{{ row.name }}</span>
+                {% endif %}
+                <span class="font-mono text-xs text-gray-600 dark:text-slate-300 text-right break-all">{% if row.answer %}{{ row.answer }}{% elif row.correct is not None %}<span class="text-gray-400">только код</span>{% else %}<span class="text-gray-300">–</span>{% endif %}</span>
+            </li>
+            {% endfor %}
+        </ul>
+    </section>
+    {% endif %}
 
     {% if not allowed %}
     <div class="bg-white dark:bg-slate-800 rounded-xl border border-gray-200 dark:border-slate-700 p-8 text-center">

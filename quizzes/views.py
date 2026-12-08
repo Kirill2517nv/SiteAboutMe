@@ -206,7 +206,8 @@ def build_ege_results_matrix(quiz):
     # Все ответы по варианту, группируем по user
     all_answers = UserAnswer.objects.filter(
         user_result__quiz=quiz
-    ).select_related('question', 'user_result__user', 'user_result__user__profile').order_by('pk')
+    ).select_related('question', 'selected_choice', 'user_result__user',
+                     'user_result__user__profile').order_by('pk')
 
     def answered(ans):
         return bool(ans and (ans.text_answer or ans.code_answer or ans.selected_choice_id))
@@ -222,6 +223,14 @@ def build_ege_results_matrix(quiz):
         if new.is_correct != old.is_correct:
             return new.is_correct
         return (new.score or 0) > (old.score or 0)
+
+    def answer_text(ans):
+        if ans.text_answer:
+            lines = [line.strip() for line in ans.text_answer.splitlines() if line.strip()]
+            return ' / '.join(lines)
+        if ans.selected_choice:
+            return ans.selected_choice.text
+        return ''  # только код без ответа – в ячейке остаётся значок
 
     best_answer = {}  # (user_id, question_id) -> UserAnswer
     users_map = {}  # user_id -> User object
@@ -244,6 +253,10 @@ def build_ege_results_matrix(quiz):
             task_results.append({
                 'correct': ans.is_correct if has_answer else None,
                 'score': ans.score if has_answer else None,
+                # Текст ответа – только для учителя (шаблон под is_superuser).
+                # Таблица из задания 25 приходит строками через \n – в ячейку
+                # она ложится через « / ».
+                'answer': answer_text(ans) if has_answer else '',
                 'points': q.points,
                 'ege_number': q.ege_number,
                 'question_id': q.id,
@@ -1064,6 +1077,33 @@ def ege_student_stats_view(request, quiz_id, user_id):
 
     full_name = f"{student.last_name} {student.first_name}".strip() or student.username
 
+    # Вариант глазами ученика: условие, его ответ – та же лучшая попытка, что
+    # в ячейке таблицы результатов, – эталон и код. Код – последний снимок
+    # (CodeSubmission) по задаче, иначе код из самого ответа.
+    from .ege_scoring import expected_answer
+    matrix, matrix_questions, best_answer_map = build_ege_results_matrix(quiz)
+    row = next((r for r in matrix if r['user_id'] == student.id), None)
+    results = {r['question_id']: r for r in row['task_results']} if row else {}
+    best_code = dict(UserAnswer.objects.filter(
+        id__in=[aid for (uid, _), aid in best_answer_map.items() if uid == student.id],
+    ).exclude(code_answer__isnull=True).exclude(code_answer='').values_list('question_id', 'code_answer'))
+    snapshots = {}
+    for sub in (CodeSubmission.objects.filter(user=student, quiz=quiz)
+                .order_by('created_at').only('question_id', 'code', 'language')):
+        snapshots[sub.question_id] = sub  # позднейший перезаписывает
+    tasks = []
+    for q in (quiz.questions.filter(ege_number__isnull=False).order_by('ege_number')
+              .prefetch_related('images', 'files', 'test_cases', 'choices')):
+        sub = snapshots.get(q.id)
+        tasks.append({
+            'question': q,
+            'result': results.get(q.id, {}),
+            'reference': (', '.join(c.text for c in q.choices.all() if c.is_correct)
+                          if q.question_type == 'choice' else expected_answer(q)),
+            'code': sub.code if sub else best_code.get(q.id, ''),
+            'language': sub.language if sub else 'python',
+        })
+
     return render(request, 'quizzes/ege_student_stats.html', {
         'quiz': quiz,
         'student': student,
@@ -1071,6 +1111,7 @@ def ege_student_stats_view(request, quiz_id, user_id):
         'questions': questions,
         'stats': stats,
         'stats_json': js_json(stats),
+        'tasks': tasks,
     })
 
 

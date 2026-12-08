@@ -277,6 +277,9 @@ def gallery(question, viewer, sort='likes', language=None):
         cards.sort(key=lambda c: (c['best_memory'] is None, c['best_memory'] or 0))
     else:
         cards.sort(key=lambda c: (-c['likes'], c['best_cpu'] is None, c['best_cpu'] or 0))
+    # С кодом или файлом – выше простых текстовых разборов (сортировка
+    # устойчивая, порядок внутри групп остаётся от выбранного выше).
+    cards.sort(key=lambda c: not (c['languages'] or (c['show_notes'] and c['solution'].file)))
     # Своё решение – первым: от него и сравнивают.
     cards.sort(key=lambda c: not c['is_own'])
     return cards, counts

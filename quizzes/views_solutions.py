@@ -12,6 +12,7 @@ from django.views.decorators.http import require_POST
 from accounts.models import Profile
 
 from . import solutions as gallery_rules
+from .ege_scoring import expected_answer
 from .models import Question, SharedSolution, SolutionLike
 from .utils import js_json
 
@@ -90,6 +91,36 @@ def solutions_view(request, question_id):
             mine, _ = SharedSolution.objects.get_or_create(user=request.user, question=question)
             own_card, cards, preview = _own_preview(question, request.user, mine, cards, sort, language)
 
+    # Эталон под условием – только тем, кому галерея открыта (решили или
+    # учитель). У кода практикума тестов несколько, и вывод первого – не
+    # «ответ»; ответ у задачи с кодом есть только в ЕГЭ (ege_number).
+    reference = None
+    if allowed and (question.question_type != 'code' or question.ege_number):
+        if question.question_type == 'choice':
+            reference = ', '.join(c.text for c in question.choices.all() if c.is_correct)
+        else:
+            reference = expected_answer(question)
+
+    # У задачи варианта – ответ каждого участника: та же лучшая попытка, что
+    # стоит в ячейке таблицы результатов. Открыт тем же, кому галерея (решил
+    # или учитель); подписи – как в таблице результатов (scope варианта,
+    # «Участник №…»), иначе по двум страницам аноним сопоставлялся бы с именем.
+    variant_answers = None
+    if allowed and question.quiz.quiz_type == 'exam':
+        from .views import build_ege_results_matrix
+        matrix, questions, _ = build_ege_results_matrix(question.quiz)
+        column = next((i for i, q in enumerate(questions) if q.id == question.id), None)
+        if column is not None:
+            labels = gallery_rules.author_labels(
+                [row['user'] for row in matrix], request.user, f'quiz{question.quiz_id}', word='Участник',
+            )
+            variant_answers = sorted(
+                ({'user_id': row['user_id'], 'name': labels[row['user_id']][0], **row['task_results'][column]}
+                 for row in matrix),
+                # Сначала ошибки – ради них страницу и открывают, внутри – по алфавиту.
+                key=lambda r: (r['correct'] is True, r['correct'] is None, r['name'].lower()),
+            )
+
     mine_draft = gallery_rules.draft_view(mine) if mine else None
     back_url, back_label = _back_link(question)
     profile = getattr(request.user, 'profile', None)
@@ -99,6 +130,8 @@ def solutions_view(request, question_id):
         'question': question,
         'is_ege': question.quiz.quiz_type in ('exam', 'bank'),
         'allowed': allowed,
+        'reference': reference,
+        'variant_answers': variant_answers,
         'cards': cards,
         'mine': mine,
         'mine_draft': mine_draft,
