@@ -6,6 +6,10 @@ This file provides guidance to Claude Code (claude.ai/code) when working with co
 
 Django 6.0.1 educational platform (Russian language): a textbook with lesson articles, an EGE trainer, quizzes, a C++ numerical-modelling course, classroom games and student groups. Uses PostgreSQL, Tailwind CSS, and Alpine.js. Features async code execution for Python quizzes via Celery + Redis with real-time WebSocket feedback through Django Channels. Deployed with Gunicorn + Nginx + Daphne.
 
+## Редакторская проверка
+
+Перед выпуском любого нового или изменённого текста сайта пройди [редакторскую проверку перед публикацией](docs/textbook-block-revision.md#редакторская-проверка-перед-публикацией). Применяй её к финальному тексту, который увидит пользователь, включая задачи, игры и интерфейсные строки.
+
 ## Common Commands
 
 ```bash
