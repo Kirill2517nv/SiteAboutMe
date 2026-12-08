@@ -99,4 +99,19 @@ docs/svoya-igra-10.md
 docs/svoya-igra-10-draft.md
 docs/ideas-themes-and-easter-eggs.md
 
+# Локальные конфиги, скиллы и памятки агентов
+.agents/
+.codex/
+AGENTS.md
+anthropic-skills-guide.md
+
+# Локальные dev-, демо- и исследовательские скрипты
+scripts/dev-up.ps1
+scripts/seed_classwork7_demo.py
+scripts/seed_solutions_demo.py
+scripts/ai_agent.py
+scripts/ai_ege_benchmark.py
+scripts/ai_providers.py
+
+
 
