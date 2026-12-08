@@ -4,7 +4,7 @@
     {% for quiz in open_classworks %}
     <div class="flex flex-wrap items-center justify-between gap-3{% if not forloop.first %} mt-3 pt-3 border-t border-orange-200 dark:border-orange-900/40{% endif %}">
         <p class="text-base font-semibold text-orange-900 dark:text-orange-200">
-            Идёт самостоятельная работа: {{ quiz.title }}
+            {% if quiz.classwork_final %}{{ quiz.title }}{% else %}Идёт самостоятельная работа: {{ quiz.title }}{% endif %}
         </p>
         <a href="{% url 'classwork:intro' quiz.id %}"
            class="px-4 py-2 bg-brand-600 text-white text-sm font-medium rounded-lg hover:bg-brand-700 transition-colors">
@@ -14,3 +14,9 @@
     {% endfor %}
 </div>
 {% endif %}
+{% for attempt in final_results %}
+<div class="mb-6 rounded-xl border border-gray-200 dark:border-slate-700 p-5 flex flex-wrap items-center justify-between gap-3">
+    <p class="font-semibold text-gray-900 dark:text-white">{{ attempt.quiz.title }} · {{ attempt.result.score }} из {{ attempt.final_max_score }}</p>
+    <a href="{% url 'classwork:result' attempt.id %}" class="text-brand-600 dark:text-cyan-400 hover:underline">Посмотреть результат</a>
+</div>
+{% endfor %}

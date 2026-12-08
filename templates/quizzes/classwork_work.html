@@ -123,10 +123,10 @@
             {% for question in questions %}
             <div x-show="current === {{ forloop.counter0 }}" x-cloak
                  class="bg-white dark:bg-slate-800 rounded-xl shadow-sm border border-gray-100 dark:border-slate-700 p-6">
-                <div class="text-sm font-medium text-gray-400 dark:text-slate-500 mb-2">Задача {{ forloop.counter }}</div>
-                <h2 class="text-xl font-semibold text-gray-900 dark:text-white mb-4">{{ question.get_title }}</h2>
+                {% if not quiz.classwork_final %}<div class="text-sm font-medium text-gray-400 dark:text-slate-500 mb-2">Задача {{ forloop.counter }}</div>{% endif %}
+                <h2 class="text-xl font-semibold text-gray-900 dark:text-white mb-4">{% if quiz.classwork_final %}Вопрос {{ forloop.counter }}{% else %}{{ question.get_title }}{% endif %}</h2>
 
-                {% include 'quizzes/_classwork_question_body.html' %}
+                {% include 'quizzes/_classwork_question_body.html' with full_question=quiz.classwork_final %}
 
                 {% if question.file_names %}
                 <p class="text-sm text-gray-500 dark:text-slate-400 mb-4">

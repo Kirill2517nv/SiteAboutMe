@@ -2,6 +2,7 @@
 // DOM и ручное время, кадры по 16 мс. Для каждого балла 0..5 по 20 остановок
 // с разной фазой вращения: колесо обязано встать на свой сектор, а скорость
 // между соседними кадрами – меняться плавно (без рывка в начале торможения).
+// Дополнительно проверяем большое колесо зачёта и отсутствие цифр на секторах.
 // Запуск: node quizzes/tests_result_reels.js static/js/result-reels.js;
 // код выхода 1 – есть провал. Вызывает ResultReelsTests в tests_classwork_paper.py.
 function node() { return { attrs: {}, style: {}, children: [], setAttribute(k, v) { this.attrs[k] = v; },
@@ -38,7 +39,24 @@ for (const score of [0, 1, 2, 3, 4, 5]) for (let trial = 0; trial < 20; trial++)
   for (let n = 0; n < 6; n++) { const span = 360 * w[n] / tot; if (a >= acc && a < acc + span) got = n; acc += span; }
   done = !queue.length;
   if (got !== score || !done || maxJump > 60) { failed++; console.log('FAIL', { score, got, done, maxJump: maxJump.toFixed(1), frames }); }
+  if (trial === 0 && plate.children.length !== 7) {
+    failed++;
+    console.log('FAIL: wheel sectors must not contain number labels');
+  }
   if (trial === 0) console.log(`score ${score}: встало на ${got}, торможение ${(frames * 16 / 1000).toFixed(1)} с, макс. скачок скорости между кадрами ${maxJump.toFixed(1)} °/с`);
 }
-console.log('проверено 120 остановок, провалов: ' + failed);
+const el = node();
+const finalReel = window.ResultReels.create(el, 40);
+const finalWheel = el.children[0];
+const finalPlate = finalWheel.children[0].children[0];
+const hubText = finalWheel.children[1].children[1];
+finalReel.start();
+for (let i = 0; i < 60; i++) step();
+finalReel.stop(39);
+for (let i = 0; i < 2000 && queue.length; i++) step();
+if (finalPlate.children.length !== 42 || hubText.textContent !== '39' || queue.length) {
+  failed++;
+  console.log('FAIL: колесо зачёта должно показывать балл в центре и оставлять сектора без подписей');
+}
+console.log('проверена 121 остановка, провалов: ' + failed);
 process.exit(failed ? 1 : 0);

@@ -22,7 +22,7 @@ from accounts.models import StudentGroup
 from accounts.templatetags.profile_tags import surname_first
 from textbook.models import Section
 
-from . import classwork
+from . import classwork, final_assessment
 from .models import ClassworkAttempt, Question, Quiz
 from .utils import js_json
 
@@ -58,6 +58,12 @@ def intro_view(request, quiz_id):
         if attempt.is_finished:
             return redirect('classwork:result', pk=attempt.pk)
         return redirect('classwork:work', pk=attempt.pk)
+    is_open = classwork.window_open(quiz, request.user)
+    final = None
+    if quiz.classwork_final and is_open:
+        sizes = final_assessment.quotas(quiz, request.user, quiz.check_window(request.user).start_date)
+        final = {'count': sum(sizes.values()), 'max': final_assessment.MAX_SCORE}
+        final['credit'] = final['max'] - final['count']
     count = quiz.questions.count()
     drawn = quiz.classwork_size
     if drawn and drawn >= count:
@@ -74,11 +80,13 @@ def intro_view(request, quiz_id):
             paper['scale'] = classwork.fine_scale_rows(paper['max'])
     return render(request, 'quizzes/classwork_intro.html', {
         'quiz': quiz,
-        'open': classwork.window_open(quiz, request.user),
+        'open': is_open,
         'minutes': classwork.minutes(quiz),
         'count': count,
         'drawn': drawn,
         'paper': paper,
+        'final': final,
+        'grade_ranges': final_assessment.grade_ranges() if final else [],
     })
 
 
@@ -147,7 +155,7 @@ def result_view(request, pk):
         return redirect('classwork:work', pk=attempt.pk)
 
     quiz = attempt.quiz
-    released = quiz.check_released()
+    released = classwork.review_released(attempt)
     # Работа с листком: барабан – только баллы за ответы (их ставит сайт),
     # остальное – в карточке проверки учителя.
     auto_only = bool(quiz.classwork_manual_points)
@@ -155,6 +163,7 @@ def result_view(request, pk):
         'quiz': quiz,
         'attempt': attempt,
         'paper': classwork.paper_status(attempt),
+        'final': final_assessment.breakdown(attempt) if quiz.classwork_final else None,
         'score': classwork.score(attempt.result, manual=not auto_only),
         'max': classwork.attempt_max(attempt, manual=not auto_only),
         'pending': classwork.pending(attempt.result),
@@ -174,10 +183,12 @@ def _review(attempt):
     """
     questions = classwork.attempt_questions(attempt)
     prefetch_related_objects(questions, 'images', 'files')
+    if attempt.quiz.classwork_final:
+        prefetch_related_objects(questions, 'choices')
     answers = {}
     if attempt.result_id:
         answers = {answer.question_id: answer for answer
-                   in attempt.result.answers.select_related('submission')}
+                   in attempt.result.answers.select_related('submission', 'selected_choice')}
     for question in questions:
         question.my_answer = answers.get(question.id)
     return questions
@@ -293,7 +304,7 @@ def score_view(request, pk):
     attempt = _attempt(request, pk)
     if not attempt.is_finished:
         return JsonResponse({'error': 'Работа не сдана'}, status=409)
-    released = attempt.quiz.check_released()
+    released = classwork.review_released(attempt)
     auto_only = bool(attempt.quiz.classwork_manual_points)
     return JsonResponse({
         'score': classwork.score(attempt.result, manual=not auto_only),
@@ -316,6 +327,8 @@ def control_view(request, quiz_id):
     action = request.POST.get('action')
     group_id = request.POST.get('group') or ''
     group = StudentGroup.objects.filter(id=group_id).first() if group_id.isdigit() else None
+    if quiz.classwork_final and action in ('minutes', 'brainrot', 'zawarudo'):
+        return HttpResponse(status=403)
 
     if action == 'start' and group:
         classwork.open_for_group(quiz, group)
@@ -365,6 +378,8 @@ def unfreeze_view(request, pk):
 @require_POST
 def grade_view(request, pk):
     attempt = get_object_or_404(ClassworkAttempt, pk=pk)
+    if attempt.quiz.classwork_final:
+        return HttpResponse(status=403)
     value = request.POST.get('grade', '').strip()
     attempt.grade = int(value) if value in ('2', '3', '4', '5') else None
     attempt.save(update_fields=['grade'])
@@ -468,6 +483,8 @@ def import_view(request):
 def edit_view(request, quiz_id):
     """Свойства работы, её задачи и набор задач из блока учебника."""
     quiz = get_object_or_404(Quiz, id=quiz_id, quiz_type='classwork')
+    if quiz.classwork_final:
+        return redirect('classwork:preview', quiz_id=quiz.id)
 
     if request.method == 'POST':
         action = request.POST.get('action')
@@ -548,6 +565,8 @@ def preview_view(request, quiz_id):
     quiz = get_object_or_404(Quiz, id=quiz_id, quiz_type='classwork')
     questions = list(quiz.questions.prefetch_related('choices', 'test_cases', 'images', 'files'))
     _sort_questions(quiz, questions)
+    if quiz.classwork_final:
+        questions.sort(key=lambda q: (q.topic, q.difficulty))
     drawn = quiz.classwork_size
     if drawn and drawn >= len(questions):
         drawn = None
@@ -558,6 +577,7 @@ def preview_view(request, quiz_id):
         'minutes': classwork.minutes(quiz),
         'topics': classwork.topic_counts(quiz),
         'drawn': drawn,
+        'grade_ranges': final_assessment.grade_ranges() if quiz.classwork_final else [],
     })
 
 
@@ -640,11 +660,11 @@ def _rows(quiz, students):
                 row['left'] = _mmss(row['left_seconds'])
             elif state == 'finished':
                 parts = classwork.score_parts(attempt.result)
-                points = parts['auto'] + parts['manual']
+                points = attempt.result.score if quiz.classwork_final else parts['auto'] + parts['manual']
                 # Максимум у каждой попытки свой: задачи достались разные.
                 maximum = classwork.attempt_max(attempt)
-                auto = classwork.auto_grade(points, maximum,
-                                            fine=bool(quiz.classwork_manual_points))
+                auto = (final_assessment.grade(points, maximum) if quiz.classwork_final else
+                        classwork.auto_grade(points, maximum, fine=bool(quiz.classwork_manual_points)))
                 # Листок ещё не проверен: хоть одна задача без баллов учителя.
                 # Оценки тогда нет – по неполным баллам она ничего не значит.
                 unchecked = bool(quiz.classwork_manual_points) and parts['unchecked'] > 0
@@ -657,6 +677,7 @@ def _rows(quiz, students):
                     'unchecked': unchecked,
                     'auto': auto,
                     'final': attempt.grade if attempt.grade is not None else auto,
+                    'self_check_points': attempt.self_check_points,
                 })
         rows.append(row)
     return rows

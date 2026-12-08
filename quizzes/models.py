@@ -58,6 +58,7 @@ class Quiz(models.Model):
         help_text="Только у самостоятельной: сколько задач банка получает каждый "
                   "ученик. Пусто – все.",
     )
+    classwork_final = models.JSONField(default=dict, blank=True, editable=False)
     classwork_brainrot = models.BooleanField(
         default=False, verbose_name="Ленту видео разрешено",
         help_text="Только у самостоятельной: вертикальные ролики из media/brainrot/ "
@@ -751,6 +752,7 @@ class ClassworkAttempt(models.Model):
         help_text="id задач, вытянутых при старте, по порядку. Пусто – все "
                   "задачи работы (попытки до банка).",
     )
+    self_check_points = models.PositiveSmallIntegerField(default=0, editable=False)
     answers = models.JSONField(default=dict, blank=True, verbose_name="Черновик ответов")  # {str(question_id): str}
     languages = models.JSONField(default=dict, blank=True, verbose_name="Языки кода")  # {str(question_id): 'python'|'cpp'}
     events = models.JSONField(default=list, blank=True, verbose_name="Журнал надзора")  # [{'kind', 'at', 'seconds'}]
@@ -767,6 +769,10 @@ class ClassworkAttempt(models.Model):
 
     def __str__(self):
         return f'{self.user.username} – {self.quiz.title}'
+
+    @property
+    def final_max_score(self):
+        return len(self.questions) + self.self_check_points
 
     @property
     def is_finished(self):

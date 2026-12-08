@@ -216,6 +216,14 @@ class ProfileView(LoginRequiredMixin, generic.TemplateView):
         is_own = user == self.request.user
 
         profile = getattr(user, 'profile', None)
+        recent_results = list(
+            UserResult.objects.filter(user=user).select_related('quiz')
+            .annotate(max_score=Count('quiz__questions', distinct=True))
+            .order_by('-date_completed')[:5]
+        )
+        for result in recent_results:
+            if result.quiz.classwork_final and hasattr(result, 'classwork_attempt'):
+                result.max_score = result.classwork_attempt.final_max_score
         context.update({
             'profile_user': user,
             'profile': profile,
@@ -223,11 +231,7 @@ class ProfileView(LoginRequiredMixin, generic.TemplateView):
             'is_own': is_own,
             'is_ege': profile.is_ege if profile else False,
             'textbook': profile_textbook_stats(user),
-            'recent_results': list(
-                UserResult.objects.filter(user=user).select_related('quiz')
-                .annotate(max_score=Count('quiz__questions', distinct=True))
-                .order_by('-date_completed')[:5]
-            ),
+            'recent_results': recent_results,
             # Правки к статьям и ответ учителя на них (textbook.Suggestion). В
             # профиле – последние 8, чтобы активный автор не растягивал страницу;
             # все – на textbook:suggestions.

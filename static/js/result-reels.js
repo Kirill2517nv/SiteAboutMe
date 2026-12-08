@@ -86,6 +86,8 @@
         el.style.position = 'relative';
         const root = svg('svg', { viewBox: `0 0 ${SIZE} ${SIZE + 16}`, width: SIZE, height: SIZE + 16,
                                   role: 'img', 'aria-label': 'Колесо с баллами' }, el);
+        root.style.maxWidth = '100%';
+        root.style.height = 'auto';
         const spinG = svg('g', {}, root);
         const plate = svg('g', { transform: `translate(${C} ${C + 16})` }, spinG);
         const paths = [];
@@ -111,16 +113,6 @@
             }
             shape.style.transition = 'filter .3s, opacity .3s';
             paths.push(shape);
-            // Подпись по радиусу, к ободу: на узком секторе цифра всё равно влезает.
-            const mid = (s.from + s.to) / 2;
-            const [lx, ly] = point(mid, R * 0.72);
-            const label = svg('text', {
-                x: lx, y: ly, 'text-anchor': 'middle', 'dominant-baseline': 'central',
-                transform: `rotate(${mid} ${lx} ${ly})`,
-                fill: '#fff', 'font-size': 24, 'font-weight': 700,
-                stroke: 'rgba(0,0,0,.35)', 'stroke-width': 3, 'paint-order': 'stroke',
-            }, plate);
-            label.textContent = String(s.n);
         });
         svg('circle', { r: R, fill: 'none', stroke: '#0f172a', 'stroke-width': 4 }, plate);
         // Ступица: «?» пока крутится, итог – после остановки.

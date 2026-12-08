@@ -1,0 +1,11 @@
+<section aria-labelledby="final-grade-scale">
+    <h2 id="final-grade-scale" class="text-xl font-semibold text-gray-900 dark:text-white mb-3">Шкала оценок</h2>
+    <dl aria-label="Оценка и итоговые баллы" class="grid grid-cols-2 sm:grid-cols-5 gap-2 text-sm tabular-nums text-gray-700 dark:text-slate-300">
+        {% for grade, minimum, maximum in grade_ranges %}
+        <div class="flex items-baseline justify-between gap-2 px-3 py-1 rounded-lg bg-gray-100 dark:bg-slate-700">
+            <dt class="font-semibold text-gray-900 dark:text-white">{{ grade }}</dt>
+            <dd>{{ minimum }}–{{ maximum }}</dd>
+        </div>
+        {% endfor %}
+    </dl>
+</section>

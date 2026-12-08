@@ -20,6 +20,7 @@ from django.utils import timezone
 
 from accounts import easter_eggs
 
+from . import final_assessment
 from .ege_constants import EXAM_ANSWER_GRACE
 from .models import ClassworkAttempt, Quiz, QuizAssignment
 
@@ -224,6 +225,8 @@ def attempt_max(attempt, manual=True):
     У работы с листком к каждой задаче прибавляются баллы учителя; manual=False
     – только то, что проверяет сайт (барабан ученика).
     """
+    if manual and attempt.quiz.classwork_final:
+        return attempt.final_max_score
     extra = attempt.quiz.classwork_manual_points if manual else 0
     return sum(question.points + extra for question in attempt_questions(attempt))
 
@@ -248,12 +251,22 @@ def topic_counts(quiz):
 
 def window_open(quiz, user):
     """Окно ученика открыто прямо сейчас."""
+    if quiz.classwork_final and not getattr(getattr(user, 'profile', None), 'group_id', None):
+        return False
     window = quiz.check_window(user)
     if not window:
         return False
     now = timezone.now()
     return bool(window.start_date and window.start_date <= now
                 and (window.end_date is None or window.end_date > now))
+
+
+def review_released(attempt):
+    if attempt.quiz.classwork_final:
+        window = attempt.quiz.check_window(attempt.user)
+        return bool(window and window.end_date
+                    and window.end_date + EXAM_ANSWER_GRACE <= timezone.now())
+    return attempt.quiz.check_released()
 
 
 def open_works(user):
@@ -269,6 +282,13 @@ def open_works(user):
         user=user, finished_at__isnull=False).values('quiz_id')
     works = Quiz.objects.filter(quiz_type='classwork').exclude(id__in=done)
     return [quiz for quiz in works if window_open(quiz, user)]
+
+
+def final_results(user):
+    if not user.is_authenticated or user.is_superuser:
+        return []
+    return (ClassworkAttempt.objects.filter(user=user, finished_at__isnull=False)
+            .exclude(quiz__classwork_final={}).select_related('quiz', 'result'))
 
 
 def section_cards(user, section):
@@ -340,13 +360,28 @@ def section_cards(user, section):
     return cards
 
 
+@transaction.atomic
 def start(user, quiz):
     """Открыть попытку или вернуть уже идущую. Повторный «Начать» время не продлевает."""
+    if quiz.classwork_final:
+        quiz = Quiz.objects.select_for_update().get(pk=quiz.pk)
     attempt = ClassworkAttempt.objects.filter(user=user, quiz=quiz).first()
     if attempt:
         return attempt
     if not window_open(quiz, user):
         return None
+    if quiz.classwork_final:
+        window = quiz.check_window(user)
+        sizes = final_assessment.quotas(quiz, user, window.start_date)
+        previous = ClassworkAttempt.objects.filter(
+            quiz=quiz, user__profile__group_id=user.profile.group_id,
+            user__is_superuser=False,
+        ).values_list('questions', flat=True)
+        return ClassworkAttempt.objects.create(
+            user=user, quiz=quiz, deadline=timezone.now() + timedelta(minutes=minutes(quiz)),
+            questions=final_assessment.pick(quiz, sizes, previous, random),
+            self_check_points=final_assessment.MAX_SCORE - sum(sizes.values()),
+        )
     attempt, _ = ClassworkAttempt.objects.get_or_create(
         user=user, quiz=quiz,
         defaults={
@@ -358,6 +393,8 @@ def start(user, quiz):
 
 
 def max_score(quiz):
+    if quiz.classwork_final:
+        return final_assessment.MAX_SCORE
     return quiz.questions.aggregate(total=Sum('points'))['total'] or 0
 
 
@@ -383,6 +420,8 @@ def score(result, manual=True):
 
     manual=False – только баллы за ответы, которые ставит сайт.
     """
+    if manual and result is not None and result.quiz.classwork_final:
+        return result.score
     parts = score_parts(result)
     return parts['auto'] + (parts['manual'] if manual else 0)
 
@@ -443,6 +482,9 @@ def auto_grade(points, maximum, fine=False):
 
 
 def final_grade(attempt):
+    if attempt.quiz.classwork_final:
+        return (final_assessment.grade(attempt.result.score, attempt.final_max_score)
+                if attempt.result_id else None)
     if attempt.grade is not None:
         return attempt.grade
     if not attempt.result_id:
@@ -591,7 +633,7 @@ def finalize(attempt, now=None):
 
     now = now or timezone.now()
     with transaction.atomic():
-        row = (ClassworkAttempt.objects.select_for_update()
+        row = (ClassworkAttempt.objects.select_for_update(of=('self',))
                .select_related('quiz', 'user').get(pk=attempt.pk))
         if row.finished_at:
             return row.result
@@ -638,7 +680,10 @@ def finalize(attempt, now=None):
                 is_correct=is_correct, submission=submission,
             ))
         UserAnswer.objects.bulk_create(batch)
-        result.score = score(result)
+        if row.quiz.classwork_final:
+            result.score = score(result, manual=False) + row.self_check_points
+        else:
+            result.score = score(result)
         result.save(update_fields=['score'])
         row.result = result
         row.finished_at = finished_at
@@ -668,9 +713,12 @@ def expire(quiz):
             finalize(attempt)
 
 
-def close(quiz, group):
+@transaction.atomic
+def close(quiz, group, now=None):
     """Закрыть окно класса и сразу сдать всех, кто ещё пишет."""
-    now = timezone.now()
+    if quiz.classwork_final:
+        Quiz.objects.select_for_update().get(pk=quiz.pk)
+    now = now or timezone.now()
     QuizAssignment.objects.filter(quiz=quiz, group=group, user=None).update(end_date=now)
     for attempt in (ClassworkAttempt.objects.filter(
             quiz=quiz, user__profile__group=group, finished_at__isnull=True)
@@ -678,17 +726,30 @@ def close(quiz, group):
         finalize(attempt, now)
 
 
+@transaction.atomic
 def open_for_group(quiz, group, start=None, end=None):
     """
     Назначить окно классу: «Начать сейчас» (start по умолчанию now, конца нет)
     или запланированное окно с началом и необязательным концом.
     """
+    if quiz.classwork_final:
+        Quiz.objects.select_for_update().get(pk=quiz.pk)
+        window = QuizAssignment.objects.filter(quiz=quiz, group=group, user=None).first()
+        now = timezone.now()
+        if window and window.start_date and window.start_date <= now:
+            if start is None and window.end_date and window.end_date <= now:
+                close(quiz, group, now=window.end_date)
+                # Первая дата старта остаётся границей учёта самопроверок.
+                window.end_date = None
+                window.save(update_fields=['end_date'])
+            return
     QuizAssignment.objects.update_or_create(
         quiz=quiz, group=group, user=None,
         defaults={'start_date': start or timezone.now(), 'end_date': end},
     )
 
 
+@transaction.atomic
 def cancel(quiz, group):
     """
     Снять назначение класса.
@@ -697,6 +758,8 @@ def cancel(quiz, group):
     а начатую закрывают – иначе у пишущих учеников пропало бы окно, а их
     черновики остались бы висеть без способа сдать.
     """
+    if quiz.classwork_final:
+        Quiz.objects.select_for_update().get(pk=quiz.pk)
     started = ClassworkAttempt.objects.filter(
         quiz=quiz, user__profile__group=group).exists()
     if started:
@@ -811,10 +874,12 @@ def try_as_teacher(user, quiz):
             old.delete()
             if result:
                 result.delete()
+        questions = (final_assessment.pick(quiz, final_assessment.QUOTAS, (), random)
+                     if quiz.classwork_final else pick(quiz))
         return ClassworkAttempt.objects.create(
             user=user, quiz=quiz,
             deadline=timezone.now() + timedelta(minutes=minutes(quiz)),
-            questions=pick(quiz),
+            questions=questions,
         )
 
 

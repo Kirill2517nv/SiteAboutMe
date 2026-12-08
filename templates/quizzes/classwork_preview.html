@@ -18,12 +18,12 @@
 {% endcomment %}
 <div class="max-w-4xl mx-auto px-4 sm:px-6 lg:px-8 py-8">
 
-    <a href="{% url 'classwork:edit' quiz.id %}"
+    <a href="{% if quiz.classwork_final %}{% url 'classwork:panel' quiz.id %}{% else %}{% url 'classwork:edit' quiz.id %}{% endif %}"
        class="inline-flex items-center gap-1 text-sm text-gray-500 dark:text-slate-400 hover:text-gray-700 dark:hover:text-slate-200 mb-4">
         <svg class="w-4 h-4" fill="none" viewBox="0 0 24 24" stroke="currentColor">
             <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15 19l-7-7 7-7"/>
         </svg>
-        Задачи и настройки
+        {% if quiz.classwork_final %}Пульт зачёта{% else %}Задачи и настройки{% endif %}
     </a>
 
     <div class="mb-6 flex flex-wrap items-start justify-between gap-4">
@@ -42,10 +42,12 @@
             {% endif %}
         </div>
         <div class="flex flex-wrap gap-2">
+            {% if not quiz.classwork_final %}
             <a href="{% url 'classwork:edit' quiz.id %}"
                class="px-4 py-2 rounded-lg border border-gray-200 dark:border-slate-700 bg-white dark:bg-slate-800 text-sm font-medium text-gray-700 dark:text-slate-200 hover:border-brand-400">
                 Задачи
             </a>
+            {% endif %}
             <a href="{% url 'classwork:panel' quiz.id %}"
                class="px-4 py-2 rounded-lg border border-gray-200 dark:border-slate-700 bg-white dark:bg-slate-800 text-sm font-medium text-gray-700 dark:text-slate-200 hover:border-brand-400">
                 Пульт
@@ -59,12 +61,18 @@
         </div>
     </div>
 
+    {% if grade_ranges %}
+    <div class="mb-6">{% include 'quizzes/_final_assessment_scale.html' %}</div>
+    {% endif %}
+
     {% for question in questions %}
     <div class="mb-4 rounded-xl border border-gray-100 dark:border-slate-700 bg-white dark:bg-slate-800 p-6">
-        <div class="text-sm font-medium text-gray-400 dark:text-slate-500 mb-2">Задача {{ forloop.counter }}</div>
-        <h2 class="text-xl font-semibold text-gray-900 dark:text-white mb-4">{{ question.get_title }}</h2>
+        <div class="text-sm font-medium text-gray-400 dark:text-slate-500 mb-2">
+            {% if quiz.classwork_final %}{{ question.topic }} · {{ question.get_difficulty_display }}{% else %}Задача {{ forloop.counter }}{% endif %}
+        </div>
+        {% if not quiz.classwork_final %}<h2 class="text-xl font-semibold text-gray-900 dark:text-white mb-4">{{ question.get_title }}</h2>{% endif %}
 
-        {% include 'quizzes/_classwork_question_body.html' %}
+        {% include 'quizzes/_classwork_question_body.html' with full_question=quiz.classwork_final %}
 
         {% if question.files.all %}
         <p class="text-sm text-gray-500 dark:text-slate-400 mb-4">

@@ -5,7 +5,7 @@
 
 {% block extra_css %}
 <link rel="stylesheet" href="{% static 'vendor/highlight-11.9.0/atom-one-dark.min.css' %}">
-{% if paper %}{% include 'quizzes/_task_text_css.html' %}{% endif %}
+{% if paper or final %}{% include 'quizzes/_task_text_css.html' %}{% endif %}
 {% endblock extra_css %}
 
 {% block content %}
@@ -19,7 +19,7 @@
             </svg>
             Назад к списку попыток
         </a>
-        {% if paper %}
+        {% if paper or final %}
         <a href="{% url 'classwork:panel' result.quiz.id %}" class="ml-6 text-brand-600 hover:underline">Пульт работы</a>
         {% endif %}
     </nav>
@@ -42,6 +42,9 @@
                     <p class="text-xs text-gray-500 uppercase tracking-wider mb-1">Результат</p>
                     {% if paper %}
                     <p class="font-semibold text-gray-900">{{ paper.score }} из {{ paper.max }} · {% if paper.checked %}оценка {{ paper.grade }}{% else %}<span class="text-amber-700">листок не проверен</span>{% endif %}</p>
+                    {% elif final %}
+                    <p class="font-semibold text-gray-900">{{ final.total }} из {{ final.max }} · оценка {{ final.grade }}</p>
+                    <p class="text-sm text-gray-500">За ответы — {{ final.answers }}. За самопроверки — {{ final.credit }}.</p>
                     {% else %}
                     <p class="font-semibold text-gray-900">{{ result.score }} баллов</p>
                     {% endif %}
@@ -67,7 +70,7 @@
             <!-- Заголовок вопроса -->
             <div class="px-6 py-4 {% if answer.is_correct %}bg-green-50 border-b border-green-100{% else %}bg-red-50 border-b border-red-100{% endif %}">
                 <div class="flex items-center justify-between">
-                    <h3 class="font-semibold text-gray-900 flex-1">{% if paper %}{{ answer.question.get_title }}{% else %}{{ answer.question.text }}{% endif %}</h3>
+                    <h3 class="font-semibold text-gray-900 flex-1">{% if final %}Вопрос {{ forloop.counter }}{% elif paper %}{{ answer.question.get_title }}{% else %}{{ answer.question.text }}{% endif %}</h3>
                     <span class="ml-4 flex-shrink-0 inline-flex items-center px-2.5 py-1 rounded-full text-xs font-medium 
                         {% if answer.is_correct %}bg-green-100 text-green-700{% else %}bg-red-100 text-red-700{% endif %}">
                         {% if answer.is_correct %}
@@ -85,12 +88,12 @@
                 </div>
             </div>
             
-            {% if paper %}
-            <div class="px-6 pt-4">{% include 'quizzes/_classwork_question_body.html' with question=answer.question %}</div>
+            {% if paper or final %}
+            <div class="px-6 pt-4">{% include 'quizzes/_classwork_question_body.html' with question=answer.question full_question=final %}</div>
             {% endif %}
 
             <!-- Изображения и файлы -->
-            {% if not paper %}{% for img in answer.question.images.all %}
+            {% if not paper and not final %}{% for img in answer.question.images.all %}
             <div class="mx-6 mt-4 rounded-lg overflow-hidden border border-gray-200 max-w-2xl">
                 <img src="{{ img.image.url }}" alt="{{ img.alt_text|default:'Изображение к вопросу' }}" class="w-full h-auto">
             </div>

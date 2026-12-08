@@ -8,7 +8,9 @@
     <div class="max-w-3xl mx-auto px-4 sm:px-6 lg:px-8 py-10">
         <h1 class="text-2xl sm:text-3xl font-bold text-gray-900 dark:text-white mb-2">{{ quiz.title }}</h1>
         <p class="text-base text-gray-600 dark:text-slate-400">
-            {% if drawn %}
+            {% if quiz.classwork_final %}
+            Вопросы из самопроверок по первым восьми блокам учебника.
+            {% elif drawn %}
             Самостоятельная работа на уроке: каждому – {{ drawn }} задач{{ drawn|plural:"а,и," }} из банка, {{ minutes }} минут{{ minutes|plural:"а,ы," }}.
             {% else %}
             Самостоятельная работа на уроке: {{ count }} задач{{ count|plural:"а,и," }}, {{ minutes }} минут{{ minutes|plural:"а,ы," }}.
@@ -25,9 +27,12 @@
         <div class="mt-6 bg-white dark:bg-slate-800 rounded-xl shadow-sm border border-gray-100 dark:border-slate-700 p-6">
             <h2 class="text-xl font-semibold text-gray-900 dark:text-white mb-3">Правила</h2>
             <ul class="list-disc pl-5 space-y-2 text-base text-gray-700 dark:text-slate-300">
-                <li>На работу {{ minutes }} минут{{ minutes|plural:"а,ы," }}. Время идёт с момента «Начать работу» и не останавливается.</li>
+                <li>На работу {{ minutes }} минут{{ minutes|plural:"а,ы," }}. Время идёт с момента {% if final %}«Начать зачёт»{% else %}«Начать работу»{% endif %} и не останавливается.</li>
                 <li>Уход со страницы (другая вкладка, другое приложение, свёрнутый браузер, перезагрузка страницы) замораживает работу – продолжить можно только после учителя, а время при этом идёт.</li>
-                {% if drawn %}
+                {% if final %}
+                <li>В вашем варианте {{ final.count }} вопрос{{ final.count|plural:",а,ов" }}. За каждый верный ответ вы получите 1 балл.</li>
+                <li>За самопроверки уже начислено {{ final.credit }} из {{ final.max }} баллов. Эти баллы войдут в итог.</li>
+                {% elif drawn %}
                 <li>Задачи достаются случайно, по темам поровну: у соседа по парте набор другой.</li>
                 {% endif %}
                 <li>Вставлять текст из буфера нельзя – только то, что скопировано на этой же странице.</li>
@@ -35,7 +40,9 @@
                 <li>Результат – после сдачи, разбор задач – когда учитель закроет работу.</li>
             </ul>
 
-            {% if paper %}
+            {% if final %}
+            <div class="mt-6">{% include 'quizzes/_final_assessment_scale.html' %}</div>
+            {% elif paper %}
             <h2 class="text-xl font-semibold text-gray-900 dark:text-white mt-6 mb-3">Как оценивается</h2>
             {% include 'quizzes/_classwork_criteria.html' %}
             {% endif %}
@@ -44,7 +51,7 @@
                 {% csrf_token %}
                 <button type="submit"
                         class="px-6 py-3 bg-brand-600 text-white font-medium rounded-lg hover:bg-brand-700 transition-colors">
-                    Начать работу
+                    {% if final %}Начать зачёт{% else %}Начать работу{% endif %}
                 </button>
             </form>
         </div>

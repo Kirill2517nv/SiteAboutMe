@@ -178,6 +178,7 @@ def textbook_home_view(request):
         'open_classworks': (
             classwork.open_works(request.user) if request.user.is_authenticated else []
         ),
+        'final_results': classwork.final_results(request.user),
     }
     return render(request, 'textbook/textbook_home.html', context)
 

@@ -40,6 +40,9 @@
     <td class="px-3 py-2.5 text-center">
         {% if row.state == 'finished' %}
         <span class="font-medium text-gray-900 dark:text-white tabular-nums">{{ row.score }}</span><span class="text-xs text-gray-400"> из {{ row.max }}</span>
+        {% if quiz.classwork_final %}
+        <div class="text-xs text-gray-500 dark:text-slate-400">За самопроверки — {{ row.self_check_points }}</div>
+        {% endif %}
         {% if row.pending %}
         <div class="text-xs text-amber-600 dark:text-amber-400">проверяется…</div>
         {% endif %}
@@ -52,7 +55,7 @@
     </td>
 
     <td class="px-3 py-2.5">
-        {% if row.state == 'finished' and quiz.classwork_manual_points %}
+        {% if row.state == 'finished' and quiz.classwork_final or row.state == 'finished' and quiz.classwork_manual_points %}
         {# Работа с листком: оценку задают баллы в разборе, ручной 2–5 тут лишний. #}
         <span class="font-semibold text-gray-900 dark:text-white">{{ row.auto|default:'–' }}</span>
         {% elif row.state == 'finished' %}

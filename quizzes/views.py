@@ -1641,7 +1641,7 @@ def question_check_view(request, question_id):
 @user_passes_test(lambda u: u.is_superuser)
 def quiz_stats_view(request, quiz_id):
     quiz = get_object_or_404(Quiz, id=quiz_id)
-    total_questions = quiz.questions.count()
+    total_questions = classwork.max_score(quiz) if quiz.classwork_final else quiz.questions.count()
     groups = StudentGroup.objects.filter(students__user__userresult__quiz=quiz).distinct()
     users_without_group = User.objects.filter(
         userresult__quiz=quiz, profile__group__isnull=True
@@ -1698,6 +1698,10 @@ def get_user_stats(user, quiz, total_questions):
     results = UserResult.objects.filter(user=user, quiz=quiz).order_by('-date_completed')
     last_result = results.first()
     best_score = results.aggregate(Max('score'))['score__max']
+    if quiz.classwork_final:
+        attempt = getattr(last_result, 'classwork_attempt', None)
+        if attempt:
+            total_questions = attempt.final_max_score
 
     full_name = f"{user.last_name} {user.first_name}".strip()
     if not full_name:
@@ -1753,7 +1757,11 @@ def attempt_detail_view(request, result_id):
     # Самостоятельная с листком: учитель дописывает баллы за ход решения
     # здесь же, рядом с условием и ответом ученика.
     paper = None
+    final = None
     attempt = getattr(result, 'classwork_attempt', None)
+    if attempt and result.quiz.classwork_final:
+        from . import final_assessment
+        final = final_assessment.breakdown(attempt)
     if attempt and result.quiz.classwork_manual_points:
         from . import classwork
         paper = {
@@ -1770,6 +1778,7 @@ def attempt_detail_view(request, result_id):
         'answers': answers,
         'student_name': full_name,
         'paper': paper,
+        'final': final,
     })
 
 
