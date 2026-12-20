@@ -35,6 +35,10 @@ DEBUG = os.getenv('DEBUG', 'True') == 'True'
 
 WINTER_TEACHER = int(os.getenv('WINTER_TEACHER', '0'))
 
+# Раздел «Игры» скрыт до лучших времён: False возвращает ссылки и доступ.
+# Суперпользователь может открыть /games/ напрямую, чтобы проверить архив.
+GAMES_ARCHIVED = True
+
 ALLOWED_HOSTS = ['kirill-lab.ru', 'www.kirill-lab.ru', "127.0.0.1"] # Пока разрешим все, на сервере укажем IP
 
 
@@ -66,6 +70,7 @@ MIDDLEWARE = [
     'django.middleware.common.CommonMiddleware',
     'django.middleware.csrf.CsrfViewMiddleware',
     'django.contrib.auth.middleware.AuthenticationMiddleware',
+    'games.middleware.GamesArchiveMiddleware',
     'django.contrib.messages.middleware.MessageMiddleware',
     'django.middleware.clickjacking.XFrameOptionsMiddleware',
 ]
@@ -90,6 +95,7 @@ TEMPLATES = [
                 'accounts.context_processors.notifications_badge',
                 'accounts.winter.context',
                 'themes.context_processors.theme_pack',
+                'games.context_processors.games_archive',
             ],
         },
     },

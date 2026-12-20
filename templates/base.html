@@ -138,10 +138,12 @@
                            class="text-sm font-medium text-gray-600 hover:text-brand-600 dark:text-slate-100 dark:hover:text-cyan-400 transition-colors">
                             Спецкурс
                         </a>
+                        {% if not games_archived %}
                         <a href="{% url 'games:landing' %}"
                            class="text-sm font-medium text-gray-600 hover:text-brand-600 dark:text-slate-100 dark:hover:text-cyan-400 transition-colors">
                             Игры
                         </a>
+                        {% endif %}
                         <a href="{% url 'about' %}"
                            class="text-sm font-medium text-gray-600 hover:text-brand-600 dark:text-slate-100 dark:hover:text-cyan-400 transition-colors">
                             Об авторе
@@ -239,7 +241,9 @@
                 <a href="{% url 'textbook:home' %}" class="block px-3 py-2 text-gray-600 hover:bg-gray-50 hover:text-brand-600 dark:text-slate-300 dark:hover:bg-slate-800 dark:hover:text-cyan-400 rounded-lg">Учебник</a>
                 <a href="{% url 'ege:ege_list' %}" class="block px-3 py-2 text-gray-600 hover:bg-gray-50 hover:text-brand-600 dark:text-slate-300 dark:hover:bg-slate-800 dark:hover:text-cyan-400 rounded-lg">Тренажёр ЕГЭ</a>
                 <a href="{% url 'spetskurs:landing' %}" class="block px-3 py-2 text-gray-600 hover:bg-gray-50 hover:text-brand-600 dark:text-slate-300 dark:hover:bg-slate-800 dark:hover:text-cyan-400 rounded-lg">Спецкурс</a>
+                {% if not games_archived %}
                 <a href="{% url 'games:landing' %}" class="block px-3 py-2 text-gray-600 hover:bg-gray-50 hover:text-brand-600 dark:text-slate-300 dark:hover:bg-slate-800 dark:hover:text-cyan-400 rounded-lg">Игры</a>
+                {% endif %}
                 <a href="{% url 'about' %}" class="block px-3 py-2 text-gray-600 hover:bg-gray-50 hover:text-brand-600 dark:text-slate-300 dark:hover:bg-slate-800 dark:hover:text-cyan-400 rounded-lg">Об авторе</a>
                 {% if theme_pack and user.is_authenticated %}
                 <div class="site-mobile-account mt-2 border-t border-gray-200 pt-2 dark:border-slate-700">

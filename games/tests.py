@@ -15,6 +15,8 @@ from django.db import close_old_connections, connection
 from django.test import Client, TestCase, TransactionTestCase, override_settings
 from django.urls import reverse
 
+from accounts.models import Profile
+
 from .models import Category, GamePack, GamePackCategory, GameSession, Question, QuestionMedia
 from .new_year_questions import ROUNDS
 
@@ -68,7 +70,44 @@ def post(client, url, action, **data):
     return client.post(url, json.dumps(dict(action=action, **data)), content_type='application/json')
 
 
-@override_settings(STORAGES=TEST_STORAGES)
+@override_settings(STORAGES=TEST_STORAGES, GAMES_ARCHIVED=True)
+class GamesArchiveTests(TestCase):
+    @classmethod
+    def setUpTestData(cls):
+        User = get_user_model()
+        cls.player = User.objects.create_user('archive-player')
+        cls.teacher = User.objects.create_user('archive-teacher', is_staff=True)
+        cls.admin = User.objects.create_superuser('archive-admin')
+        for user in (cls.player, cls.teacher, cls.admin):
+            Profile.objects.create(user=user)
+
+    def test_games_are_hidden_from_regular_users(self):
+        self.assertEqual(self.client.get(reverse('games:landing')).status_code, 404)
+        self.assertEqual(self.client.get(reverse('games:si_list')).status_code, 404)
+        for user in (self.player, self.teacher):
+            self.client.force_login(user)
+            self.assertEqual(self.client.get(reverse('games:landing')).status_code, 404)
+
+    def test_superuser_can_open_archived_games_directly(self):
+        self.client.force_login(self.admin)
+        self.assertEqual(self.client.get(reverse('games:landing')).status_code, 200)
+
+    def test_games_link_is_absent_from_navigation(self):
+        home = self.client.get('/')
+        self.assertNotContains(home, 'href="/games/"')
+        self.client.force_login(self.admin)
+        home = self.client.get('/')
+        self.assertNotContains(home, 'href="/games/"')
+
+    @override_settings(GAMES_ARCHIVED=False)
+    def test_disabling_archive_restores_section_and_link(self):
+        home = self.client.get('/')
+        self.assertContains(home, 'href="/games/"')
+        self.client.force_login(self.player)
+        self.assertEqual(self.client.get(reverse('games:landing')).status_code, 200)
+
+
+@override_settings(STORAGES=TEST_STORAGES, GAMES_ARCHIVED=False)
 class ClassroomGameTests(TestCase):
     def setUp(self):
         make_room(self)
@@ -285,7 +324,7 @@ class ClassroomGameTests(TestCase):
 
 
 @unittest.skipUnless(connection.vendor == 'postgresql', 'Проверка блокировки строки PostgreSQL')
-@override_settings(STORAGES=TEST_STORAGES)
+@override_settings(STORAGES=TEST_STORAGES, GAMES_ARCHIVED=False)
 class ClassroomBuzzerRaceTests(TransactionTestCase):
     def test_two_simultaneous_requests_have_one_winner(self):
         make_room(self)

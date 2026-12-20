@@ -1,97 +1,32 @@
 {% extends 'base.html' %}
-{% load static profile_tags %}
 
 {% block title %}Об авторе{% endblock %}
 
-{% block extra_css %}
-<style>
-  .author-swiper {
-    --swiper-navigation-color: #2563eb;
-    --swiper-pagination-color: #2563eb;
-  }
-  html.dark .author-swiper {
-    --swiper-navigation-color: #3b82f6;
-    --swiper-pagination-color: #3b82f6;
-  }
-  .author-swiper .swiper-button-prev,
-  .author-swiper .swiper-button-next {
-    width: 44px;
-    height: 44px;
-    background: rgba(255,255,255,0.88);
-    border-radius: 50%;
-    box-shadow: 0 4px 16px rgba(0,0,0,0.25);
-  }
-  html.dark .author-swiper .swiper-button-prev,
-  html.dark .author-swiper .swiper-button-next {
-    background: rgba(15,23,42,0.85);
-  }
-  .author-swiper .swiper-button-prev::after,
-  .author-swiper .swiper-button-next::after {
-    font-size: 15px;
-    font-weight: 800;
-  }
-  .author-swiper .swiper-pagination-bullet-active {
-    width: 20px;
-    border-radius: 4px;
-    transition: width 0.3s ease;
-  }
-  .bio-text p {
-    text-indent: 1.5em;
-    margin-bottom: 0.6em;
-  }
-  .bio-text p:last-child {
-    margin-bottom: 0;
-  }
-</style>
-{% endblock %}
-
 {% block content %}
 
-{# ── 1. Hero ─────────────────────────────────────────────────────────────── #}
 <section class="relative overflow-hidden bg-gradient-to-br from-brand-600 to-brand-900 text-white">
   <div class="max-w-5xl mx-auto px-4 sm:px-6 lg:px-8 py-16 sm:py-24
               flex flex-col-reverse md:flex-row items-center gap-10">
 
-    {# Текст #}
     <div class="flex-1 text-center md:text-left" data-aos="fade-right">
       <p class="text-blue-200 text-sm font-semibold uppercase tracking-widest mb-3">Об авторе</p>
       <h1 class="text-4xl sm:text-5xl font-bold leading-tight mb-4">
         {{ profile.full_name|default:"Новоселов Кирилл Васильевич" }}
       </h1>
       <p class="text-blue-100 text-lg leading-relaxed mb-8 max-w-lg">
-        {{ profile.role|default:"Аспирант, Институт гидродинамики им. М.А. Лаврентьева СО РАН" }}
+        Преподаю информатику в ФМШ. На этом сайте я собрал материалы к урокам,
+        задачи с автоматической проверкой и тренажёр для подготовки к ЕГЭ.
       </p>
-      <div class="flex flex-wrap gap-3 justify-center md:justify-start">
-        {% if education %}
-        <a href="#education"
-           class="px-4 py-2 bg-white/10 hover:bg-white/20 rounded-lg text-sm font-medium transition-colors">
-          Образование
-        </a>
-        {% endif %}
-        {% if videos %}
-        <a href="#research"
-           class="px-4 py-2 bg-white/10 hover:bg-white/20 rounded-lg text-sm font-medium transition-colors">
-          Исследования
-        </a>
-        {% endif %}
-        {% if publications or conferences %}
-        <a href="#publications"
-           class="px-4 py-2 bg-white/10 hover:bg-white/20 rounded-lg text-sm font-medium transition-colors">
-          Публикации
-        </a>
-        {% endif %}
-        {% if profile %}
-          {% if profile.email or profile.telegram_url or profile.vk_url %}
-          <a href="#contacts"
-             class="px-4 py-2 bg-white/10 hover:bg-white/20 rounded-lg text-sm font-medium transition-colors">
-            Контакты
-          </a>
-          {% endif %}
-        {% endif %}
-      </div>
+      <p class="text-blue-100 text-lg leading-relaxed mb-4 max-w-lg">
+        В аспирантуре я пишу на C++ и CUDA программу, которая моделирует
+        течение жидкости в пористых породах.
+      </p>
+      <a href="https://lbm.kirill-lab.ru/"
+         class="inline-flex items-center gap-3 px-4 py-2 bg-white/10 hover:bg-white/20 rounded-lg font-medium transition-colors">
+        Моя научная работа на сайте LIH_LBM <span aria-hidden="true">→</span>
+      </a>
     </div>
 
-    {# Портрет #}
     {% if profile and profile.portrait %}
     <div class="flex-shrink-0" data-aos="fade-left">
       <div class="rounded-3xl overflow-hidden shadow-2xl"
@@ -106,285 +41,6 @@
   </div>
 </section>
 
-{# ── 2. Биография и научные интересы ─────────────────────────────────────── #}
-{% if profile %}
-  {% if profile.bio or profile.research_interests %}
-  <section class="max-w-5xl mx-auto px-4 sm:px-6 lg:px-8 py-12">
-    <div class="space-y-6">
-
-      {% if profile.bio %}
-      <div class="bg-white dark:bg-slate-800 rounded-2xl shadow-sm
-                  border border-gray-100 dark:border-slate-700 p-6 sm:p-8"
-           data-aos="fade-up">
-        <h2 class="text-xl font-bold text-gray-900 dark:text-slate-100 mb-5 flex items-center gap-3">
-          <span class="w-8 h-8 bg-brand-50 dark:bg-brand-900/40 rounded-lg
-                       flex items-center justify-center flex-shrink-0">
-            <svg class="w-4 h-4 text-brand-600 dark:text-brand-500" fill="none" viewBox="0 0 24 24" stroke="currentColor">
-              <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
-                    d="M16 7a4 4 0 11-8 0 4 4 0 018 0zM12 14a7 7 0 00-7 7h14a7 7 0 00-7-7z"/>
-            </svg>
-          </span>
-          О себе
-        </h2>
-        <div class="bio-text text-gray-700 dark:text-slate-300 leading-relaxed text-base">
-          {{ profile.bio|bio_paragraphs }}
-        </div>
-      </div>
-      {% endif %}
-
-      {% if profile.research_interests %}
-      <div class="bg-white dark:bg-slate-800 rounded-2xl shadow-sm
-                  border border-gray-100 dark:border-slate-700 p-6 sm:p-8"
-           data-aos="fade-up" data-aos-delay="100">
-        <h2 class="text-xl font-bold text-gray-900 dark:text-slate-100 mb-5 flex items-center gap-3">
-          <span class="w-8 h-8 bg-brand-50 dark:bg-brand-900/40 rounded-lg
-                       flex items-center justify-center flex-shrink-0">
-            <svg class="w-4 h-4 text-brand-600 dark:text-brand-500" fill="none" viewBox="0 0 24 24" stroke="currentColor">
-              <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
-                    d="M19.428 15.428a2 2 0 00-1.022-.547l-2.387-.477a6 6 0 00-3.86.517l-.318.158a6 6 0 01-3.86.517L6.05 15.21a2 2 0 00-1.806.547M8 4h8l-1 1v5.172a2 2 0 00.586 1.414l5 5c1.26 1.26.367 3.414-1.415 3.414H4.828c-1.782 0-2.674-2.154-1.414-3.414l5-5A2 2 0 009 10.172V5L8 4z"/>
-            </svg>
-          </span>
-          Научные интересы
-        </h2>
-        <div class="bio-text text-gray-700 dark:text-slate-300 leading-relaxed text-base">
-          {{ profile.research_interests|bio_paragraphs }}
-        </div>
-      </div>
-      {% endif %}
-
-    </div>
-  </section>
-  {% endif %}
-{% endif %}
-
-{# ── 3. Таймлайн образования ─────────────────────────────────────────────── #}
-{% if education %}
-<section class="max-w-5xl mx-auto px-4 sm:px-6 lg:px-8 py-12" id="education">
-  <h2 class="text-2xl font-bold text-gray-900 dark:text-slate-100 mb-8" data-aos="fade-right">
-    Образование
-  </h2>
-  <div class="relative">
-    <div class="absolute left-5 top-2 bottom-2 w-0.5 bg-brand-100 dark:bg-brand-900"></div>
-    <div class="space-y-6">
-      {% for event in education %}
-      <div class="relative pl-14"
-           data-aos="fade-left"
-           data-aos-delay="{{ forloop.counter0 }}00">
-        <div class="absolute left-3.5 top-2 w-3 h-3 rounded-full
-                    bg-brand-600 dark:bg-brand-500
-                    ring-4 ring-white dark:ring-slate-900"></div>
-        <div class="bg-white dark:bg-slate-800 rounded-xl shadow-sm
-                    border border-gray-100 dark:border-slate-700 p-5">
-          <p class="text-xs font-bold text-brand-600 dark:text-brand-500
-                    uppercase tracking-widest mb-1">
-            {% if event.is_current %}{{ event.year }} – н.в.{% else %}{{ event.year }}{% endif %}
-          </p>
-          <h3 class="font-semibold text-gray-900 dark:text-slate-100">{{ event.title }}</h3>
-          {% if event.subtitle %}
-          <p class="text-sm text-gray-500 dark:text-slate-400 mt-1">{{ event.subtitle }}</p>
-          {% endif %}
-          {% if event.description %}
-          <p class="text-sm text-gray-600 dark:text-slate-400 mt-2 leading-relaxed">{{ event.description }}</p>
-          {% endif %}
-        </div>
-      </div>
-      {% endfor %}
-    </div>
-  </div>
-</section>
-{% endif %}
-
-{# ── 4. Видео-симуляции ──────────────────────────────────────────────────── #}
-{% if videos %}
-<section class="bg-gray-50 py-12" id="research">
-  <div class="max-w-5xl mx-auto px-4 sm:px-6 lg:px-8">
-    <h2 class="text-2xl font-bold text-gray-900 dark:text-slate-100 mb-8" data-aos="fade-right">
-      Презентации с выступлений
-    </h2>
-    <div class="grid sm:grid-cols-2 gap-6">
-      {% for video in videos %}
-      <div class="bg-white dark:bg-slate-800 rounded-2xl shadow-sm
-                  border border-gray-100 dark:border-slate-700 overflow-hidden
-                  hover:shadow-md transition-shadow duration-300"
-           data-aos="fade-up"
-           data-aos-delay="{{ forloop.counter0 }}00">
-        <div class="relative bg-black" style="aspect-ratio: 16/9;">
-          <video class="w-full h-full object-contain"
-                 controls
-                 preload="none"
-                 {% if video.poster %}poster="{{ video.poster.url }}"{% endif %}>
-            <source src="{{ video.video_file.url }}" type="video/mp4">
-          </video>
-        </div>
-        <div class="p-4">
-          <h3 class="font-semibold text-gray-900 dark:text-slate-100 text-sm leading-snug">
-            {{ video.title }}
-          </h3>
-          {% if video.description %}
-          <p class="text-xs text-gray-500 dark:text-slate-400 mt-1 leading-relaxed">
-            {{ video.description }}
-          </p>
-          {% endif %}
-        </div>
-      </div>
-      {% endfor %}
-    </div>
-  </div>
-</section>
-{% endif %}
-
-{# ── 5. Фотокарусель ─────────────────────────────────────────────────────── #}
-{% if photos %}
-<section class="py-12">
-  <div class="max-w-5xl mx-auto px-4 sm:px-6 lg:px-8 mb-6">
-    <h2 class="text-2xl font-bold text-gray-900 dark:text-slate-100" data-aos="fade-right">
-      Фотогалерея
-    </h2>
-  </div>
-
-  <div class="max-w-5xl mx-auto px-4 sm:px-6 lg:px-8">
-  <div class="swiper author-swiper rounded-2xl overflow-hidden pb-10">
-    <div class="swiper-wrapper">
-      {% for photo in photos %}
-      <div class="swiper-slide">
-        <a href="{{ photo.image.url }}"
-           target="_blank"
-           rel="noopener"
-           class="block relative overflow-hidden group bg-gray-900"
-           style="height: clamp(280px, 45vw, 520px);">
-          <img src="{{ photo.image.url }}"
-               alt="{{ photo.alt_text|default:photo.caption|default:'Фото автора' }}"
-               class="w-full h-full object-cover transition-transform duration-700 group-hover:scale-105">
-          {# Всегда видимый градиент снизу #}
-          <div class="absolute inset-x-0 bottom-0 bg-gradient-to-t from-black/50 to-transparent h-24 pointer-events-none"></div>
-          {% if photo.caption %}
-          <div class="absolute bottom-4 left-6 right-6">
-            <p class="text-white text-sm font-medium drop-shadow">{{ photo.caption }}</p>
-          </div>
-          {% endif %}
-        </a>
-      </div>
-      {% endfor %}
-    </div>
-    <div class="swiper-pagination" style="bottom: 14px;"></div>
-    <div class="swiper-button-prev" style="left: 16px;"></div>
-    <div class="swiper-button-next" style="right: 16px;"></div>
-  </div>
-  </div>
-</section>
-{% endif %}
-
-{# ── 6. Публикации и конференции ─────────────────────────────────────────── #}
-{% if publications or conferences %}
-<section class="bg-gray-50 py-12" id="publications">
-  <div class="max-w-5xl mx-auto px-4 sm:px-6 lg:px-8">
-
-    <h2 class="text-2xl font-bold text-gray-900 dark:text-slate-100 mb-8" data-aos="fade-right">
-      Публикации и конференции
-    </h2>
-
-    {% if publications %}
-    <div class="mb-10">
-      <h3 class="text-sm font-semibold text-gray-500 dark:text-slate-400
-                 uppercase tracking-wider mb-4 flex items-center gap-2">
-        <svg class="w-4 h-4" fill="none" viewBox="0 0 24 24" stroke="currentColor">
-          <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
-                d="M9 12h6m-6 4h6m2 5H7a2 2 0 01-2-2V5a2 2 0 012-2h5.586a1 1 0 01.707.293l5.414 5.414a1 1 0 01.293.707V19a2 2 0 01-2 2z"/>
-        </svg>
-        Публикации
-      </h3>
-      <div class="space-y-4">
-        {% for pub in publications %}
-        <div class="bg-white dark:bg-slate-800 rounded-xl p-5 shadow-sm
-                    border border-gray-100 dark:border-slate-700
-                    hover:border-brand-100 dark:hover:border-brand-900 transition-colors"
-             data-aos="fade-up">
-          <div class="flex items-start gap-4">
-            <span class="flex-shrink-0 text-xs font-bold
-                         text-brand-600 dark:text-brand-500
-                         bg-brand-50 dark:bg-brand-900/30
-                         px-2 py-1 rounded-md mt-0.5">
-              {{ pub.year }}
-            </span>
-            <div class="flex-1 min-w-0">
-              <p class="font-semibold text-gray-900 dark:text-slate-100 leading-snug">
-                {{ pub.title }}
-              </p>
-              {% if pub.subtitle %}
-              <p class="text-sm text-gray-500 dark:text-slate-400 mt-1 italic">
-                {{ pub.subtitle }}
-              </p>
-              {% endif %}
-              {% if pub.description %}
-              <p class="text-sm text-gray-600 dark:text-slate-400 mt-2 leading-relaxed">
-                {{ pub.description }}
-              </p>
-              {% endif %}
-              {% if pub.doi_or_url %}
-              <a href="{{ pub.doi_or_url }}" target="_blank" rel="noopener noreferrer"
-                 class="inline-flex items-center gap-1 mt-2 text-xs font-medium
-                        text-brand-600 dark:text-brand-500 hover:underline">
-                <svg class="w-3 h-3" fill="none" viewBox="0 0 24 24" stroke="currentColor">
-                  <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
-                        d="M10 6H6a2 2 0 00-2 2v10a2 2 0 002 2h10a2 2 0 002-2v-4M14 4h6m0 0v6m0-6L10 14"/>
-                </svg>
-                DOI / Читать
-              </a>
-              {% endif %}
-            </div>
-          </div>
-        </div>
-        {% endfor %}
-      </div>
-    </div>
-    {% endif %}
-
-    {% if conferences %}
-    <div>
-      <h3 class="text-sm font-semibold text-gray-500 dark:text-slate-400
-                 uppercase tracking-wider mb-4 flex items-center gap-2">
-        <svg class="w-4 h-4" fill="none" viewBox="0 0 24 24" stroke="currentColor">
-          <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
-                d="M17 20h5v-2a3 3 0 00-5.356-1.857M17 20H7m10 0v-2c0-.656-.126-1.283-.356-1.857M7 20H2v-2a3 3 0 015.356-1.857M7 20v-2c0-.656.126-1.283.356-1.857m0 0a5.002 5.002 0 019.288 0M15 7a3 3 0 11-6 0 3 3 0 016 0z"/>
-        </svg>
-        Конференции
-      </h3>
-      <div class="space-y-3">
-        {% for conf in conferences %}
-        <div class="flex items-start gap-4 bg-white dark:bg-slate-800 rounded-xl p-4 shadow-sm
-                    border border-gray-100 dark:border-slate-700"
-             data-aos="fade-up">
-          <span class="flex-shrink-0 text-xs font-bold
-                       text-brand-600 dark:text-brand-500
-                       bg-brand-50 dark:bg-brand-900/30
-                       px-2 py-1 rounded-md w-12 text-center">
-            {{ conf.year }}
-          </span>
-          <div class="flex-1 min-w-0">
-            <p class="font-medium text-gray-900 dark:text-slate-100 leading-snug">
-              {{ conf.title }}
-            </p>
-            {% if conf.subtitle %}
-            <p class="text-sm text-gray-500 dark:text-slate-400 mt-0.5">{{ conf.subtitle }}</p>
-            {% endif %}
-            {% if conf.doi_or_url %}
-            <a href="{{ conf.doi_or_url }}" target="_blank" rel="noopener noreferrer"
-               class="text-xs text-brand-600 dark:text-brand-500 hover:underline mt-1 inline-block">
-              Подробнее →
-            </a>
-            {% endif %}
-          </div>
-        </div>
-        {% endfor %}
-      </div>
-    </div>
-    {% endif %}
-
-  </div>
-</section>
-{% endif %}
-
-{# ── 7. Контакты ─────────────────────────────────────────────────────────── #}
 {% if profile %}
   {% if profile.email or profile.telegram_url or profile.vk_url %}
   <section class="max-w-5xl mx-auto px-4 sm:px-6 lg:px-8 py-12 pb-20"
@@ -451,24 +107,3 @@
 {% endif %}
 
 {% endblock content %}
-
-{% block extra_js %}
-{% if photos %}
-<script>
-document.addEventListener('DOMContentLoaded', function () {
-  new Swiper('.author-swiper', {
-    slidesPerView: 1,
-    spaceBetween: 0,
-    loop: true,
-    speed: 600,
-    autoplay: { delay: 4500, disableOnInteraction: true },
-    pagination: { el: '.swiper-pagination', clickable: true },
-    navigation: {
-      nextEl: '.swiper-button-next',
-      prevEl: '.swiper-button-prev',
-    },
-  });
-});
-</script>
-{% endif %}
-{% endblock extra_js %}
