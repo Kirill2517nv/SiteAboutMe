@@ -1,0 +1,84 @@
+/*
+ * result
+ * Verdicts stay immediate and honest: success is sage, failure is brick,
+ * waiting is caramel. The score panel gets a double paper frame, like a
+ * printed certificate; it is decoration around the real number, not a
+ * replacement for it.
+ */
+body.theme-aplus .code-status {
+  border: 1px solid transparent;
+  border-radius: 12px;
+  font-family: var(--ap-ui);
+  font-weight: 500;
+}
+body.theme-aplus .code-status.pending,
+body.theme-aplus .code-status.running {
+  background: color-mix(in srgb, var(--ap-gold) 22%, var(--ap-surface));
+  border-color: color-mix(in srgb, var(--ap-gold) 46%, var(--ap-line));
+  color: var(--ap-ink);
+}
+body.theme-aplus .code-status.success {
+  background: color-mix(in srgb, var(--ap-green) 16%, var(--ap-surface));
+  border-color: color-mix(in srgb, var(--ap-green) 36%, var(--ap-line));
+  color: var(--ap-green);
+}
+body.theme-aplus .code-status.failed,
+body.theme-aplus .code-status.error {
+  background: color-mix(in srgb, var(--ap-red) 14%, var(--ap-surface));
+  border-color: color-mix(in srgb, var(--ap-red) 36%, var(--ap-line));
+  color: var(--ap-red);
+}
+
+body.theme-aplus .solved-badge {
+  background: color-mix(in srgb, var(--ap-green) 16%, var(--ap-surface));
+  color: var(--ap-green);
+  border: 1px solid color-mix(in srgb, var(--ap-green) 32%, var(--ap-line));
+  font-family: var(--ap-ui);
+  letter-spacing: .01em;
+}
+
+body.theme-aplus [data-theme-slot="result"] .ap-result-panel {
+  position: relative;
+  border-radius: 26px;
+  border-color: var(--ap-line);
+  background:
+    radial-gradient(ellipse 70% 46% at 82% 0%, var(--ap-glow), transparent 70%),
+    linear-gradient(180deg, var(--ap-surface), var(--ap-surface-2));
+  box-shadow:
+    0 0 0 1px var(--ap-line),
+    0 10px 26px rgba(84, 50, 26, .10);
+}
+body.theme-aplus [data-theme-slot="result"] .ap-result-panel::before {
+  content: "";
+  position: absolute;
+  inset: 8px;
+  border: 1px solid color-mix(in srgb, var(--ap-line-strong) 50%, transparent);
+  border-radius: 18px;
+  pointer-events: none;
+}
+html.dark body.theme-aplus [data-theme-slot="result"] .ap-result-panel {
+  box-shadow:
+    0 0 0 1px var(--ap-line),
+    0 10px 26px rgba(0, 0, 0, .30);
+}
+
+body.theme-aplus [data-theme-slot="result"] .ap-result-panel > * {
+  position: relative;
+  z-index: 1;
+}
+
+body.theme-aplus [data-theme-slot="result"] .ap-result-panel .tabular-nums,
+body.theme-aplus [data-theme-slot="result"] [id="score-value"] {
+  font-family: var(--ap-display);
+  letter-spacing: -.02em;
+}
+
+body.theme-aplus [data-theme-slot="result"] .ap-result-panel :where(.text-gray-900) {
+  color: var(--ap-ink);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  body.theme-aplus [data-theme-slot="result"] .ap-result-panel {
+    animation: none;
+  }
+}

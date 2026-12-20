@@ -30,6 +30,7 @@ urlpatterns = [
     path('accounts/login/', LoginView.as_view(authentication_form=LoginForm), name='login'),
     path('accounts/', include('django.contrib.auth.urls')),
     path('accounts/', include('accounts.urls')),
+    path('themes/', include('themes.urls')),
     path('quizzes/', include('quizzes.urls')),
     path('classwork/', include('quizzes.urls_classwork')),
     path('ege/', include('quizzes.urls_ege')),

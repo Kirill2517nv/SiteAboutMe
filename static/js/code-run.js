@@ -2,7 +2,7 @@
 // Код и язык берёт у страницы – её компонент обязан иметь codeOf(key) и
 // langOf(key). Все имена с префиксом run: Alpine ищет поле через общий прокси,
 // и одноимённое поле страницы перекрыло бы наше.
-function codeRunner(questionId, key) {
+function codeRunner(questionId, key, options = {}) {
     return {
         runStdin: '',
         runBusy: false,
@@ -11,28 +11,32 @@ function codeRunner(questionId, key) {
         _runToken: null,
         _runTimer: null,
 
-        destroy() { clearInterval(this._runTimer); },
+        destroy() { this._runDisposed = true; clearInterval(this._runTimer); },
 
         async run() {
             const code = this.codeOf(key);
             if (!code.trim() || this.runBusy) return;
+            this._runToken = null;
             this.runBusy = true;
             this.runError = '';
             this.runResult = null;
             try {
-                const resp = await fetch(`/quizzes/question/${questionId}/run/`, {
+                const resp = await fetch(options.url || `/quizzes/question/${questionId}/run/`, {
                     method: 'POST',
-                    headers: { 'Content-Type': 'application/json', 'X-CSRFToken': runCsrf() },
+                    headers: { 'Content-Type': 'application/json', 'X-CSRFToken': options.csrf || runCsrf() },
                     body: JSON.stringify({ code, language: this.langOf(key), stdin: this.runStdin }),
                 });
                 const data = await resp.json();
                 if (!resp.ok) throw new Error(data.error || 'Не удалось запустить');
+                if (this._runDisposed) return;
                 this._runToken = data.token;
                 this._runPolls = 0;
                 this._runTimer = setInterval(() => this._runPoll(), 1000);
             } catch (e) {
                 this.runError = e.message;
                 this.runBusy = false;
+            } finally {
+                options.changed?.();
             }
         },
 
@@ -52,12 +56,13 @@ function codeRunner(questionId, key) {
             }
             clearInterval(this._runTimer);
             this.runBusy = false;
+            options.changed?.();
         },
 
         runStop() {
             if (!this._runToken) return;
             fetch(`/quizzes/run/${this._runToken}/stop/`, {
-                method: 'POST', headers: { 'X-CSRFToken': runCsrf() },
+                method: 'POST', headers: { 'X-CSRFToken': options.csrf || runCsrf() },
             }).catch(() => {});
         },
 

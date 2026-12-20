@@ -1,0 +1,196 @@
+/* Fitting controls and the always available room door */
+#winter, #my-room, .ny-gift {
+    --paper: #fff; --ink: #1e3349; --edge: #cbd9e4; --soft: #edf5fb;
+    color: var(--ink); scroll-margin-top: 110px;
+}
+.dark :is(#winter,#my-room,.ny-gift) {
+    --paper: #1e293b; --ink: #edf5ff; --edge: #425773; --soft: #152033;
+}
+#winter { margin-bottom: 24px; }
+#winter h2 {font-weight: 750; font-size: 1.4rem; margin-right:auto}
+#winter p {font-size: .875rem; line-height:1.5; margin: 8px 0}
+.ny-row,.ny-gift,#my-room,.ny-debug form {display:flex; align-items:center; flex-wrap:wrap; gap:10px}
+.ny-welcome {
+    display:grid;grid-template-columns:1fr clamp(220px,21vw,276px) 1.15fr;
+    align-items:center;gap:24px
+}
+.ny-welcome>div {min-width:0;overflow-wrap:anywhere}
+.ny-welcome>div:last-child {justify-self:end}
+#my-room {
+    flex-direction:column;gap:0;cursor:pointer;text-decoration:none;
+    border-radius:18px;justify-self:center;width:100%;max-width:276px
+}
+#my-room img {width:100%;height:auto;filter:drop-shadow(0 6px 6px #1e416829)}
+#my-room span {
+    position:relative;display:inline-flex;align-items:center;gap:10px;
+    margin-top:-14px;padding:10px 20px;border-radius:14px;
+    font-weight:700;font-size:1rem;line-height:1.5;white-space:nowrap;
+    background:#1855c6;color:white;border:2px solid #e7f4ff;
+    box-shadow:0 3px 0 #103984,0 6px 12px #142f6033
+}
+#my-room:is(:hover,:focus-visible) span {background:#0c42a6}
+#my-room:is(:hover,:focus-visible) img {filter:brightness(1.1) drop-shadow(0 6px 10px #ed9e4666)}
+#my-room:active span {transform:translateY(2px);box-shadow:0 1px 0 #103984}
+@media(prefers-reduced-motion:no-preference){
+    #my-room :is(img,svg) {transition:transform .18s ease,filter .18s ease}
+    #my-room:is(:hover,:focus-visible) img {transform:translateY(-4px)}
+    #my-room:is(:hover,:focus-visible) svg {transform:translateX(4px)}
+}
+@media(max-width:1023px){
+    .ny-welcome {grid-template-columns:minmax(0,1fr) 226px;gap:18px}
+    .ny-welcome>div:last-child {grid-column:1;justify-self:start;flex-wrap:wrap}
+    #my-room {grid-column:2;grid-row:1/3}
+}
+@media(max-width:680px){
+    .ny-welcome {grid-template-columns:minmax(0,1fr)}
+    #my-room {grid-area:auto;flex-direction:row;flex-wrap:nowrap;justify-content:center;max-width:380px}
+    #my-room img {width:52%}
+    #my-room span {margin:0 0 0 -10px;font-size:.94rem;gap:6px;padding:10px 12px}
+}
+@media(max-width:345px){
+    #my-room {flex-direction:column}
+    #my-room span {margin:-8px 0 0}
+}
+#winter details {margin-top:10px; padding:12px 16px; background:var(--paper); border:1px solid var(--edge); border-radius:16px}
+#winter summary {font-weight:600; cursor:pointer}
+#winter button, .ny-gift button, #winter select {
+    background:var(--paper); border:1px solid var(--edge); border-radius:11px; color:var(--ink);
+    font-weight:600; font-size:.875rem; padding:8px 11px; min-height:40px; max-width:100%;
+}
+#winter :is(button:enabled:hover,select:hover), .ny-gift button:hover {border-color:#2585bb}
+#winter button[aria-pressed=true], #winter button[value=all], .ny-gift button[value=choose] {
+    background:#12638a; color:white; border-color:#12638a
+}
+#winter button[aria-pressed=true]::before {content:"✓ "}
+#winter button:disabled {opacity:.55}
+:is(#winter,.ny-gift) :focus-visible,#my-room:focus-visible,body[class*="ny-"] [data-stranger-tile]:focus-visible,.ny-wall a:focus-visible {
+    outline:3px solid #e5831e!important; outline-offset:2px
+}
+.ny-grid {display:grid; grid-template-columns:repeat(auto-fit,minmax(min(295px,100%),1fr)); gap:12px; margin-top:16px}
+.ny-grid form {background:var(--soft);border-radius:13px; padding:12px}
+.ny-debug form {margin:14px 0}
+.ny-gift {border:2px solid #dca65b; border-radius:16px; padding:12px; background:var(--paper); margin-bottom:18px}
+.ny-gift div {margin-right:auto}
+.ny-icon {display:inline-block; width:64px; height:64px; background:url(../img/winter/icons.svg) no-repeat; flex:none}
+.wi-yard {background-position:-64px 0}.wi-shelf {background-position:-128px 0}
+.wi-ski {background-position:-192px 0}.wi-house {background-position:-256px 0}
+.wi-bulbs {background-position:-320px 0}.wi-stamp {background-position:-384px 0}
+.wi-streak {background-position:-448px 0}.wi-frame {background-position:-512px 0}
+.ny-wire {background:url(../img/winter/wire.svg) repeat-x center top; height:30px;pointer-events:none}
+.ny-lights>header {margin-top:0}
+.ny-panorama {
+    --shade:#fff3c520;
+    overflow:hidden; border-radius:18px; margin-bottom:22px; box-shadow:0 7px 16px #20324e26;
+}
+.dark .ny-panorama {
+    --shade:#15062265;
+}
+.ny-panorama svg {display:block;width:100%}
+.dark .ny-panorama g[fill="#ffd680"] {filter:drop-shadow(0 0 7px #ffd67a)}
+.ny-yard,.ny-ski,.ny-frame,.ny-stamp {background-image:linear-gradient(155deg,#cfe8fa99,transparent 62%); background-attachment:fixed}
+.dark :is(.ny-yard,.ny-ski,.ny-frame,.ny-stamp) {background-image:linear-gradient(155deg,#193f6899,transparent 62%)}
+.ny-yard .cmap {--cmap-row-gap:96px; --cmap-line:#8aa4bb; --cmap-line-w:7px; margin-top:70px}
+.ny-block {position:absolute;top:-47px;right:9%;width:116px;height:48px;background:url(../img/winter/block.svg)}
+.ny-block.lit::after {content:"";position:absolute;inset:14px 23px 0 20px;background:repeating-linear-gradient(90deg,#ffcb56 0 3px,transparent 3px 4px,#ffe896 4px 8px,transparent 8px 16px);mask:repeating-linear-gradient(black 0 4px,transparent 4px 7px);filter:drop-shadow(0 0 4px orange)}
+.ny-yard .cnode__face {box-shadow:0 5px 0 #91b7d33b}
+.ny-yard .cmap__grid {row-gap:var(--cmap-row-gap)}
+/* The house and the current-block label share the space above the snow. */
+@media(max-width:1023px){
+    .ny-yard .cnode__pin {position:absolute;left:8px;bottom:calc(100% + 12px);margin:0}
+}
+.ny-track {height:40px; width:70%;margin:auto;transform:skewX(-35deg);background:linear-gradient(90deg,transparent 49%,#82afcc 49%,#eaf7ff 49.6%,transparent 50%,transparent 51%,#82afcc 51%,#eaf7ff 51.6%,transparent 52%)}
+.ny-skis {height:110px;background:url(../img/winter/skis.svg) right bottom/contain no-repeat}
+@media(min-width:1350px){
+    .ny-step::after {content:"";position:absolute;right:-30px;top:12px;width:24px;height:84px;background:radial-gradient(ellipse 4px 8px at 5px 10px,#7696b566 95%,transparent),radial-gradient(ellipse 4px 8px at 18px 29px,#7696b566 95%,transparent);background-size:24px 40px;transform:rotate(9deg)}
+}
+.ny-frame main {box-shadow:inset 0 3px #c0e2f753,inset 0 -5px #8eb5d75e}
+.ny-frame main::after {content:"";display:block;height:80px;background:url(../img/winter/skis.svg) right bottom/contain no-repeat}
+.ny-wall {
+    --brick:#ad6350; --mortar:#da9780; --pane:#b7d9f0;
+    padding:28px 18px 0;gap:22px!important;border-radius:14px 14px 0 0;border-top:12px solid #dbeeff;
+    background:linear-gradient(90deg,var(--mortar) 1px,transparent 1px) 0 0/52px 13px repeat-x,
+        repeating-linear-gradient(0deg,var(--mortar) 0 1px,transparent 1px 13px),
+        conic-gradient(from 90deg at 1px 13px,transparent 90deg,var(--mortar) 0 180deg,transparent 0) 0 0/52px 26px,
+        conic-gradient(from 90deg at 1px 13px,transparent 90deg,var(--mortar) 0 180deg,transparent 0) 26px 13px/52px 26px,var(--brick);
+    box-shadow:inset 0 10px 15px #451d2b55;
+}
+.dark .ny-wall {--brick:#643f49;--mortar:#835665;--pane:#384969}
+.ny-wall [data-window] {position:relative;padding-top:84px; border-radius:3px;box-shadow:0 5px #b7c4ce,0 10px 5px #38182666}
+.ny-wall [data-window]::before {
+    content:attr(data-window); display:grid;place-items:center;position:absolute;top:5px;left:6px;right:6px;height:64px;
+    background:linear-gradient(90deg,transparent 26%,#eae3d4 26% 28%,transparent 28% 72%,#eae3d4 72% 74%,transparent 74%),
+    linear-gradient(150deg,#ffffff44,transparent 45%),var(--pane);
+    color:white;text-shadow:0 2px 5px #102943,0 0 3px #102943;font-weight:800;font-size:1.75rem;
+    border:4px solid #e6ddd1;box-shadow:inset 0 4px 8px #27101688;
+}
+.ny-wall [data-window]::after {
+    content:"";position:absolute;top:9px;left:10px;right:10px;height:56px;pointer-events:none;
+    background:repeating-linear-gradient(100deg,#882f46,#d87d71 8px,#9e3849 16px);
+    clip-path:polygon(0 0,37% 0,17% 74%,22% 100%,0 100%,0 0,100% 0,100% 100%,78% 100%,83% 74%,63% 0);
+    transition:clip-path .14s;
+}
+.ny-wall [data-window]:is(:hover,:focus-visible,:active)::after {clip-path:polygon(0 0,12% 0,5% 74%,7% 100%,0 100%,0 0,100% 0,100% 100%,93% 100%,95% 74%,88% 0)}
+.ny-wall :is([data-window="2"],[data-window="4"],[data-window="9"],[data-window="13"],[data-window="17"],[data-window="23"],[data-window="26"]) {--pane:#f6b85f;box-shadow:0 6px #8899a5,0 11px #ebf7ff,0 16px #434e62}
+.ny-entrance {grid-column:1/-1;justify-self:center;width:112px;height:105px;background:linear-gradient(90deg,#273445 49%,#161b2b 49% 52%,#384859 52%);border:6px solid #65545b;border-top:10px solid #d7e6ee;box-shadow:0 -6px 18px #ffd07b99}
+.ny-entrance::before {content:"";display:block;margin:6px auto;width:38px;height:10px;background:#ffdc89;box-shadow:0 0 14px orange}
+:is(.ny-bulbs,.ny-stamp) .task-btn[data-stranger-tile] {
+    position:relative;border-radius:44% 44% 54% 54%;border:2px solid #7992aa; font-variant-numeric:tabular-nums;
+    background-image:linear-gradient(155deg,#fff6,transparent 40%,#47556919);box-shadow:inset 0 -3px 4px #0d1e3a20;
+}
+:is(.ny-bulbs,.ny-stamp) .task-btn::before {content:"";position:absolute;width:110%;height:4px;top:-3px;background:linear-gradient(90deg,transparent 37%,#47556a 37% 63%,transparent 63%);border-top:1px solid #546173}
+:is(.ny-bulbs,.ny-stamp) .task-btn.solved {background:#ffdb75!important; color:#54320d!important;box-shadow:0 0 10px #ffbe35aa}
+:is(.ny-bulbs,.ny-stamp) .task-btn.solved::after {content:"✓";position:absolute;right:-2px;top:-4px;background:#14694d;color:white;border-radius:50%;font-size:.7rem;line-height:1rem;width:1rem}
+:is(.ny-bulbs,.ny-stamp) .task-btn.active {outline:2px solid #338feb;outline-offset:1px}
+.ny-seal {display:inline-block;border:2px double currentColor;transform:rotate(-6deg);padding:2px 6px;font-weight:bold;letter-spacing:.06em;text-transform:uppercase;margin-right:10px}
+@media(max-width:760px){
+    .ny-welcome>div {max-width:100%;flex-wrap:wrap}
+    .ny-yard .cmap__grid {row-gap:68px}
+    .ny-wall {padding:18px 10px 0}
+    .ny-grid .ny-row {gap:5px}
+}
+@media(prefers-reduced-motion:reduce){
+    .ny-wall [data-window]::after,.ny-yard .cnode__inner {transition:none!important}
+}
+.ny-spark {position:fixed;pointer-events:none;width:4px;height:4px;border-radius:50%;background:currentColor;box-shadow:0 0 5px;z-index:39}
+@media(max-width:767px) {
+    body>header nav>div:first-child {gap:5px}
+    body>header nav>div:first-child>div:first-child>a {font-size:.95rem;line-height:1.15}
+    body>header nav>div:first-child>div:first-child>a span {display:none}
+    body>header nav .space-x-4 {gap:6px;font-size:.82rem}
+    body>header nav .space-x-4>* {margin-inline:0!important}
+    body>header nav {padding-inline:10px}
+    .ny-welcome {gap:14px}
+    .ny-shelf .ny-panorama svg {width:132%;margin-left:-16%}
+    .ny-bulbs .task-strip {padding:5px}
+}
+@media(min-width:1200px) {
+    .ny-wall {grid-template-columns:repeat(6,minmax(0,1fr));gap:16px!important}
+    .ny-wall [data-window] {padding:80px 9px 10px}
+    .ny-wall [data-window]>div:first-child {flex-direction:column;gap:5px}
+    .ny-wall [data-window]>div:first-child>span:first-child {width:28px;height:24px;font-size:.875rem}
+    .ny-wall .ny-entrance {grid-column:4/7;align-self:end;width:150px;height:145px}
+}
+.ny-stamp main {border-bottom:5px double #93b0c9}
+.ny-stamp main h1::after {content:"";display:inline-block;vertical-align:middle;width:38px;height:38px;background:url(../img/winter/icons.svg) -228px 0/342px auto}
+.ny-lights .article-sidebar-col {top:95px;height:calc(100vh - 95px)}
+.ny-lights .article-sidebar-toggle-wrap {top:112px}
+.article-column .marker-layer {max-width:100%}
+.article-column .article-body table {display:block;max-width:100%;overflow-x:auto}
+.ny-wall [data-window] .flex.text-xs {flex-wrap:wrap;gap:4px 8px}
+.ny-wall [data-window] .text-gray-400 {color:#54647b}
+.dark .ny-wall [data-window] .text-gray-400 {color:#b7c9dc}
+.ny-wall [data-window] .font-medium.pr-6 {padding-right:0}
+@media(min-width:1200px) {
+    .ny-wall {row-gap:30px!important}
+    .ny-wall [data-window]>div:first-child>span:first-child {position:absolute;top:48px;left:10px}
+    .ny-wall [data-window] .flex.text-xs span {white-space:normal}
+}
+@media(max-width:600px){.ny-last-tip {left:auto;right:0;transform:none;translate:none}.ny-house main .flex.justify-center.gap-2.border-b {flex-wrap:wrap}}
+
+/* Snow falls behind the page. Only the narrow caps sit on top of its edges. */
+body:has(> #winter-snow) {isolation:isolate}
+/* Keep full-page wrappers clear, but leave the cards and projector opaque. */
+#winter-snow ~ main > .min-h-screen.bg-gray-50:not(:fullscreen) {background-color:transparent}
+#winter-snow,#winter-drifts {position:fixed;inset:0;width:100%;height:100%;pointer-events:none;z-index:-1}
+#winter-drifts {z-index:5}
+@media print {#winter-snow,#winter-drifts {display:none}}

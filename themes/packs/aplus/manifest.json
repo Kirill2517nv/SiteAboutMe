@@ -1,0 +1,37 @@
+{
+  "id": "aplus",
+  "name": "A+ · Тёплый вечер: лампово",
+  "description": "В светлой теме – заснеженный лес и рисунки на открытках. В тёмной – ёлочные игрушки на зелёном бархате.",
+  "version": "0.9.2",
+  "body_class": "theme-aplus",
+  "slots": [
+    "site-header",
+    "course-map",
+    "ege-catalog",
+    "task-nav",
+    "result",
+    "streak",
+    "profile-panel",
+    "theme-picker",
+    "frame",
+    "reading-view",
+    "exam-shell"
+  ],
+  "styles": [
+    "themes/aplus/fonts.css",
+    "themes/aplus/tokens.css",
+    "themes/aplus/frame.css",
+    "themes/aplus/site-header.css",
+    "themes/aplus/course-map.css",
+    "themes/aplus/home.css",
+    "themes/aplus/ege-catalog.css",
+    "themes/aplus/task-nav.css",
+    "themes/aplus/result.css",
+    "themes/aplus/streak.css",
+    "themes/aplus/profile-panel.css",
+    "themes/aplus/reading-view.css",
+    "themes/aplus/exam-shell.css",
+    "themes/aplus/room-door.css",
+    "themes/aplus/winter-art.css"
+  ]
+}

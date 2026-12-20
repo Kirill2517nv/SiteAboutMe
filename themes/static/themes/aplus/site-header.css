@@ -1,0 +1,187 @@
+/*
+ * site-header
+ * The existing header markup is kept: links, mobile menu, notification badge,
+ * theme toggle and auth actions all continue to work. Only its surface and
+ * typography change; the garland is a decorative pseudo-element.
+ */
+body.theme-aplus .site-header {
+  background: linear-gradient(180deg, var(--ap-surface-2), var(--ap-surface));
+  border-bottom-color: var(--ap-line);
+  box-shadow: var(--ap-shadow);
+  font-family: var(--ap-ui);
+}
+
+body.theme-aplus .site-header > nav {
+  position: relative;
+  z-index: 1;
+  padding-top: 22px;
+}
+
+body.theme-aplus .site-header > nav > div.h-16 {
+  height: 46px;
+}
+
+body.theme-aplus .site-header::before {
+  content: "";
+  position: absolute;
+  inset: 0 0 auto;
+  /* The wire exits above the header at both ends of each strand. */
+  height: 25px;
+  background: url('img/winter/nav-lights.webp') repeat-x center -3px / auto 27px;
+  pointer-events: none;
+  z-index: 0;
+}
+
+body.theme-aplus .site-brand {
+  display: inline-flex;
+  align-items: center;
+  gap: 10px;
+  color: var(--ap-ink);
+  font-family: var(--ap-display);
+  font-size: 21px;
+  font-weight: 700;
+  letter-spacing: -.035em;
+  line-height: 1;
+  white-space: nowrap;
+}
+
+body.theme-aplus .site-brand:hover {
+  color: var(--ap-accent);
+}
+
+body.theme-aplus .ap-brand-mark {
+  display: grid;
+  place-items: center;
+  width: 26px;
+  height: 26px;
+  flex: none;
+  border-radius: 8px;
+  background: var(--ap-blue);
+  color: var(--ap-surface);
+  font-family: var(--ap-ui);
+  font-size: 14px;
+  font-weight: 700;
+  line-height: 1;
+}
+
+body.theme-aplus .site-brand > span:not(.ap-brand-mark) {
+  color: var(--ap-muted);
+  font-family: var(--ap-ui);
+  font-size: 11px;
+  font-weight: 400;
+  letter-spacing: 0;
+}
+
+body.theme-aplus .site-nav a {
+  color: var(--ap-ink-soft);
+  font-family: var(--ap-ui);
+  font-size: 13px;
+  font-weight: 500;
+}
+
+body.theme-aplus .site-nav a:hover {
+  color: var(--ap-accent);
+}
+
+body.theme-aplus .site-actions {
+  color: var(--ap-ink-soft);
+}
+
+body.theme-aplus .site-actions > a:not(.bg-brand-600),
+body.theme-aplus .site-actions > form > button,
+body.theme-aplus .site-actions #theme-toggle {
+  color: var(--ap-ink-soft);
+}
+
+body.theme-aplus .site-actions > a:not(.bg-brand-600):hover,
+body.theme-aplus .site-actions > form > button:hover,
+body.theme-aplus .site-actions #theme-toggle:hover {
+  color: var(--ap-accent);
+}
+
+body.theme-aplus .site-actions #theme-toggle:hover {
+  background: var(--ap-surface-2);
+}
+
+body.theme-aplus .site-actions > a.bg-brand-600 {
+  color: var(--ap-on-accent);
+  font-size: 14px;
+  line-height: 20px;
+}
+
+body.theme-aplus .site-actions > a.bg-brand-600:hover {
+  background: color-mix(in srgb, var(--ap-accent) 90%, var(--ap-ink));
+}
+
+body.theme-aplus .site-mobile-toggle,
+body.theme-aplus .site-mobile-toggle a,
+body.theme-aplus .site-mobile-toggle button {
+  color: var(--ap-ink-soft);
+}
+
+body.theme-aplus .site-mobile-toggle a:hover,
+body.theme-aplus .site-mobile-toggle button:hover {
+  color: var(--ap-accent);
+}
+
+body.theme-aplus .site-mobile-panel {
+  background-color: var(--ap-surface);
+  border-top-color: var(--ap-line);
+}
+
+body.theme-aplus .site-mobile-panel a {
+  color: var(--ap-ink-soft);
+  border-radius: 10px;
+}
+
+body.theme-aplus .site-mobile-panel a:hover {
+  background-color: var(--ap-surface-2);
+  color: var(--ap-accent);
+}
+
+body.theme-aplus .site-mobile-logout {
+  color: var(--ap-ink-soft);
+}
+
+body.theme-aplus .site-mobile-logout:hover {
+  color: var(--ap-red);
+}
+
+body.theme-aplus .site-header a:focus-visible,
+body.theme-aplus .site-header button:focus-visible {
+  outline: 2px solid var(--ap-focus);
+  outline-offset: 3px;
+}
+
+html.dark body.theme-aplus .site-header::before {
+  filter: brightness(1.08) saturate(1.05);
+}
+
+@media (max-width: 1023px) {
+  body.theme-aplus .site-nav { display: none; }
+  body.theme-aplus .site-mobile-toggle { display: flex; }
+  body.theme-aplus .site-mobile-menu { display: block; }
+
+  body.theme-aplus .site-brand {
+    gap: 8px;
+    font-size: 18px;
+  }
+
+  body.theme-aplus .ap-brand-mark {
+    width: 22px;
+    height: 22px;
+    font-size: 12px;
+  }
+
+  body.theme-aplus .site-brand > span:not(.ap-brand-mark) {
+    display: none;
+  }
+
+  /* Account actions remain reachable through the mobile menu. This keeps the
+     phone header to the mark, theme/notification icons and the menu button. */
+  body.theme-aplus .site-actions .site-profile,
+  body.theme-aplus .site-actions .site-logout,
+  body.theme-aplus .site-actions .site-notifications {
+    display: none;
+  }
+}

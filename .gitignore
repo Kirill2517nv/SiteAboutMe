@@ -25,6 +25,13 @@ fixtures/*
 
 # Media & static (collected)
 media/
+# Private winter release files (answers, downloads and media)
+/docs/new-year/school/tasks-data.js
+/docs/new-year/intro-tasks.js
+/docs/new-year/tasks-100/
+/docs/new-year/ads/*.mp4
+/docs/new-year/*.zip
+/.winter-release/
 staticfiles/
 
 # Spetskurs compiled/WASM static files (deployed manually to server)

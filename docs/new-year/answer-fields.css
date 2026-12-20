@@ -1,0 +1,8 @@
+.questAnswer{flex:1 1 100%;min-width:0;font: bold 14px/1.45 Tahoma,sans-serif}
+.questAnswer table{border-collapse:collapse;table-layout:fixed;width:100%;max-width:34rem;margin:5px 0}
+.questAnswer th,.questAnswer td{padding:2px;border:1px solid #879bb3}
+.questAnswer th{width:4em}
+#family .quests form .questAnswer input,#post .grading .questAnswer input,.answer-form .questAnswer input{width:100%;max-width:none;min-width:0;box-sizing:border-box;margin:0;padding:7px 3px;text-align:center;font:16px Consolas,monospace}
+.questAnswer small{font-weight:normal}
+.questAnswer .clearCells{font-size:13px}
+.questAnswer:has(input[readonly]) :is(small,button){display:none}

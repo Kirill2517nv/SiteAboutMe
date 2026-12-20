@@ -204,7 +204,7 @@ def run_lock_key(user_id):
 
 
 @shared_task
-def run_code_task(code, language, stdin, question_id, run_id, user_id):
+def run_code_task(code, language, stdin, question_id, run_id, user_id, *, winter_task=None):
     """
     «Запустить» в тренажёре ЕГЭ: прогон без оценки и без записи в базу.
 
@@ -216,12 +216,17 @@ def run_code_task(code, language, stdin, question_id, run_id, user_id):
     from .utils import compile_code, run_code_in_docker
     label = f'run-{run_id}'
     try:
-        question = Question.objects.get(id=question_id)
+        if winter_task:
+            from accounts import winter_bank
+            path = winter_bank.attachment(winter_bank.tasks()[winter_task])
+            files = {path.name: path.read_bytes()} if path else {}
+        else:
+            files = question_files(Question.objects.get(id=question_id))
         program, error = compile_code(code, language, label)
         if error:
             return {'output': '', 'error': error, 'cpu_time_ms': None, 'memory_kb': None}
         output, error, cpu_time_ms, memory_kb = run_code_in_docker(
-            program, stdin, question_files(question), language, label)
+            program, stdin, files, language, label)
         return {'output': output or '', 'error': error,
                 'cpu_time_ms': cpu_time_ms, 'memory_kb': memory_kb}
     finally:

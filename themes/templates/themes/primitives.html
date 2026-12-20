@@ -1,0 +1,573 @@
+{% extends 'base.html' %}
+{% load static %}
+
+{% block title %}Примитивы A+{% endblock title %}
+
+{% block extra_css %}
+{% if primitives_ready %}<link rel="stylesheet" href="{% static 'themes/aplus/primitives.css' %}?v=20261216">{% endif %}
+{% endblock extra_css %}
+
+{% block content %}
+<div class="max-w-6xl mx-auto px-4 sm:px-6 lg:px-8 py-8" data-theme-slot="primitives-lab">
+    <header class="mb-8">
+        <a href="{% url 'accounts:profile' %}#theme-pack-preview"
+           class="inline-flex items-center gap-1.5 text-sm text-gray-500 dark:text-slate-400 hover:text-gray-700 dark:hover:text-slate-200 transition-colors mb-4">
+            <svg class="w-4 h-4" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2" aria-hidden="true">
+                <path stroke-linecap="round" stroke-linejoin="round" d="M15 19l-7-7 7-7"/>
+            </svg>
+            Оформление
+        </a>
+        <h1 class="text-2xl sm:text-3xl font-bold text-gray-900 dark:text-white mb-2">Примитивы A+</h1>
+        <p class="text-base text-gray-600 dark:text-slate-400 max-w-3xl">
+            Черновик: эти SVG-варианты не приняты. Дизайн примитивов передан
+            картинному ИИ — см. docs/theme-lab/aplus-art-brief.md. Галерея
+            оставлена как история решения и для сравнения; в компонентах пока
+            работают заглушки.
+        </p>
+    </header>
+
+    {% if not primitives_ready %}
+    <div class="rounded-2xl border border-gray-200 dark:border-slate-700 bg-white dark:bg-slate-800 p-6">
+        <h2 class="text-lg font-semibold text-gray-900 dark:text-white mb-2">Сначала включите A+</h2>
+        <p class="text-sm text-gray-600 dark:text-slate-400 mb-4">
+            Витрина примитивов показывает цвета и шрифты A+, поэтому её нужно открыть с
+            включённым пакетом. Включение — в профиле, блок «Оформление».
+        </p>
+        <a href="{% url 'accounts:profile' %}#theme-pack-preview"
+           class="inline-flex items-center rounded-xl bg-brand-600 px-4 py-2.5 text-sm font-semibold text-white hover:bg-brand-700">
+            Открыть оформление
+        </a>
+    </div>
+    {% else %}
+
+    <p class="ap-atoms__note">
+        Светлую и тёмную версии можно посмотреть переключателем темы в шапке.
+        Это черновик; финальные ассеты появятся по брифу для картинного ИИ.
+    </p>
+
+    <div class="ap-atoms">
+        <!-- Гирлянда -->
+        <section class="ap-atom" aria-labelledby="ap-atom-lamp">
+            <div class="ap-atom__head">
+                <h2 id="ap-atom-lamp">Гирлянда</h2>
+                <p>Провод, патрон и стекло. Свет должен быть ламповым, а не неоновым; лампочка — предмет, а не значок.</p>
+            </div>
+            <div class="ap-atom__row">
+                <article class="ap-spec">
+                    <div class="ap-spec__stage">
+                        <svg viewBox="0 0 180 130" role="img" aria-label="Стеклянная лампочка в патроне">
+                            <defs>
+                                <radialGradient id="apLampA" cx="40%" cy="30%" r="75%">
+                                    <stop stop-color="#fff7df"/>
+                                    <stop offset=".55" stop-color="#f3c16a"/>
+                                    <stop offset="1" stop-color="#c47e3c"/>
+                                </radialGradient>
+                            </defs>
+                            <path d="M4 28C45 38 135 38 176 28" fill="none" stroke="#6d4a33" stroke-width="2"/>
+                            <g transform="translate(90 30)">
+                                <rect x="-8" y="0" width="16" height="14" rx="3" fill="#c29a66" stroke="#6d4a33"/>
+                                <path d="M-10 14h20l7 12c7 11 6 30-7 42h-20c-13-12-14-31-7-42z" fill="url(#apLampA)" stroke="#8d5c2f" stroke-width="1.5"/>
+                                <path d="M-4 28c4 8-4 14 0 22" fill="none" stroke="#fff7d0" stroke-width="2.5" stroke-linecap="round" opacity=".75"/>
+                                <ellipse cx="-5" cy="42" rx="4" ry="9" fill="#fff" opacity=".38"/>
+                            </g>
+                        </svg>
+                    </div>
+                    <div class="ap-spec__meta">
+                        <span class="ap-spec__key">A</span>
+                        <h3>Стекло</h3>
+                        <p>Прозрачное тёплое стекло, видна спираль. Ближе всего к старой гирлянде.</p>
+                    </div>
+                </article>
+                <article class="ap-spec">
+                    <div class="ap-spec__stage">
+                        <svg viewBox="0 0 180 130" role="img" aria-label="Матовая лампочка с ореолом">
+                            <defs>
+                                <radialGradient id="apLampB" cx="45%" cy="35%" r="70%">
+                                    <stop stop-color="#fffdf3"/>
+                                    <stop offset=".7" stop-color="#f7ead0"/>
+                                    <stop offset="1" stop-color="#d9bf94"/>
+                                </radialGradient>
+                            </defs>
+                            <circle cx="90" cy="66" r="56" fill="#ffd98f" opacity=".16"/>
+                            <path d="M4 28C45 38 135 38 176 28" fill="none" stroke="#6d4a33" stroke-width="2"/>
+                            <g transform="translate(90 30)">
+                                <rect x="-8" y="0" width="16" height="14" rx="3" fill="#b99a6c" stroke="#6d4a33"/>
+                                <path d="M-11 14h22l8 14c7 12 5 31-8 42h-22c-13-11-15-30-8-42z" fill="url(#apLampB)" stroke="#b39d7f" stroke-width="1.5"/>
+                                <path d="M-4 30c4 8-4 13 0 20" fill="none" stroke="#fff" stroke-width="2.5" stroke-linecap="round" opacity=".65"/>
+                            </g>
+                        </svg>
+                    </div>
+                    <div class="ap-spec__meta">
+                        <span class="ap-spec__key">B</span>
+                        <h3>Матовая дымка</h3>
+                        <p>Молочное стекло и мягкий широкий ореол. Тихо светится на тёмной шапке.</p>
+                    </div>
+                </article>
+                <article class="ap-spec">
+                    <div class="ap-spec__stage">
+                        <svg viewBox="0 0 180 130" role="img" aria-label="Карамельная гранёная лампочка">
+                            <defs>
+                                <linearGradient id="apLampC" x1="0" x2="1" y1="0" y2="1">
+                                    <stop stop-color="#ffe3b1"/>
+                                    <stop offset=".5" stop-color="#dd9446"/>
+                                    <stop offset="1" stop-color="#9c4f1f"/>
+                                </linearGradient>
+                            </defs>
+                            <path d="M4 28C45 38 135 38 176 28" fill="none" stroke="#6d4a33" stroke-width="2"/>
+                            <g transform="translate(90 30)">
+                                <rect x="-8" y="0" width="16" height="14" rx="3" fill="#c29a66" stroke="#6d4a33"/>
+                                <path d="M-9 14h18l10 15-6 12 3 8-8 19h-16l-8-19 3-8-6-12z" fill="url(#apLampC)" stroke="#7c3f1c" stroke-width="1.5"/>
+                                <path d="M0 18v46M-10 29h20M-12 43h24" fill="none" stroke="#fff3d2" stroke-width="1.2" opacity=".35"/>
+                                <circle cx="0" cy="43" r="7" fill="#fff6d8" opacity=".55"/>
+                            </g>
+                        </svg>
+                    </div>
+                    <div class="ap-spec__meta">
+                        <span class="ap-spec__key">C</span>
+                        <h3>Карамель</h3>
+                        <p>Гранёное стекло тёплого янтарного цвета. Самое «съедобное» и плотное.</p>
+                    </div>
+                </article>
+            </div>
+        </section>
+
+        <!-- Игрушка -->
+        <section class="ap-atom" aria-labelledby="ap-atom-toy">
+            <div class="ap-atom__head">
+                <h2 id="ap-atom-toy">Ёлочная игрушка</h2>
+                <p>Форма номера задачи в навигаторе: шар, капля или колокольчик. Блик и свечение делают её предметом, а не кружком.</p>
+            </div>
+            <div class="ap-atom__row">
+                <article class="ap-spec">
+                    <div class="ap-spec__stage">
+                        <svg viewBox="0 0 180 130" role="img" aria-label="Красный шар с бликом">
+                            <defs>
+                                <radialGradient id="apToyA" cx="35%" cy="28%" r="80%">
+                                    <stop stop-color="#fffdf4"/>
+                                    <stop offset=".3" stop-color="#e76a4f"/>
+                                    <stop offset=".8" stop-color="#a3352e"/>
+                                    <stop offset="1" stop-color="#6f1f22"/>
+                                </radialGradient>
+                            </defs>
+                            <path d="M90 4v20" stroke="#7a5a3a" stroke-width="2"/>
+                            <rect x="82" y="20" width="16" height="14" rx="3" fill="#c8a26c" stroke="#6d4a33"/>
+                            <circle cx="90" cy="78" r="40" fill="url(#apToyA)" stroke="#6f1f22" stroke-width="2"/>
+                            <path d="M58 80q32 26 64 0" fill="none" stroke="#ffd89a" stroke-width="3" opacity=".75"/>
+                            <ellipse cx="75" cy="61" rx="7" ry="12" fill="#fff" opacity=".5" transform="rotate(-25 75 61)"/>
+                        </svg>
+                    </div>
+                    <div class="ap-spec__meta">
+                        <span class="ap-spec__key">A</span>
+                        <h3>Шар</h3>
+                        <p>Классическая круглая игрушка. Круг и сейчас основа навигатора.</p>
+                    </div>
+                </article>
+                <article class="ap-spec">
+                    <div class="ap-spec__stage">
+                        <svg viewBox="0 0 180 130" role="img" aria-label="Синяя гранёная капля">
+                            <defs>
+                                <linearGradient id="apToyB" x1="0" x2="1" y1="0" y2="1">
+                                    <stop stop-color="#cfe5ea"/>
+                                    <stop offset=".45" stop-color="#5f8792"/>
+                                    <stop offset="1" stop-color="#2f4e58"/>
+                                </linearGradient>
+                            </defs>
+                            <path d="M90 4v18" stroke="#7a5a3a" stroke-width="2"/>
+                            <rect x="83" y="18" width="14" height="12" rx="3" fill="#c8a26c" stroke="#6d4a33"/>
+                            <path d="M90 35l34 34-15 34H71L56 69z" fill="url(#apToyB)" stroke="#26424c" stroke-width="2"/>
+                            <path d="M90 35v68M71 69h38M56 69l34-20 34 20" fill="none" stroke="#e8f3f5" stroke-width="1.3" opacity=".35"/>
+                            <ellipse cx="80" cy="64" rx="5" ry="9" fill="#fff" opacity=".5" transform="rotate(-20 80 64)"/>
+                        </svg>
+                    </div>
+                    <div class="ap-spec__meta">
+                        <span class="ap-spec__key">B</span>
+                        <h3>Капля</h3>
+                        <p>Гранёная вытянутая игрушка. Цифра сидит ниже, форма отличима от решённого состояния.</p>
+                    </div>
+                </article>
+                <article class="ap-spec">
+                    <div class="ap-spec__stage">
+                        <svg viewBox="0 0 180 130" role="img" aria-label="Золотой колокольчик">
+                            <defs>
+                                <linearGradient id="apToyC" x1="0" x2="0" y1="0" y2="1">
+                                    <stop stop-color="#fff0bd"/>
+                                    <stop offset=".55" stop-color="#dba64e"/>
+                                    <stop offset="1" stop-color="#996020"/>
+                                </linearGradient>
+                            </defs>
+                            <path d="M90 4v18" stroke="#7a5a3a" stroke-width="2"/>
+                            <rect x="83" y="18" width="14" height="12" rx="3" fill="#c8a26c" stroke="#6d4a33"/>
+                            <path d="M90 32c-24 12-35 44-39 60h78c-4-16-15-48-39-60z" fill="url(#apToyC)" stroke="#7c4a1c" stroke-width="2"/>
+                            <path d="M56 86q34 13 68 0" fill="none" stroke="#fff2c4" stroke-width="2" opacity=".55"/>
+                            <circle cx="90" cy="96" r="8" fill="#6f3e19"/>
+                            <circle cx="86" cy="60" r="5" fill="#fff" opacity=".5"/>
+                        </svg>
+                    </div>
+                    <div class="ap-spec__meta">
+                        <span class="ap-spec__key">C</span>
+                        <h3>Колокольчик</h3>
+                        <p>Золотая форма с язычком. Более праздничная, но цифре нужно больше места.</p>
+                    </div>
+                </article>
+            </div>
+        </section>
+
+        <!-- Ветка и мишура -->
+        <section class="ap-atom" aria-labelledby="ap-atom-branch">
+            <div class="ap-atom__head">
+                <h2 id="ap-atom-branch">Ветка и мишура</h2>
+                <p>Обрамление сайдбара и карты курса. Ветка должна читаться как еловая, мишура — как лента, а не как «блеск».</p>
+            </div>
+            <div class="ap-atom__row">
+                <article class="ap-spec">
+                    <div class="ap-spec__stage">
+                        <svg viewBox="0 0 200 110" role="img" aria-label="Живая еловая ветка с золотой мишурой">
+                            <path d="M10 78Q70 58 190 64" fill="none" stroke="#5d4534" stroke-width="4" stroke-linecap="round"/>
+                            <path d="M60 70l-14-24M72 68l-2-30M84 67l14-28M96 66l-6-26M108 66l16-22M120 66l-4-22M132 66l14-18M144 67v-18" fill="none" stroke="#4f6b4b" stroke-width="3" stroke-linecap="round"/>
+                            <path d="M104 42q36-6 54 12M104 42q-18 8-28 20" fill="none" stroke="#d9a45f" stroke-width="3" stroke-dasharray="2 6" stroke-linecap="round"/>
+                            <circle cx="130" cy="52" r="2.5" fill="#fff0bd"/>
+                        </svg>
+                    </div>
+                    <div class="ap-spec__meta">
+                        <span class="ap-spec__key">A</span>
+                        <h3>Живая</h3>
+                        <p>Тёплая хвоя и золотая штриховая мишура. Основа текущего сайдбара.</p>
+                    </div>
+                </article>
+                <article class="ap-spec">
+                    <div class="ap-spec__stage">
+                        <svg viewBox="0 0 200 110" role="img" aria-label="Графитовая ветка и карамельная мишура">
+                            <path d="M10 78Q70 58 190 64" fill="none" stroke="#8a7c70" stroke-width="1.6" stroke-linecap="round"/>
+                            <path d="M60 70l-14-24M72 68l-2-30M84 67l14-28M96 66l-6-26M108 66l16-22M120 66l-4-22M132 66l14-18M144 67v-18" fill="none" stroke="#8a7c70" stroke-width="1.6" stroke-linecap="round"/>
+                            <path d="M104 42q36-6 54 12M104 42q-18 8-28 20" fill="none" stroke="#b97942" stroke-width="2" stroke-linecap="round"/>
+                        </svg>
+                    </div>
+                    <div class="ap-spec__meta">
+                        <span class="ap-spec__key">B</span>
+                        <h3>Графит</h3>
+                        <p>Тонкий рисунок без заливки. Спокойнее и не спорит с числами задач.</p>
+                    </div>
+                </article>
+                <article class="ap-spec">
+                    <div class="ap-spec__stage ap-spec__stage--night">
+                        <svg viewBox="0 0 200 110" role="img" aria-label="Заснеженная ветка с серебристой мишурой">
+                            <path d="M10 78Q70 58 190 64" fill="none" stroke="#a99a8b" stroke-width="3" stroke-linecap="round"/>
+                            <path d="M60 70l-14-24M72 68l-2-30M84 67l14-28M96 66l-6-26M108 66l16-22M120 66l-4-22M132 66l14-18M144 67v-18" fill="none" stroke="#cfdadc" stroke-width="2.4" stroke-linecap="round"/>
+                            <path d="M104 42q36-6 54 12M104 42q-18 8-28 20" fill="none" stroke="#f4f8f8" stroke-width="2" stroke-dasharray="1 5" stroke-linecap="round"/>
+                            <circle cx="60" cy="48" r="1.7" fill="#fff"/><circle cx="91" cy="38" r="1.4" fill="#fff"/><circle cx="142" cy="49" r="1.6" fill="#fff"/>
+                        </svg>
+                    </div>
+                    <div class="ap-spec__meta">
+                        <span class="ap-spec__key">C</span>
+                        <h3>Иней</h3>
+                        <p>Серебристая заснеженная ветка. Холоднее; хороша в тёмной теме.</p>
+                    </div>
+                </article>
+            </div>
+        </section>
+
+        <!-- Окно -->
+        <section class="ap-atom" aria-labelledby="ap-atom-window">
+            <div class="ap-atom__head">
+                <h2 id="ap-atom-window">Окно</h2>
+                <p>Свет из комнаты. Окно уместно как тихий акцент на карточке или в пустом состоянии, но не поверх условия задачи.</p>
+            </div>
+            <div class="ap-atom__row">
+                <article class="ap-spec">
+                    <div class="ap-spec__stage">
+                        <svg viewBox="0 0 180 130" role="img" aria-label="Тёплое прямоугольное окно со шторами">
+                            <rect x="10" y="10" width="160" height="110" rx="6" fill="#3a2a20"/>
+                            <rect x="20" y="20" width="140" height="90" fill="#ffd27a"/>
+                            <path d="M90 20v90M20 65h140" fill="none" stroke="#8b5a38" stroke-width="6"/>
+                            <path d="M20 20h34l-16 90H20zM160 20h-34l16 90h18z" fill="#b34a3a" opacity=".72"/>
+                            <rect x="10" y="10" width="160" height="110" rx="6" fill="none" stroke="#d8c5b3" stroke-width="4"/>
+                        </svg>
+                    </div>
+                    <div class="ap-spec__meta">
+                        <span class="ap-spec__key">A</span>
+                        <h3>Тёплое</h3>
+                        <p>Прямая рама, тёплый свет и шторы. Самый «домашний» и понятный вариант.</p>
+                    </div>
+                </article>
+                <article class="ap-spec">
+                    <div class="ap-spec__stage">
+                        <svg viewBox="0 0 180 130" role="img" aria-label="Морозное окно с узором">
+                            <rect x="18" y="12" width="144" height="106" rx="5" fill="#dfeef2" stroke="#d8c5b3" stroke-width="5"/>
+                            <path d="M90 12v106M18 65h144" fill="none" stroke="#c9b7a2" stroke-width="4"/>
+                            <g fill="none" stroke="#fff" stroke-width="1.8" stroke-linecap="round">
+                                <path d="M52 42v28M42 48l20 14M62 48L42 62"/>
+                                <path d="M126 60v34M114 70l24 16M138 70l-24 16"/>
+                                <path d="M104 38l14 10M96 44l18-6"/>
+                            </g>
+                            <rect x="18" y="12" width="144" height="106" rx="5" fill="none" stroke="#d8c5b3" stroke-width="2"/>
+                        </svg>
+                    </div>
+                    <div class="ap-spec__meta">
+                        <span class="ap-spec__key">B</span>
+                        <h3>Морозное</h3>
+                        <p>Светлое стекло с морозным узором. Холоднее; подходит для пустого состояния.</p>
+                    </div>
+                </article>
+                <article class="ap-spec">
+                    <div class="ap-spec__stage">
+                        <svg viewBox="0 0 180 130" role="img" aria-label="Круглое слуховое окно">
+                            <circle cx="90" cy="65" r="49" fill="#ffcf7a" stroke="#d8c5b3" stroke-width="8"/>
+                            <path d="M90 16v98M41 65h98" fill="none" stroke="#8b5a38" stroke-width="5"/>
+                            <path d="M30 36q24 18 60 18t60-18" fill="none" stroke="#fff2cf" stroke-width="4" opacity=".65"/>
+                            <circle cx="90" cy="65" r="57" fill="none" stroke="#3a2a20" stroke-width="2"/>
+                        </svg>
+                    </div>
+                    <div class="ap-spec__meta">
+                        <span class="ap-spec__key">C</span>
+                        <h3>Круглое</h3>
+                        <p>Слуховое окно. Компактно, но не стандартная «картинка окна».</p>
+                    </div>
+                </article>
+            </div>
+        </section>
+
+        <!-- Снег -->
+        <section class="ap-atom" aria-labelledby="ap-atom-snow">
+            <div class="ap-atom__head">
+                <h2 id="ap-atom-snow">Снег и сугроб</h2>
+                <p>Фон и кромки. Снег не должен сыпаться поверх текста и условий; это фактура полей и сугробы по краям.</p>
+            </div>
+            <div class="ap-atom__row">
+                <article class="ap-spec">
+                    <div class="ap-spec__stage ap-spec__stage--night">
+                        <svg viewBox="0 0 200 110" role="img" aria-label="Мягкие хлопья снега">
+                            <g fill="#fff" opacity=".9">
+                                <circle cx="26" cy="22" r="3"/><circle cx="62" cy="44" r="2.2"/><circle cx="96" cy="18" r="4"/><circle cx="132" cy="38" r="2.6"/><circle cx="166" cy="20" r="3"/><circle cx="46" cy="78" r="2.2"/><circle cx="86" cy="70" r="3"/><circle cx="122" cy="82" r="2.4"/><circle cx="154" cy="64" r="3.2"/><circle cx="180" cy="86" r="2"/>
+                            </g>
+                            <path d="M0 96q44-22 88 0t112 0v14H0z" fill="#fff" opacity=".55"/>
+                        </svg>
+                    </div>
+                    <div class="ap-spec__meta">
+                        <span class="ap-spec__key">A</span>
+                        <h3>Хлопья</h3>
+                        <p>Мягкие круглые точки и лёгкий сугроб. Текущая снежная фактура.</p>
+                    </div>
+                </article>
+                <article class="ap-spec">
+                    <div class="ap-spec__stage ap-spec__stage--night">
+                        <svg viewBox="0 0 200 110" role="img" aria-label="Искры снега">
+                            <g fill="#fff" opacity=".95">
+                                <path d="M30 26l4 10 10 4-10 4-4 10-4-10-10-4 10-4z"/>
+                                <path d="M82 16l3 8 8 3-8 3-3 8-3-8-8-3 8-3z"/>
+                                <path d="M136 34l3.5 9 9 3.5-9 3.5-3.5 9-3.5-9-9-3.5 9-3.5z"/>
+                                <path d="M176 58l2.5 6 6 2.5-6 2.5-2.5 6-2.5-6-6-2.5 6-2.5z"/>
+                                <path d="M56 70l2 5 5 2-5 2-2 5-2-5-5-2 5-2z"/>
+                                <path d="M110 74l2.5 6 6 2.5-6 2.5-2.5 6-2.5-6-6-2.5 6-2.5z"/>
+                            </g>
+                            <path d="M0 98q40-14 80 0t120 0v12H0z" fill="#fff" opacity=".45"/>
+                        </svg>
+                    </div>
+                    <div class="ap-spec__meta">
+                        <span class="ap-spec__key">B</span>
+                        <h3>Искры</h3>
+                        <p>Редкие четырёхлучевые звёзды. Праздничнее, но заметнее на светлом фоне.</p>
+                    </div>
+                </article>
+                <article class="ap-spec">
+                    <div class="ap-spec__stage ap-spec__stage--night">
+                        <svg viewBox="0 0 200 110" role="img" aria-label="Снежная позёмка линиями">
+                            <g fill="none" stroke="#fff" stroke-linecap="round" opacity=".8">
+                                <path d="M6 42q30-18 60 0t60 0 64 0" stroke-width="2.5"/>
+                                <path d="M14 62q24-12 48 0t52 0 64 0" stroke-width="2"/>
+                                <path d="M26 82q22-10 44 0t48 0 50 0" stroke-width="1.6"/>
+                            </g>
+                            <path d="M0 98q48-16 96 0t104 0v12H0z" fill="#fff" opacity=".5"/>
+                        </svg>
+                    </div>
+                    <div class="ap-spec__meta">
+                        <span class="ap-spec__key">C</span>
+                        <h3>Позёмка</h3>
+                        <p>Линии-дуновения и пологий сугроб. Тише хлопьев и не отвлекает от чтения.</p>
+                    </div>
+                </article>
+            </div>
+        </section>
+
+        <!-- Бумага -->
+        <section class="ap-atom" aria-labelledby="ap-atom-paper">
+            <div class="ap-atom__head">
+                <h2 id="ap-atom-paper">Бумага</h2>
+                <p>Поверхность карточек, диалогов и тетради. Тёплая, с волокном; тёмная — не серая, а кофейная.</p>
+            </div>
+            <div class="ap-atom__row">
+                <article class="ap-spec">
+                    <div class="ap-spec__stage">
+                        <svg viewBox="0 0 200 110" role="img" aria-label="Сливочная бумага с волокнами">
+                            <g transform="rotate(-2 100 55)">
+                                <rect x="24" y="14" width="152" height="84" rx="6" fill="#fff4e4" stroke="#d8c5b3"/>
+                                <path d="M38 34h124M38 48h96M38 62h112" stroke="#d8c5b3" stroke-width="1.5"/>
+                                <path d="M30 28q30 4 60 0t70 2M34 78q40-4 78 0t54-2" fill="none" stroke="#e6d3bd"/>
+                            </g>
+                        </svg>
+                    </div>
+                    <div class="ap-spec__meta">
+                        <span class="ap-spec__key">A</span>
+                        <h3>Сливочная</h3>
+                        <p>Тёплый белый с волокном. Текущая поверхность карточек и диалогов.</p>
+                    </div>
+                </article>
+                <article class="ap-spec">
+                    <div class="ap-spec__stage">
+                        <svg viewBox="0 0 200 110" role="img" aria-label="Крафтовая бумага">
+                            <g transform="rotate(1.5 100 55)">
+                                <rect x="24" y="14" width="152" height="84" rx="6" fill="#c79a6b" stroke="#9f7448"/>
+                                <path d="M38 34h124M38 48h96M38 62h112" stroke="#ab7f53" stroke-width="1.5"/>
+                                <path d="M30 28q30 4 60 0t70 2" fill="none" stroke="#d9b28a"/>
+                            </g>
+                        </svg>
+                    </div>
+                    <div class="ap-spec__meta">
+                        <span class="ap-spec__key">B</span>
+                        <h3>Крафт</h3>
+                        <p>Коричневая фактурная бумага. Теплее и «старее», хороша для тетради и подписей.</p>
+                    </div>
+                </article>
+                <article class="ap-spec">
+                    <div class="ap-spec__stage">
+                        <svg viewBox="0 0 200 110" role="img" aria-label="Ночная кофейная бумага">
+                            <g transform="rotate(-1.5 100 55)">
+                                <rect x="24" y="14" width="152" height="84" rx="6" fill="#2e211a" stroke="#644b3b"/>
+                                <path d="M38 34h124M38 48h96M38 62h112" stroke="#5a4233" stroke-width="1.5"/>
+                                <circle cx="160" cy="28" r="4" fill="#e3a15e"/>
+                                <circle cx="160" cy="28" r="9" fill="#e3a15e" opacity=".18"/>
+                            </g>
+                        </svg>
+                    </div>
+                    <div class="ap-spec__meta">
+                        <span class="ap-spec__key">C</span>
+                        <h3>Ночная</h3>
+                        <p>Тёмная кофейная бумага с тёплым светом. Текущая поверхность тёмной темы.</p>
+                    </div>
+                </article>
+            </div>
+        </section>
+
+        <!-- Штамп -->
+        <section class="ap-atom" aria-labelledby="ap-atom-stamp">
+            <div class="ap-atom__head">
+                <h2 id="ap-atom-stamp">Штамп итога</h2>
+                <p>Отметка вердикта. Балл и вердикт остаются текстом; штамп — рамка вокруг них, а не замена.</p>
+            </div>
+            <div class="ap-atom__row">
+                <article class="ap-spec">
+                    <div class="ap-spec__stage">
+                        <svg viewBox="0 0 200 130" role="img" aria-label="Круглая печать">
+                            <g transform="translate(100 65)" fill="none" stroke="#a24c41">
+                                <circle r="43" stroke-width="3"/>
+                                <circle r="34" stroke-width="1.5" stroke-dasharray="2 4"/>
+                                <text x="0" y="8" text-anchor="middle" fill="#a24c41" stroke="none" class="ap-stamp-text" font-size="28">5 / 5</text>
+                            </g>
+                        </svg>
+                    </div>
+                    <div class="ap-spec__meta">
+                        <span class="ap-spec__key">A</span>
+                        <h3>Печать</h3>
+                        <p>Круглая почтовая печать. Строгая, хорошо смотрится рядом с датой и оценкой.</p>
+                    </div>
+                </article>
+                <article class="ap-spec">
+                    <div class="ap-spec__stage">
+                        <svg viewBox="0 0 200 130" role="img" aria-label="Наклейка с фигурным краем">
+                            <g transform="translate(100 65)">
+                                <rect x="-56" y="-34" width="112" height="68" rx="14" fill="none" stroke="#c78a54" stroke-width="7" stroke-dasharray="0.1 13" stroke-linecap="round"/>
+                                <rect x="-48" y="-26" width="96" height="52" rx="10" fill="#f8ebdd" stroke="#d8c5b3" stroke-width="1.5"/>
+                                <text x="0" y="9" text-anchor="middle" fill="#33231b" class="ap-stamp-text" font-size="26">5 / 5</text>
+                            </g>
+                        </svg>
+                    </div>
+                    <div class="ap-spec__meta">
+                        <span class="ap-spec__key">B</span>
+                        <h3>Наклейка</h3>
+                        <p>Фигурный край и бумага. Легче печати, подходит для карточек и архива.</p>
+                    </div>
+                </article>
+                <article class="ap-spec">
+                    <div class="ap-spec__stage">
+                        <svg viewBox="0 0 200 130" role="img" aria-label="Сургучная печать">
+                            <g transform="translate(100 65)">
+                                <path d="M-30-18 0-38 30-18 42 6 30 30 0 38-30 30-42 6z" fill="#96471d" stroke="#6f3212" stroke-width="2"/>
+                                <circle r="20" fill="none" stroke="#f0c28b" stroke-width="1.5" opacity=".7"/>
+                                <path d="M0-11 4-1 14-1 6 6 9 16 0 10-9 16-6 6-14-1-4-1z" fill="#f0c28b"/>
+                                <ellipse cx="-18" cy="-20" rx="7" ry="3" fill="#fff" opacity=".22" transform="rotate(-30 -18 -20)"/>
+                            </g>
+                        </svg>
+                    </div>
+                    <div class="ap-spec__meta">
+                        <span class="ap-spec__key">C</span>
+                        <h3>Сургуч</h3>
+                        <p>Восковая печать с карамельной звездой. Самая тёплая и «домашняя» отметка.</p>
+                    </div>
+                </article>
+            </div>
+        </section>
+
+        <!-- Экран -->
+        <section class="ap-atom" aria-labelledby="ap-atom-screen">
+            <div class="ap-atom__head">
+                <h2 id="ap-atom-screen">Экран</h2>
+                <p>Поверхность, на которой показывают результат, пример или объяснение. Не должна выглядеть как техника ради техники.</p>
+            </div>
+            <div class="ap-atom__row">
+                <article class="ap-spec">
+                    <div class="ap-spec__stage">
+                        <svg viewBox="0 0 200 120" role="img" aria-label="Экран с тёплым светом">
+                            <rect x="18" y="12" width="164" height="96" rx="14" fill="#2a1c14" stroke="#8b5a38" stroke-width="3"/>
+                            <rect x="34" y="26" width="132" height="68" rx="10" fill="#f2c16a"/>
+                            <g fill="none" stroke="#2a1c14" opacity=".16">
+                                <path d="M34 40h132M34 54h132M34 68h132M34 82h132"/>
+                            </g>
+                            <ellipse cx="66" cy="40" rx="20" ry="8" fill="#fff" opacity=".25"/>
+                        </svg>
+                    </div>
+                    <div class="ap-spec__meta">
+                        <span class="ap-spec__key">A</span>
+                        <h3>Тёплое стекло</h3>
+                        <p>Мягкий скруглённый экран с тёплым свечением и лёгкими строками.</p>
+                    </div>
+                </article>
+                <article class="ap-spec">
+                    <div class="ap-spec__stage">
+                        <svg viewBox="0 0 200 120" role="img" aria-label="Бумажный лист вместо экрана">
+                            <g transform="rotate(-1.5 100 60)">
+                                <rect x="24" y="16" width="152" height="88" rx="6" fill="#fff4e4" stroke="#d8c5b3"/>
+                                <path d="M40 36h112M40 50h120M40 64h86M40 78h104" stroke="#c9b39e" stroke-width="2"/>
+                                <path d="M32 20l10-8M154 100l14-10" stroke="#d9a45f" stroke-width="5" stroke-linecap="round" opacity=".55"/>
+                            </g>
+                        </svg>
+                    </div>
+                    <div class="ap-spec__meta">
+                        <span class="ap-spec__key">B</span>
+                        <h3>Бумага</h3>
+                        <p>Лист с карамельными уголками. Спокойнее и ближе к тетради, чем экран.</p>
+                    </div>
+                </article>
+                <article class="ap-spec">
+                    <div class="ap-spec__stage">
+                        <svg viewBox="0 0 200 120" role="img" aria-label="Плоская панель без рамки">
+                            <rect x="30" y="26" width="140" height="68" rx="12" fill="#f8ebdd" stroke="#d8c5b3" stroke-dasharray="4 4"/>
+                            <path d="M50 48h100M50 62h72M50 76h88" stroke="#b8a18b" stroke-width="2" stroke-linecap="round"/>
+                        </svg>
+                    </div>
+                    <div class="ap-spec__meta">
+                        <span class="ap-spec__key">C</span>
+                        <h3>Панель</h3>
+                        <p>Без корпуса и бликов: только тёплая поверхность и штрихи. Максимум тишины.</p>
+                    </div>
+                </article>
+            </div>
+        </section>
+    </div>
+
+    <p class="ap-atoms__note mt-6">
+        Эти варианты не приняты и не являются финальным дизайном. Следующий шаг —
+        комплект растровых примитивов от картинного ИИ по брифу
+        docs/theme-lab/aplus-art-brief.md.
+    </p>
+    {% endif %}
+</div>
+{% endblock content %}

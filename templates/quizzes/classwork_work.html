@@ -59,7 +59,7 @@
 {% endblock extra_css %}
 
 {% block content %}
-<div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-6" x-data="classworkWork()"
+<div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-6" x-data="classworkWork()" data-theme-slot="exam-shell"
      @za-warudo.window="onZaWarudo($event.detail)">
 
     <div class="flex flex-wrap items-center justify-between gap-3 mb-5">
@@ -101,12 +101,13 @@
     <div class="flex flex-wrap gap-6">
         <aside class="hidden md:block w-52 shrink-0">
             <div class="sticky top-24 space-y-3">
-            <div class="bg-white dark:bg-slate-800 rounded-xl border border-gray-100 dark:border-slate-700 p-3">
+<div class="task-nav-panel bg-white dark:bg-slate-800 rounded-xl border border-gray-100 dark:border-slate-700 p-3" data-theme-slot="task-nav">
                 <div class="text-xs font-medium text-gray-400 dark:text-slate-500 mb-2 px-1">Задачи</div>
                 <div class="grid grid-cols-4 gap-2">
                     <template x-for="(task, i) in tasks" :key="task.id">
                         <button type="button" @click="goTo(i)" class="task-btn"
-                                :class="taskBtnClass(i)" data-stranger-tile x-text="i + 1"></button>
+:class="taskBtnClass(i)" {% if winter_scene or theme_pack %}:aria-current="i === current ? 'step' : null"
+                                :aria-label="winterTaskLabel(i + 1, taskBtnClass(i))" {% endif %}data-stranger-tile x-text="i + 1"></button>
                     </template>
                 </div>
             </div>

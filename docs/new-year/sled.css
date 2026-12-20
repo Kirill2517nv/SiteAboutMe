@@ -1,0 +1,63 @@
+#slide{margin:0;width:100%;height:100dvh;max-width:none;max-height:none;border-radius:0;background:#14204a;padding:0;color:#fff4dd;overflow:hidden;user-select:none;font-variant-numeric:tabular-nums}
+#slide [hidden]{display:none}
+#slide canvas{width:100%;height:100%;image-rendering:pixelated}
+#slide header,#sledKeys{position:absolute;display:flex;align-items:center;justify-content:space-between;left:3%;right:3%;top:3%;margin:0;gap:6px}
+#slide button,#slide select{color:#fff3d5;border-radius:4px;border:1px solid #7286ab;background:#122544;box-shadow:inset 0 -3px #0003;font:600 14px system-ui;padding:10px 14px;touch-action:manipulation}
+#slide button:hover{border-color:#ffcd66}
+#slide button:active{background:#643927}
+#slide .amber{background:linear-gradient(#ffe195,#f7ac4a);color:#321d12;border:0;box-shadow:inset 0 -4px #ae6129;font-size:16px;font-weight:800;width:100%;margin-top:12px}
+#garage,#pushOff{position:absolute;left:5%;top:54%;transform:translateY(-50%);width:min(420px,43vw);max-height:83dvh;overflow:auto;background:linear-gradient(130deg,#192e51fa,#08152cf7);border:4px solid #98562a;outline:2px solid #492f23;box-shadow:inset 0 0 0 2px #e6ae5c,0 12px 60px #04152b77;padding:22px}
+#garage h2{font:italic 900 38px/1.05 system-ui;letter-spacing:-1.5px;margin:9px 0}
+#garage p,#garage .receipt{color:#dae9ff;font-size:14px;margin:10px 0}
+#garage .receipt b{color:#ffdb94}
+#garage .ledger{display:flex;justify-content:space-between;background:#07142a;padding:10px;color:#ffce75;font-size:15px}
+#garage .parts{display:grid;gap:5px;margin:9px 0}
+#garage .parts button{text-align:left;padding:7px 10px}
+#garage .parts button:disabled{opacity:1;background:#12203a;border-color:#394c6d}
+#garage .parts button:enabled{background:#225653;border-color:#73d4a5}
+#garage .parts span{display:block;color:#c2d6ec;font-weight:400;font-size:13px}
+#garage em{float:right;font-style:normal;color:#ffdb8e}
+#garage label{display:block;font-size:14px}
+#garage select{padding:5px}
+#garage .amber+button{margin-top:10px;width:100%}
+#sledRoute{position:absolute;top:calc(3% + 52px);height:6px;background:#101d3e88;left:3%;right:3%}
+#sledRoute i{display:block;height:100%;background:#ffcc5f}
+#sledRoute b{position:absolute;top:-3px;height:12px;border-left:3px solid #ff644d}
+#pushOff{width:min(380px,92vw);left:50%;top:20%;transform:translateX(-50%);text-align:center;padding:14px}
+#pushOff div{background:linear-gradient(90deg,#556c92 40%,#ffbb35 40% 60%,#556c92 60%);height:18px;margin:14px 0 4px;position:relative}
+#pushOff i{position:absolute;height:28px;top:-5px;width:5px;background:white;box-shadow:0 1px 4px #252439}
+#sledKeys{top:auto;bottom:max(4%,env(safe-area-inset-bottom));justify-content:center}
+#sledKeys button{padding:13px 26px}
+#sledMessage{position:absolute;left:50%;transform:translateX(-50%);top:22%;color:#ffda86;background:#142747ee;padding:8px 16px;font-weight:700;border-radius:4px;white-space:nowrap}
+#sledMessage:empty{display:none}
+#sledStats{text-shadow:0 2px 5px #051023}
+@media(max-width:800px){
+ #garage{width:min(92%,410px);left:50%;transform:translate(-50%,-50%);padding:14px}
+ #garage h2{font-size:30px}
+ #slide button,#sledKeys button{font-size:13px;padding:8px}
+ #sledKeys button{flex:1;min-height:52px}
+ #slide header button{width:auto;max-width:none}
+ #sledStats{font-size:13px;text-align:center}
+ #garage .parts button{padding:6px}
+}
+@media(max-height:540px){
+ #garage{top:58%;max-height:75dvh}
+ #pushOff{top:auto;bottom:4%;width:52%;padding:9px;left:67%}
+ #sledMessage{top:26%}
+}
+
+#garage small{color:#ffce75}
+#sledKeys button{min-width:125px}
+@media(max-width:800px){#sledKeys button{min-width:0}}
+#sledSpeed{position:absolute;right:3%;top:calc(3% + 67px);background:#11223bdd;color:#ffdc89;padding:3px 9px;font:bold 15px monospace}
+#garage{width:min(510px,46vw);padding:16px}
+#garage .parts{grid-template-columns:1fr 1fr;gap:7px}
+#garage .parts button{display:grid;grid-template-columns:1fr auto;gap:3px;font-size:13px;align-content:start}
+#garage .parts em{color:#ffce55;white-space:nowrap}
+#garage .parts span{grid-column:1/-1}
+#garage .amber{position:sticky;bottom:0}
+@media(max-width:900px){
+ #garage{width:min(95vw,480px);left:50%;transform:translate(-50%,-50%);padding:12px}
+ #garage .parts button{font-size:12px;padding:6px}
+ #garage .parts span{font-size:11px}
+}

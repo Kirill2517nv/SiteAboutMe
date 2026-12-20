@@ -1,0 +1,38 @@
+{% load static %}
+{% comment %}
+Вход в комнату для A+. Это сезонный ивент, а не слот оформления: дверь
+стоит на главной, как и в старой зимней примерке, и возвращает на то же
+место страницы по якорю #my-room.
+{% endcomment %}
+<a id="my-room" class="ap-room-door" href="{% url 'accounts:room' %}">
+    <span class="ap-room-door__frame">
+        <img src="{% static 'img/winter/room-house.webp' %}" width="720" height="480" alt="">
+    </span>
+    <span class="ap-room-door__label">
+        Моя комната
+        <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor"
+             stroke-width="2.3" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <path d="M4 12h16m-7-7 7 7-7 7"/>
+        </svg>
+    </span>
+</a>
+<script>
+    (() => {
+        const door = document.getElementById('my-room');
+        if (!door) return;
+        const key = 'winter-return-{{ user.pk }}';
+        door.addEventListener('click', () => {
+            try { sessionStorage.setItem(key, String(scrollY)); } catch {}
+        });
+        if (location.hash === '#my-room') {
+            window.addEventListener('load', () => {
+                door.focus({preventScroll: true});
+                try {
+                    const y = sessionStorage.getItem(key);
+                    if (y !== null) window.scrollTo({top: Number(y), behavior: 'instant'});
+                    sessionStorage.removeItem(key);
+                } catch {}
+            });
+        }
+    })();
+</script>

@@ -1,0 +1,140 @@
+/*
+ * reading-view
+ * Reading width, type scale, formulas and tables stay exactly as they are.
+ * A+ only changes the paper, the ink aliases and the few warm accents around
+ * the text, so a lesson in the theme still reads like a lesson.
+ */
+body.theme-aplus .article-column {
+  --color-bg: var(--ap-bg);
+  --color-surface: var(--ap-surface);
+  --color-border: var(--ap-line);
+  --color-border-input: var(--ap-line-strong);
+  --color-border-medium: var(--ap-line);
+  --color-text-heading: var(--ap-ink);
+  --color-text-default: var(--ap-ink-soft);
+  --color-text-body: var(--ap-ink-soft);
+  --color-text-muted: var(--ap-muted);
+  --color-text-faint: var(--ap-muted);
+  --color-text-ultra: var(--ap-line-strong);
+}
+
+html.dark body.theme-aplus .article-column {
+  --color-bg: var(--ap-bg);
+  --color-surface: var(--ap-surface);
+  --color-border: var(--ap-line);
+  --color-border-input: var(--ap-line-strong);
+  --color-border-medium: var(--ap-line);
+  --color-text-heading: var(--ap-ink);
+  --color-text-default: var(--ap-ink-soft);
+  --color-text-body: var(--ap-ink-soft);
+  --color-text-muted: var(--ap-muted);
+  --color-text-faint: var(--ap-muted);
+  --color-text-ultra: var(--ap-line-strong);
+}
+
+body.theme-aplus .article-title {
+  color: var(--ap-ink);
+  font-family: var(--ap-display);
+  letter-spacing: -.025em;
+}
+
+body.theme-aplus .article-block-title {
+  color: var(--ap-ink);
+  font-family: var(--ap-display);
+  letter-spacing: -.015em;
+}
+
+/* A short lamp-lit mark before the article heading, not a full frame. */
+body.theme-aplus .article-column > header::before {
+  content: "";
+  display: block;
+  width: 54px;
+  height: 3px;
+  margin-bottom: 18px;
+  border-radius: 999px;
+  background: linear-gradient(90deg, var(--ap-accent), var(--ap-gold) 58%, transparent);
+  opacity: .9;
+}
+
+body.theme-aplus .article-column > header > div:last-child {
+  border-color: var(--ap-line);
+}
+
+body.theme-aplus .article-sidebar-col {
+  border-right-color: var(--ap-line);
+  background: linear-gradient(180deg, var(--ap-bg-2), var(--ap-bg));
+}
+
+body.theme-aplus .article-sidebar-inner {
+  scrollbar-color: var(--ap-line-strong) var(--ap-bg-2);
+}
+
+body.theme-aplus .article-body blockquote {
+  border-left-color: var(--ap-accent-2);
+  background: color-mix(in srgb, var(--ap-gold) 12%, var(--ap-surface));
+  color: var(--ap-ink-soft);
+}
+
+body.theme-aplus :is(.article-body, .article-summary-card__body, .article-lead__text, .article-outlook-panel__body, .task-text) code:not(pre code) {
+  background: color-mix(in srgb, var(--ap-ink) 7%, transparent);
+  color: var(--ap-ink);
+  padding: .06em .22em;
+  border-radius: .25em;
+}
+
+body.theme-aplus :is(.article-body, .article-summary-card__body, .article-lead__text, .article-outlook-panel__body, .task-text) table code:not(pre code) {
+  background: transparent;
+  padding: 0;
+}
+
+/* Keep the table grid intact. Only the container should scroll. */
+body.theme-aplus :is(.article-body, .article-summary-card__body, .article-lead__text, .article-outlook-panel__body, .task-text):has(> table) {
+  overflow-x: auto;
+}
+
+body.theme-aplus :is(.article-body, .article-summary-card__body, .article-lead__text, .article-outlook-panel__body, .task-text) table {
+  --color-border-medium: color-mix(in srgb, var(--ap-ink) 22%, var(--ap-bg));
+  background: color-mix(in srgb, var(--ap-surface) 45%, var(--ap-bg));
+}
+
+html body.theme-aplus :is(.article-body, .article-summary-card__body, .article-lead__text, .article-outlook-panel__body, .task-text) table th {
+  background: color-mix(in srgb, var(--ap-ink) 9%, var(--ap-bg));
+  color: var(--ap-ink);
+}
+
+body.theme-aplus .article-solution {
+  border-color: var(--ap-line);
+}
+
+body.theme-aplus .article-solution__head {
+  background: color-mix(in srgb, var(--ap-gold) 22%, var(--ap-surface));
+  font-family: var(--ap-ui);
+}
+
+body.theme-aplus .article-solution__head span {
+  color: var(--ap-accent);
+}
+
+body.theme-aplus .article-solution__body,
+body.theme-aplus .article-outlook-panel__body,
+body.theme-aplus .article-summary-card__body {
+  background: var(--ap-surface);
+}
+
+body.theme-aplus .article-summary-card,
+body.theme-aplus .article-outlook-panel,
+body.theme-aplus .article-lead {
+  border-color: var(--ap-line);
+}
+
+body.theme-aplus .article-summary-card__head {
+  background: linear-gradient(135deg, var(--ap-wood-dark), var(--ap-wood));
+}
+
+body.theme-aplus .article-lead {
+  background: color-mix(in srgb, var(--ap-gold) 12%, var(--ap-surface));
+}
+
+html.dark body.theme-aplus .code-block__head {
+  background: var(--ap-surface-2);
+}

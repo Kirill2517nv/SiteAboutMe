@@ -1,0 +1,93 @@
+#tree{clip-path:none;background:none;right:auto;bottom:auto;width:19.53125%;height:80.859375%}
+#workshop{padding:0;width:min(900px,96vw);max-width:96vw;background:#fff1d1;color:#322517}
+#workshop[open]{display:grid;grid-template-columns:45% 55%}
+.fir-view{position:relative;align-self:center;width:100%;aspect-ratio:300/414;background:url(room-concept.png) left top/512% auto no-repeat;isolation:isolate;box-shadow:0 0 0 100vh #211b19;clip-path:inset(-100vh 0)}
+.fir-view:before{position:absolute;content:"";inset:0;background:linear-gradient(90deg,#24160426,transparent 60%,#321c0933);z-index:-1}
+#tree .wire,.fir-view .wire{position:absolute;inset:0;width:100%;height:100%;pointer-events:none}
+.bulb{animation-iteration-count:infinite;animation-timing-function:ease-in-out}
+.bulb.breathe{animation-name:fir-breathe}
+.bulb.chase{animation-name:fir-chase}
+.bulb.pairs{animation-name:fir-pairs}
+.bulb.wave{animation-name:fir-wave}
+.bulb.spark{animation-name:fir-spark}
+@keyframes fir-breathe{0%,100%{opacity:1}50%{opacity:.18}}
+@keyframes fir-chase{0%,100%{opacity:1}18%,90%{opacity:.14}}
+@keyframes fir-pairs{0%,38%,100%{opacity:1}50%,88%{opacity:.12}}
+@keyframes fir-wave{0%,100%{opacity:1}42%,78%{opacity:.13}}
+@keyframes fir-spark{0%,45%,100%{opacity:.28}18%,74%{opacity:1}64%,89%{opacity:.45}}
+@media(prefers-reduced-motion:reduce){.wire .bulb{animation-name:none}}
+.light-controls{display:flex;align-items:center;gap:8px;margin-top:10px;font-size:14px;color:#68391d}
+.light-controls select{flex:1;min-width:0;font:inherit;padding:6px;border:1px solid #baa888;border-radius:6px;color:#322517;background:#fffaf0}
+@media(max-width:760px){.light-controls{font-size:12px;gap:4px;margin-top:6px}.fir-view{max-width:30dvh}}
+.tree-count{position:absolute;left:10px;bottom:10px;border-radius:8px;background:#1e1711d9;padding:6px 12px;font:bold 15px monospace;color:#ffdf96}
+.hook,.fir-view .hook{position:absolute;width:18%;aspect-ratio:1;min-height:0;padding:0;transform:translate(-50%,-50%);display:grid;place-items:center;border:0;background:none}
+.hook svg{width:84%;height:100%;position:absolute;filter:drop-shadow(1px 2px 1px #100720aa)}
+.hook span{display:grid;place-items:center;width:64%;aspect-ratio:1;border:1px dashed #fff2b9;border-radius:50%;background:#1c160bc4;color:#ffedba;font-size:20px}
+.fir-view .hook:is(:hover,.picked){box-shadow:0 0 0 2px #ffdc83;border-radius:50%;background:#ffd27322}
+.case{padding:12px 26px;align-self:center}
+.case h2{font-size:25px;margin:2px 0 5px}
+.cotton-note{font-size:14px;line-height:1.3;margin:0 0 12px;color:#65422b}
+.ruby{filter:drop-shadow(0 1px 2px #46150b) drop-shadow(0 0 4px #ff722677)}
+.foil{filter:drop-shadow(0 2px 1px #110d0ba6)}
+.case h3{margin:16px 0 8px}
+.case h3 span{font-weight:400}
+.case button{padding:6px 12px;min-height:36px;font-size:14px}
+.box-grid,.swatches,.patterns{display:grid;grid-template-columns:repeat(5,1fr);gap:7px}
+.box-grid{gap:2px;padding:6px;background:#85522f;border:2px solid #683c1d;border-radius:4px;box-shadow:inset 0 0 0 3px #cd965e,0 3px 0 #6a401e}
+.box-grid button{isolation:isolate;position:relative;padding:3px;background:#e3d9c8;border:none;border-radius:0;box-shadow:inset 0 1px 5px #45220d99}
+.box-grid button:before,.box-grid button:after{content:"";position:absolute;inset:0;background:url(cotton.png) center/100% 100%;pointer-events:none}
+.box-grid button:before{z-index:-1}
+.box-grid button:after{clip-path:polygon(0 0,100% 0,100% 100%,0 100%,0 81%,17% 79%,29% 83%,43% 87%,62% 83%,80% 79%,87% 60%,85% 37%,73% 18%,55% 14%,34% 18%,17% 35%,12% 62%,17% 79%,0 81%)}
+.box-grid button:nth-child(2n):before,.box-grid button:nth-child(2n):after{transform:scaleX(-1)}
+.box-grid svg{margin:auto;display:block;width:75%;max-height:55px;filter:drop-shadow(1px 3px 3px #281d18b3)}
+.box-grid button:nth-child(3n) svg{transform:rotate(-11deg)}
+.box-grid button:nth-child(3n+1) svg{transform:rotate(9deg)}
+.box-grid b{z-index:1}
+.box-grid button[aria-pressed=true]{z-index:2}
+.case .box-grid button[aria-pressed=true]{outline-offset:-2px}
+.box-grid b{position:absolute;bottom:1px;right:2px;font:bold 12px system-ui;background:#182339;color:#ffdf8f;padding:0 3px;border-radius:5px}
+.box-grid .locked svg{opacity:.45;filter:grayscale(1)}
+.case button[aria-pressed=true]{outline:3px solid #be481c;outline-offset:1px}
+.swatches{grid-template-columns:repeat(6,1fr);gap:10px}
+.swatches button{background:linear-gradient(145deg,#ffffff65 10%,transparent 36%,#0003 90%),var(--paint);border-color:#63473555}
+.patterns{grid-template-columns:repeat(3,1fr);margin:14px 0}
+.patterns button[aria-pressed=true]{background:#fffaf0}
+.case p{font-size:14px;min-height:32px;margin:10px 0 4px}
+.switches{margin-top:9px;justify-content:space-between}
+.switches button{border:none;background:none;color:#7c451d;padding:3px}
+@media(max-width:760px){
+ #workshop[open]{grid-template-columns:100%;background:#fff1d1}
+ .fir-view{width:min(100%,32dvh);margin:auto;box-shadow:0 0 0 100vw #221d19;clip-path:inset(0 -100vw)}
+ .case{padding:8px 14px}
+ .case h2{font-size:18px}
+ .case button{min-height:32px;padding:4px 6px;font-size:12px}
+ .cotton-note{font-size:12px;margin:2px 0 6px}
+ .box-grid{margin-top:5px;padding:4px}
+ .box-grid button{padding:1px}
+ .box-grid svg{height:37px}
+ .case h3{margin:6px 0;font-size:15px}
+ .case p{min-height:30px;margin:6px 0;font-size:12px}
+ .patterns,.switches{margin:8px 0 0}
+ .switches{gap:2px}
+ .switches button{padding:3px 1px;font-size:11px}
+ .hook span{font-size:14px}
+ .swatches{gap:7px}
+ .tree-count{font-size:12px;padding:3px}
+}
+
+.case .box-grid button:disabled{opacity:1;cursor:default}
+.fir-view .hook.picked span{background:#ffda82;color:#362007;border:2px solid #fff8d7}
+.case .box-grid button:enabled:hover{outline:3px solid #ffba43;outline-offset:-3px;z-index:2}
+
+/* Keep the upper ray inside the visible part of the panorama. */
+#tree .fir-top{
+ position:absolute;left:52%;transform:translateX(-50%);overflow:visible;
+ /* The panorama starts vertically centred, including the table below the room. */
+ --headroom:calc(var(--edge,6.48cqw) - max(0px,(6.55cqw - var(--edge,6.48cqw)) / 2));
+ width:clamp(19%,calc(var(--headroom) - 1.4cqw),25.4%);
+ top:max(-5.8cqw,calc(.8cqw - var(--headroom)));
+}
+#tree .ruby{filter:drop-shadow(-1px 2px 1px #431506b0) drop-shadow(0 0 5px #ff781960)}
+#tree .hook{width:13%}
+#tree .hook svg,.fir-view .hook svg{filter:sepia(.23) brightness(.9) blur(.25px) drop-shadow(-1px 2px 1px #180800bf)}
+#tree .foil,.fir-view .foil{filter:sepia(.45) brightness(.67) blur(.45px) drop-shadow(0 2px 1px #110d0ba6)}

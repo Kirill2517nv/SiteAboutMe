@@ -1,0 +1,54 @@
+#race{margin:0;width:100%;height:100dvh;max-width:none;max-height:none;background:#18274a;color:#fff;border-radius:0;padding:0;overflow:hidden;font-variant-numeric:tabular-nums;touch-action:none;user-select:none}
+#race [hidden]{display:none}
+#race canvas{image-rendering:pixelated;width:100%;height:100%;display:block}
+#race button,#race select{font:600 15px system-ui;background:#142343ee;color:white;border:1px solid #a4c5ec70;border-radius:10px;padding:10px 15px;cursor:pointer}
+#race :is(button,select):hover{border-color:#ffcf74;box-shadow:none}
+#race .start,#race #tap{background:#ffcc65;color:#271f26;font-weight:800;border:none;padding:14px}
+.race-top,#steer{position:absolute;left:3%;right:3%;top:3%;display:flex;align-items:center;justify-content:space-between;gap:8px}
+#skiStats{text-shadow:0 1px 5px #132145;font-size:clamp(15px,2vw,23px);font-weight:700}
+#route{height:5px;background:#27386888;position:absolute;top:calc(3% + 56px);left:3%;right:3%;border-radius:6px}
+#route i{display:block;height:100%;background:#ffcc65;border-radius:6px}
+#skiNotice{position:absolute;top:17%;left:50%;transform:translateX(-50%);padding:6px 14px;background:#152246de;color:#ffe6a8;border-radius:7px;font-weight:bold;white-space:nowrap}
+#skiNotice:empty{display:none}
+#steer{top:auto;bottom:max(5%,env(safe-area-inset-bottom));pointer-events:none}
+#steer button{font-size:28px;min-width:72px;pointer-events:auto}
+#skiMenu,#rhythm{position:absolute;top:52%;transform:translateY(-50%);left:6%;width:min(370px,40vw);background:#111f3ded;border:1px solid #b9d9ff4d;border-radius:20px;box-shadow:0 14px 48px #15244e4d;padding:24px;max-height:78dvh;overflow:auto;touch-action:pan-y}
+#race h2{font:italic 900 clamp(32px,4vw,46px)/1 system-ui;margin:10px 0 16px;letter-spacing:-1.8px}
+#race p{color:#dfeaff;font-size:15px;margin:12px 0}
+#skiMenu .options{display:grid;grid-template-columns:1fr 1fr;gap:5px}
+#skiMenu button[aria-pressed=true]{border:2px solid #ffc656;color:#ffdc8a}
+#skiMenu .start,#skiMenu select,#tap{width:100%}
+#skiMenu label{display:block;color:#c8daf4;font-size:14px;margin:12px 0}
+#skiMenu select{margin-top:4px}
+#race small{letter-spacing:1px;color:#ffd685}
+#rhythm{left:50%;transform:translate(-50%,-50%);width:min(440px,94%);text-align:center}
+#beat{height:30px;background:repeating-linear-gradient(90deg,#526386 0 9%,#6c7fa0 9% 10%);border-radius:6px;margin:24px 5px;position:relative}
+#beat i{position:absolute;width:6px;top:-6px;bottom:-6px;background:white;border:1px solid #0e1630;transform:translateX(-50%);border-radius:3px}
+#dots{display:flex;gap:12px;justify-content:center;margin-top:18px}
+#dots i{width:32px;height:32px;border-radius:50%;border:3px solid #93abce;background:#0a1328;line-height:24px}
+#dots .hit{background:white;color:#183a37}
+#dots .miss{border-color:#ff9375;color:#ff9375}
+@media(max-width:800px){
+ #skiMenu{width:min(360px,94%);left:50%;transform:translate(-50%,-50%);padding:16px}
+ #race button,#race select{font-size:13px;padding:9px}
+ #race .race-top button{min-width:64px}
+ #skiStats{font-size:14px;text-align:center}
+ #skiNotice{top:22%;font-size:13px}
+}
+@media(max-height:520px){
+ #skiMenu,#rhythm{top:56%;max-height:80dvh;padding:14px}
+ #skiNotice{top:24%}
+ #race p{margin:6px 0;font-size:13px}
+ #beat{margin:12px 0}
+}
+
+#beat:before{content:"";position:absolute;inset:0 auto 0 var(--offset);width:var(--width);background:#ffc635;box-shadow:inset 0 -5px #d59120,inset 0 3px #ffeaa5}
+#race #skiMenu,#race #rhythm{border-radius:4px;background:linear-gradient(125deg,#182a47fa,#0c162cf7);border:4px solid #91572c;outline:2px solid #492f23;box-shadow:inset 0 0 0 2px #e5ac65,0 10px 28px #0a122daa}
+#race button,#race select{border-radius:3px;box-shadow:inset 0 2px #ffffff1c,inset 0 -3px #0002}
+#race .start,#race #tap{color:#411c0f;background:linear-gradient(#ffdc87,#f0aa48);box-shadow:inset 0 -4px #b3662f}
+#race .spec{font-size:14px;color:#ffdb87}
+#race button[data-level="3"]{color:#ff987e}
+#race #skiMenu button[aria-pressed=true]{color:#fff3c7;background:#663525;border-color:#f2b556}
+#race #stage h2{margin:8px 0}
+#race .options button{padding:9px 4px}
+@media(max-height:490px){#race #skiMenu,#race #rhythm{max-height:76dvh}#race h2 br{display:none}#race #rhythm h2{font-size:24px}#race #dots{margin:8px 0}}

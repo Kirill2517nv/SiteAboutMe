@@ -1,0 +1,33 @@
+<div class="present-hide md:hidden fixed bottom-20 right-4 z-50" x-show="!showMobileSidebar">
+    <button type="button" @click="showMobileSidebar = true" aria-label="Задачи"
+            class="w-12 h-12 bg-brand-600 text-white rounded-full shadow-lg flex items-center justify-center text-sm font-bold">
+        {% if nav_kind == 'review' %}№{% else %}<span x-text="{% if nav_kind == 'practice' %}current{% else %}currentTask{% endif %} + 1"></span>{% endif %}
+    </button>
+</div>
+<div x-show="showMobileSidebar" x-cloak @click="showMobileSidebar = false"
+     @keydown.escape.window="showMobileSidebar = false" class="present-hide md:hidden fixed inset-0 bg-black/30 z-40">
+    <div @click.stop class="{% if theme_pack_id == 'aplus' %}task-nav-panel task-nav-mobile {% endif %}absolute bottom-0 left-0 right-0 bg-white rounded-t-2xl p-6 pb-8 shadow-2xl max-h-[60vh] overflow-y-auto">
+        <p class="text-sm font-medium text-gray-400 uppercase tracking-wide mb-3">Задачи</p>
+        {% if nav_kind == 'practice' %}
+            {% include 'quizzes/_practice_nav_rows.html' with mobile=True %}
+        {% else %}
+        <div class="grid grid-cols-7 gap-2">
+            {% if nav_kind == 'review' %}
+            {% for q in all_questions %}
+            <a href="#question-{{ q.id }}" @click="showMobileSidebar = false"
+               class="task-btn {% if q.is_solved %}solved{% else %}default{% endif %}"
+               title="{{ q.get_title|truncatechars:30 }}">{{ forloop.counter }}</a>
+            {% endfor %}
+            {% else %}
+            <template x-for="(task, i) in tasks" :key="'mob-'+task.id">
+                <button type="button" @click="goToTask(i); showMobileSidebar = false" class="task-btn"
+                        :class="taskBtnClass(i)" data-stranger-tile
+                        {% if winter_scene or theme_pack %}:aria-current="i === currentTask ? 'step' : null"
+                        :aria-label="winterTaskLabel({% if nav_kind == 'variant' %}task.ege_number || {% endif %}(i + 1), taskBtnClass(i))"{% endif %}
+                        x-text="{% if nav_kind == 'variant' %}task.ege_number || {% endif %}(i+1)"></button>
+            </template>
+            {% endif %}
+        </div>
+        {% endif %}
+    </div>
+</div>

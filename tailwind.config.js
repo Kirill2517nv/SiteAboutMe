@@ -2,6 +2,7 @@
 module.exports = {
   content: [
     './templates/**/*.html',
+    './themes/templates/**/*.html',
     './static/js/**/*.js',
   ],
   darkMode: 'class',

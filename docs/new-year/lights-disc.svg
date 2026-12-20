@@ -1,0 +1,28 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 360 360">
+ <defs>
+  <linearGradient id="foil" x2="1" y2=".55">
+   <stop stop-color="#6477a2"/><stop offset=".2" stop-color="#b5f4fb"/><stop offset=".36" stop-color="#fff2c7"/>
+   <stop offset=".5" stop-color="#9db1c9"/><stop offset=".73" stop-color="#e0c5fa"/><stop offset="1" stop-color="#70d6df"/>
+  </linearGradient>
+  <linearGradient id="ink" x2=".2" y2="1"><stop stop-color="#102652"/><stop offset="1" stop-color="#146250"/></linearGradient>
+  <radialGradient id="orange" cx=".35" cy=".25" r=".8"><stop stop-color="#ffdf52"/><stop offset=".5" stop-color="#ff9214"/><stop offset="1" stop-color="#d64205"/></radialGradient>
+  <mask id="hole"><circle cx="180" cy="180" r="177" fill="white"/><circle cx="180" cy="180" r="16"/></mask>
+  <path id="arc" d="M58 151A126 126 0 0 1 302 151"/>
+ </defs>
+ <g mask="url(#hole)">
+  <circle cx="180" cy="180" r="175" fill="url(#foil)" stroke="#f5f0cf" stroke-width="4"/>
+  <circle cx="180" cy="180" r="162" fill="url(#ink)" stroke="#274469" stroke-width="3"/>
+  <path d="M0 254Q87 210 176 247T360 233V360H0" fill="#9ed5ef"/>
+  <path d="M0 265Q80 231 186 257T360 243V360H0" fill="#e8f9ff"/>
+  <g fill="#fff7c9" font-family="Georgia,serif" font-weight="bold" text-anchor="middle">
+   <text font-size="36" letter-spacing="2"><textPath href="#arc" startOffset="50%">Гирлянда</textPath></text>
+   <text x="180" y="119" font-size="26">★</text>
+  </g>
+  <g fill="#bdeaff" font-family="serif" font-size="24"><text x="46" y="161">❄</text><text x="272" y="181">❄</text><text x="229" y="233">✦</text><text x="102" y="196">✧</text></g>
+  <circle cx="180" cy="180" r="44" fill="url(#foil)" stroke="#afddf7" stroke-width="3"/>
+  <circle cx="180" cy="180" r="33" fill="#334c72" stroke="#7889aa"/>
+  <circle cx="180" cy="180" r="22" fill="url(#foil)"/>
+<path d="M55 212Q180 268 305 212" fill="none" stroke="#194539" stroke-width="6"/><circle cx="80" cy="233" r="15" fill="#e53234" stroke="#fffbe8" stroke-width="4"/><circle cx="130" cy="243" r="15" fill="#ffb80b" stroke="#fffbe8" stroke-width="4"/><circle cx="180" cy="253" r="15" fill="#2699ed" stroke="#fffbe8" stroke-width="4"/><circle cx="230" cy="243" r="15" fill="#ffa029" stroke="#fffbe8" stroke-width="4"/><circle cx="280" cy="233" r="15" fill="#dc3467" stroke="#fffbe8" stroke-width="4"/>
+  <text x="180" y="317" fill="#254975" text-anchor="middle" font-family="Arial" font-size="13" font-weight="bold" letter-spacing="3">CD-ROM · 2007</text>
+ </g>
+</svg>

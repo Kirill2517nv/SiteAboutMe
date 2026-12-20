@@ -1,0 +1,13 @@
+<section id="theme-pack-preview" class="ap-theme-picker" data-theme-slot="theme-picker" aria-labelledby="theme-pack-title">
+    <div>
+        <h2 id="theme-pack-title">Оформление</h2>
+        <p>Зимняя тема действует на всём сайте. Светлый и тёмный режимы можно менять в шапке.</p>
+        {% if theme_room_available %}<a href="{% url 'accounts:room' %}">Моя комната</a>{% endif %}
+    </div>
+    <form method="post" action="{% url 'themes:select' %}">
+        {% csrf_token %}
+        <button type="submit" name="action" value="{% if theme_pack_id %}off{% else %}aplus{% endif %}">
+            {% if theme_pack_id %}Выключить зимнюю тему{% else %}Включить зимнюю тему{% endif %}
+        </button>
+    </form>
+</section>

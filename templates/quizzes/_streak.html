@@ -96,8 +96,9 @@ static/js/streak.js. Только тренировка тренажёра и п�
         .streak-phrase, .streak-shake, .streak-frame { animation: none; }
     }
 </style>
-<div x-data="streakFx({{ streak_on|yesno:'true,false' }}, {{ streak_hunt|yesno:'true,false' }}, '{% url 'accounts:easter_egg_found' 'streak' %}', '{{ csrf_token }}')"
+<div data-theme-slot="streak" x-data="streakFx({{ streak_on|yesno:'true,false' }}, {{ streak_hunt|yesno:'true,false' }}, '{% if not streak_effect %}{% url 'accounts:easter_egg_found' 'streak' %}{% endif %}', '{{ csrf_token }}', '{{ streak_effect|default:"fire" }}')"
      @task-verdict.window="verdict($event.detail)">
+    {% if streak_effect != 'winter' %}
     <canvas x-ref="fireLeft" class="streak-fire streak-fire-left" aria-hidden="true"></canvas>
     <canvas x-ref="fireRight" class="streak-fire streak-fire-right" aria-hidden="true"></canvas>
     <div class="streak-frame streak-l8" aria-hidden="true" x-cloak x-show="on && count >= 8"
@@ -109,16 +110,17 @@ static/js/streak.js. Только тренировка тренажёра и п�
         </span>
     </div>
 
+    {% endif %}
     {# Счётчик – в углу; виден, только когда серия жива. #}
     <div x-cloak x-show="on && count >= 2" x-transition.opacity role="status"
-         class="fixed bottom-20 md:bottom-4 left-4 z-40 flex items-center gap-2 rounded-full bg-slate-900/85 text-white px-3 py-1.5 text-sm shadow-lg">
-        🔥 <span x-text="count"></span>
+         class="ap-streak-counter fixed bottom-20 md:bottom-4 left-4 z-40 flex items-center gap-2 rounded-full bg-slate-900/85 text-white px-3 py-1.5 text-sm shadow-lg">
+        {% if streak_effect %}Серия{% else %}🔥{% endif %} <span x-text="count"></span>
     </div>
 
     {% if streak_debug %}
     {# Отладка эффектов – только суперпользователю: ступень по кнопке, без решения задач. #}
     <details class="fixed left-4 bottom-32 md:bottom-16 z-50 rounded-xl border border-gray-200 dark:border-slate-700 bg-white/95 dark:bg-slate-800/95 shadow-lg text-xs">
-        <summary class="cursor-pointer select-none px-3 py-1.5 text-gray-600 dark:text-slate-300">🔥 Серия: отладка</summary>
+        <summary class="cursor-pointer select-none px-3 py-1.5 text-gray-600 dark:text-slate-300">{% if not streak_effect %}🔥 {% endif %}Серия: отладка</summary>
         <div class="flex flex-wrap gap-1 px-3 pb-3 max-w-[15rem]">
             {% for n in "2345678" %}
             <button type="button" @click="debugSet({{ n }})"
@@ -132,6 +134,7 @@ static/js/streak.js. Только тренировка тренажёра и п�
     </details>
     {% endif %}
 
+    {% if not streak_effect %}
     <div x-show="toast" x-cloak x-transition.opacity role="status"
          class="fixed bottom-20 md:bottom-6 right-4 left-4 sm:left-auto sm:max-w-sm z-50 flex items-center gap-4 rounded-xl border border-amber-200 dark:border-amber-800 bg-amber-50 dark:bg-slate-800 shadow-lg px-4 py-3">
         {# Та же картинка, что на карточке в профиле, – цветная: пасхалка уже включена. #}
@@ -142,4 +145,5 @@ static/js/streak.js. Только тренировка тренажёра и п�
             <span class="block">Выключить можно в профиле.</span>
         </span>
     </div>
+    {% endif %}
 </div>

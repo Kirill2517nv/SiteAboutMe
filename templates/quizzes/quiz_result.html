@@ -8,7 +8,7 @@
 {% endblock extra_css %}
 
 {% block content %}
-<div class="max-w-4xl mx-auto px-4 sm:px-6 lg:px-8 py-8">
+<div class="max-w-4xl mx-auto px-4 sm:px-6 lg:px-8 py-8" data-theme-slot="result">
     <!-- Навигация -->
     <nav class="mb-6" data-aos="fade-right">
         <a href="{% url 'textbook:home' %}" 
@@ -29,7 +29,7 @@
     <!-- Блок с результатом -->
     <div class="mb-8" data-aos="fade-up" data-aos-delay="100">
         {% if failed_answers %}
-        <div class="bg-gradient-to-r from-amber-50 to-orange-50 border border-amber-200 rounded-2xl p-8">
+        <div class="ap-result-panel bg-gradient-to-r from-amber-50 to-orange-50 border border-amber-200 rounded-2xl p-8">
             <div class="flex items-center gap-4">
                 <div class="flex-shrink-0 w-16 h-16 bg-amber-100 rounded-full flex items-center justify-center">
                     <svg class="w-8 h-8 text-amber-600" fill="none" viewBox="0 0 24 24" stroke="currentColor">
@@ -45,7 +45,7 @@
             </div>
         </div>
         {% else %}
-        <div class="bg-gradient-to-r from-green-50 to-emerald-50 border border-green-200 rounded-2xl p-8">
+        <div class="ap-result-panel bg-gradient-to-r from-green-50 to-emerald-50 border border-green-200 rounded-2xl p-8">
             <div class="flex items-center gap-4">
                 <div class="flex-shrink-0 w-16 h-16 bg-green-100 rounded-full flex items-center justify-center">
                     <svg class="w-8 h-8 text-green-600" fill="none" viewBox="0 0 24 24" stroke="currentColor">

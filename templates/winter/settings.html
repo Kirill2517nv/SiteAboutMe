@@ -1,0 +1,54 @@
+{% if winter_scene %}{% include 'winter/shelf.html' %}{% endif %}
+<section id="winter">
+    {% include 'winter/gift.html' %}
+    <div class="ny-row">
+        <h2>Оформление</h2>
+        <form method="post" action="{% url 'accounts:winter' %}">
+            {% include 'winter/fields.html' %}
+            <input type="hidden" name="action" value="plain">
+            <button name="plain" value="{{ winter_plain|yesno:'0,1' }}">{{ winter_plain|yesno:"Вернуть украшения,Обычный вид" }}</button>
+        </form>
+    </div>
+    {% if winter_plain %}<p>Украшения и эффекты серии скрыты. Ваш выбор сохранён.</p>{% endif %}
+    {% if user.is_superuser %}
+    <details class="ny-debug" {% if request.session.winter_target %}open{% endif %}>
+        <summary>Примерка для учителя</summary>
+        <form method="post" action="{% url 'accounts:winter' %}">
+            {% include 'winter/fields.html' %}
+            <label>Кому <select name="target">
+                <option value="self">Мне</option>
+                {% if winter_student %}<option value="student" {% if winter_target == 'student' %}selected{% endif %}>Тестовому ученику</option>{% endif %}
+            </select></label>
+            <button name="action" value="all">Примерить всё</button>
+            <button name="action" value="reset">Сбросить примерку</button>
+            <div class="ny-row">
+                <select name="place" aria-label="Место">{% for card in winter_cards %}<option value="{{ card.key }}">{{ card.name }}</option>{% endfor %}</select>
+                <button name="action" value="give">Выдать без применения</button>
+                <select name="score" aria-label="Обстановка комнаты"><option value="0">Пустая комната</option><option value="100">Обставленная комната</option></select>
+                <button name="action" value="room">Изменить комнату</button>
+            </div>
+        </form>
+        <p>Сброс убирает временные награды, возвращает исходные настройки и пустую комнату. Учебные результаты сохраняются.</p>
+    </details>
+    {% endif %}
+    <details class="ny-options" {% if request.session.winter_options or winter_gift %}open{% endif %}>
+        <summary>Оформление по разделам</summary>
+        <div class="ny-grid">
+        {% for card in winter_cards %}
+            <form method="post" action="{% url 'accounts:winter' %}" aria-label="{{ card.name }}">
+                {% include 'winter/fields.html' %}
+                <input type="hidden" name="action" value="choose">
+                <input type="hidden" name="place" value="{{ card.key }}">
+                <div class="ny-row"><i class="ny-icon wi-{{ card.key }}"></i><strong>{{ card.name }}</strong></div>
+                {% if card.key == 'frame' %}<p>Снег и сугробы на учебных страницах и в профиле. Зимняя рамка также появится в плане, архиве, разборах, уведомлениях, спецкурсе, истории версий и личных формах.</p>{% endif %}
+                <div class="ny-row">
+                    {% if card.key == 'streak' %}<button name="value" value="fire" aria-pressed="{% if card.value == 'fire' %}true{% else %}false{% endif %}">Огонь</button>{% endif %}
+                    <button name="value" value="winter" aria-pressed="{% if card.value == 'winter' %}true{% else %}false{% endif %}" {% if not card.available %}disabled{% endif %}>{% if card.key == 'streak' %}Салют{% else %}Зима{% endif %}</button>
+                    <button name="value" value="off" aria-pressed="{% if card.value == 'off' %}true{% else %}false{% endif %}">{% if card.key == 'streak' %}Выключить{% else %}Без украшений{% endif %}</button>
+                </div>
+                {% if not card.available %}<p>За решения новогодних задач</p>{% endif %}
+            </form>
+        {% endfor %}
+        </div>
+    </details>
+</section>

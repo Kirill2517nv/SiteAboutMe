@@ -1,0 +1,51 @@
+/* The profile switch is also visible before the theme is enabled. */
+.ap-theme-picker {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 16px 24px;
+  align-items: center;
+  margin-bottom: 24px;
+  padding: 20px;
+  border: 1px solid var(--ap-line, #d6e1ec);
+  border-radius: 16px;
+  background: var(--ap-surface, #fff);
+  color: var(--ap-ink, #203e51);
+}
+.ap-theme-picker::before {
+  content: "";
+  width: 72px;
+  height: 72px;
+  background: url(aplus/img/winter/paint0.webp) center / contain no-repeat;
+}
+.ap-theme-picker > div { flex: 1 1 260px; }
+.ap-theme-picker h2 { font-size: 20px; font-weight: 600; }
+.ap-theme-picker p {
+  margin: 4px 0;
+  font-size: 14px;
+  color: var(--ap-muted, #475569);
+}
+.ap-theme-picker a { text-decoration: underline; text-underline-offset: 3px; }
+.ap-theme-picker button {
+  min-height: 44px;
+  padding: 10px 16px;
+  border-radius: 10px;
+  font-size: 14px;
+  font-weight: 600;
+  background: var(--ap-accent, #20516b);
+  color: var(--ap-on-accent, white);
+}
+.ap-theme-picker button:hover { filter: brightness(1.1); }
+.ap-theme-picker button:focus-visible { outline: 2px solid var(--ap-focus, currentColor); outline-offset: 3px; }
+html.dark .ap-theme-picker {
+  background: var(--ap-surface, #1e293b);
+  border-color: var(--ap-line, #475569);
+  color: var(--ap-ink, #f8fafc);
+}
+html.dark .ap-theme-picker p { color: var(--ap-muted, #cbd5e1); }
+html.dark .ap-theme-picker::before { background-image: url(aplus/img/winter/toys0.webp); }
+@media (max-width: 640px) {
+  .ap-theme-picker { gap: 12px; padding: 16px; }
+  .ap-theme-picker::before { width: 48px; height: 48px; }
+  .ap-theme-picker > div { flex-basis: 150px; }
+  .ap-theme-picker form, .ap-theme-picker button { width: 100%; }
+}

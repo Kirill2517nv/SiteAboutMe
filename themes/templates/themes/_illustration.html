@@ -1,0 +1,5 @@
+{% load static %}{% if number and number > 0 %}{% if kind == 'block' and number <= 20 or kind == 'ege' and number <= 27 %}
+{% with num=number|stringformat:"d" %}
+<span class="ap-illustration" aria-hidden="true" style="--paper-art:url('{% static 'themes/aplus/img/winter/paper-'|add:kind|add:'-'|add:num|add:'.webp' %}');--glass-art:url('{% static 'themes/aplus/img/winter/glass-'|add:kind|add:'-'|add:num|add:'.webp' %}')"></span>
+{% endwith %}
+{% endif %}{% endif %}

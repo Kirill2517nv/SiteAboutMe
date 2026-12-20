@@ -1,0 +1,224 @@
+/*
+ * course-map
+ * The snake route and card structure stay intact. Cards get the A+ paper,
+ * state colours and progress lights; tinsel is a CSS-only frame around the map.
+ */
+body.theme-aplus .cmap {
+  --cmap-line: var(--ap-line-strong);
+  font-family: var(--ap-ui);
+  margin-top: 42px;
+  margin-bottom: 42px;
+}
+
+body.theme-aplus .cmap::before,
+body.theme-aplus .cmap::after {
+  content: "";
+  position: absolute;
+  left: 0;
+  right: 0;
+  height: 32px;
+  background: url('img/tinsel.svg') center / 100% 100% no-repeat;
+  pointer-events: none;
+  z-index: 0;
+  filter: drop-shadow(0 2px 1px rgba(80, 50, 25, .16));
+}
+
+body.theme-aplus .cmap::before { top: -43px; }
+body.theme-aplus .cmap::after { bottom: -43px; }
+
+body.theme-aplus .cmap .cnode__face {
+  border-color: var(--ap-line);
+  border-radius: var(--ap-radius);
+  background: linear-gradient(180deg, var(--ap-surface), var(--ap-surface-2));
+  box-shadow: var(--ap-shadow);
+}
+
+body.theme-aplus .cmap .cnode.is-done .cnode__face {
+  border-color: color-mix(in srgb, var(--ap-green) 24%, var(--ap-line));
+  background: linear-gradient(180deg, var(--ap-surface), color-mix(in srgb, var(--ap-green) 8%, var(--ap-surface)));
+}
+
+body.theme-aplus .cmap .cnode.is-current .cnode__face {
+  border-color: var(--ap-accent);
+  box-shadow: 0 0 0 1px var(--ap-accent), 0 0 30px var(--ap-glow), var(--ap-shadow);
+}
+
+body.theme-aplus .cmap .cnode.is-soon .cnode__face {
+  border-color: var(--ap-line-strong);
+  background: var(--ap-surface-2);
+  box-shadow: none;
+}
+
+body.theme-aplus .cmap .cnode__badge {
+  border: 1px solid var(--ap-line);
+  background: var(--ap-surface-2);
+  color: var(--ap-ink-soft);
+  font-family: var(--ap-display);
+  font-weight: 600;
+}
+
+body.theme-aplus .cmap .cnode.is-done .cnode__badge {
+  border-color: color-mix(in srgb, var(--ap-green) 30%, var(--ap-line));
+  background: color-mix(in srgb, var(--ap-green) 18%, var(--ap-surface));
+  color: var(--ap-green);
+}
+
+body.theme-aplus .cmap .cnode.is-current .cnode__badge {
+  border-color: var(--ap-accent);
+  background: var(--ap-accent);
+  color: var(--ap-on-accent);
+  box-shadow: 0 0 0 4px var(--ap-surface);
+}
+
+body.theme-aplus .cmap .cnode__title,
+body.theme-aplus .cmap .cnode__back-title {
+  color: var(--ap-ink);
+}
+
+body.theme-aplus .cmap a.cnode__title:hover {
+  color: var(--ap-accent);
+}
+
+body.theme-aplus .cmap .cnode__back-head,
+body.theme-aplus .cmap .cnode__pins {
+  border-color: var(--ap-line);
+}
+
+body.theme-aplus .cmap :is(.cnode__row-label, .cnode__row-num, .cnode__note,
+  .cnode__back-hint, .cnode__lesson-num, .cnode__pins-label) {
+  color: var(--ap-muted);
+}
+
+body.theme-aplus .cmap .cnode__lesson-title {
+  color: var(--ap-ink-soft);
+}
+
+body.theme-aplus .cmap .cnode__lesson-link:hover .cnode__lesson-title {
+  color: var(--ap-accent);
+}
+
+body.theme-aplus .cmap .cnode__lesson.is-read .cnode__lesson-title {
+  color: var(--ap-muted);
+}
+
+body.theme-aplus .cmap .cnode__lesson:hover {
+  background: var(--ap-surface-2);
+}
+
+body.theme-aplus .cmap .cnode__pin {
+  background: var(--ap-accent);
+  color: var(--ap-on-accent);
+}
+
+body.theme-aplus .cmap .cnode__pin::after {
+  border-top-color: var(--ap-accent);
+}
+
+body.theme-aplus .cmap .cnode__btn--primary {
+  background: var(--ap-accent);
+  color: var(--ap-on-accent);
+}
+
+body.theme-aplus .cmap .cnode__btn--primary:hover {
+  background: color-mix(in srgb, var(--ap-accent) 84%, #000);
+}
+
+body.theme-aplus .cmap .cnode__btn--done {
+  background: color-mix(in srgb, var(--ap-green) 18%, var(--ap-surface));
+  color: var(--ap-green);
+}
+
+body.theme-aplus .cmap .cnode__btn--ghost {
+  background: var(--ap-surface-2);
+  color: var(--ap-ink-soft);
+}
+
+body.theme-aplus .cmap .cnode__soon-icon,
+body.theme-aplus .cmap .cnode__soon-text {
+  color: var(--ap-muted);
+}
+
+/* Progress is a string of small lamps. The filled part is lit; the rest waits. */
+body.theme-aplus .cmap .cnode__bar {
+  position: relative;
+  height: 18px;
+  border-radius: 999px;
+  overflow: visible;
+  background-color: color-mix(in srgb, var(--ap-surface-2) 80%, var(--ap-line));
+  background-image: radial-gradient(circle at 7px 50%, var(--ap-line-strong) 0 2.6px, transparent 3.2px);
+  background-size: 14px 100%;
+  background-repeat: repeat-x;
+  box-shadow: inset 0 1px 2px rgba(60, 30, 15, .12);
+}
+
+body.theme-aplus .cmap .cnode__bar::before {
+  content: "";
+  position: absolute;
+  left: 0;
+  right: 0;
+  top: 50%;
+  height: 1px;
+  background: var(--ap-line-strong);
+  opacity: .55;
+}
+
+body.theme-aplus .cmap .cnode__fill {
+  position: relative;
+  z-index: 1;
+  display: block;
+  height: 100%;
+  border-radius: 999px;
+  background-color: transparent;
+  background-image: radial-gradient(
+    circle at 7px 50%,
+    #fff4d5 0 1.5px,
+    var(--ap-accent-2) 2.2px,
+    color-mix(in srgb, var(--ap-accent-2) 55%, transparent) 4.4px,
+    transparent 5.2px
+  );
+  background-size: 14px 100%;
+  background-repeat: repeat-x;
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, .25);
+}
+
+body.theme-aplus .cmap .cnode__fill--green {
+  background-image: radial-gradient(
+    circle at 7px 50%,
+    #fff9e7 0 1.5px,
+    var(--ap-green) 2.2px,
+    color-mix(in srgb, var(--ap-green) 55%, transparent) 4.4px,
+    transparent 5.2px
+  );
+}
+
+body.theme-aplus .cmap__legend {
+  color: var(--ap-muted);
+}
+
+body.theme-aplus .cmap__legend .dot--done {
+  background: var(--ap-green);
+}
+
+body.theme-aplus .cmap__legend .dot--current {
+  background: var(--ap-accent-2);
+  box-shadow: 0 0 0 3px var(--ap-surface);
+}
+
+body.theme-aplus .cmap__legend .dot--open {
+  border: 1px solid var(--ap-line-strong);
+  background: var(--ap-surface-2);
+}
+
+body.theme-aplus .cmap__legend .dot--soon {
+  border: 1px dashed var(--ap-line-strong);
+}
+
+@media (max-width: 767px) {
+  body.theme-aplus .cmap {
+    margin-top: 32px;
+    margin-bottom: 32px;
+  }
+
+  body.theme-aplus .cmap::before { top: -33px; }
+  body.theme-aplus .cmap::after { bottom: -33px; }
+}

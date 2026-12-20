@@ -1,0 +1,64 @@
+<div class="ny-panorama">
+<svg viewBox="0 0 1200 310" aria-label="Заснеженный двор за окном" role="img">
+<defs>
+  <linearGradient id="sky" x2="0" y2="1"><stop stop-color="var(--sky)"/><stop offset="1" stop-color="var(--horizon)"/></linearGradient>
+  <linearGradient id="wood" x2="0" y2="1"><stop stop-color="#ffebc1"/><stop offset=".48" stop-color="#c1895c"/><stop offset=".5" stop-color="#89543d"/><stop offset="1" stop-color="#55342e"/></linearGradient>
+  <radialGradient id="halo"><stop stop-color="#ffdb83"/><stop offset="1" stop-color="#ffd48e" stop-opacity="0"/></radialGradient>
+  <pattern id="bricks" width="16" height="8" patternUnits="userSpaceOnUse"><path d="M0 0H16M0 4H16M8 0V4M0 4V8" fill="none" stroke="#623d43" stroke-opacity=".35"/></pattern>
+  <pattern id="flats" width="48" height="28" patternUnits="userSpaceOnUse">
+    <path fill="#463d49" d="M8 5h23v18H8z"/><path fill="var(--glass)" d="M10 7h19v14H10z"/>
+    <path d="M10 7h19v14H10zM17 7v14M10 11h19M6 23h27" fill="none" stroke="#eee6d8" stroke-width="1.8"/>
+  </pattern>
+  <g id="flat">
+    <path fill="currentColor" d="M0 0h336v146H0z"/><path fill="url(#bricks)" d="M0 0h336v146H0z"/>
+    <path fill="url(#flats)" d="M0 0h336v140H0z"/>
+    <path fill="#493346" opacity=".55" d="M336 0l36 17v120l-36 9z"/>
+    <path fill="#5c4c52" d="M-5 -6h344v10H-5zM94 -22h14v16H94zM214 -16h32v10h-32z"/>
+    <path fill="var(--snow)" d="M-6 -9L56 -12 149 -9 232 -12 339 -9v6H-6z"/>
+    <path fill="#66505b" d="M149 111h26v35h-26zM142 108h40v6h-40z"/>
+    <path fill="var(--lamps)" d="M58 35h6v14h-6zM66 35h11v14H66zM250 63h19v14h-19zM106 91h19v14h-19zM10 7h19v14H10zM298 35h19v14h-19z"/>
+    <path stroke="#445364" stroke-width="10" d="M96 24h38m-38 28h38m-38 28h38m102 -56h38m-38 28h38"/>
+    <path stroke="var(--snow)" stroke-width="3" d="M96 19h38m-38 28h38m-38 28h38m102 -56h38m-38 28h38"/>
+  </g>
+  <g id="pine">
+    <path fill="#51424a" d="M-4 -50h8V4h-8z"/>
+    <path fill="#163948" d="M0 -104l-21 49 8 -2 -19 32 13 -4 -22 26 45 -5 36 6 -21 -28 10 4 -19 -36 10 4z"/>
+    <path fill="var(--snow)" d="M0 -104l-21 46 16 -10 12 5 12 4zM-13 -54l-20 28 24 -11 12 3 10 -6 15 11 -14 -26 -11 9zM-22 -27l-19 22 24 -11 11 4 14 -6 30 12 -18 -21 -7 6 -13 -5 -10 6z"/>
+  </g>
+  <g id="light"><path d="M0 0V-94h26" fill="none" stroke="#314155" stroke-width="5"/><circle cx="26" cy="-91" r="48" fill="url(#halo)" opacity="var(--glow)"/><path fill="#fff1ad" d="M14 -94h24l-5 8H18z"/></g>
+  <g id="child"><path d="M-5 0l1 -14h8L6 0" stroke="#263858" stroke-width="5"/><path d="M-10 -21l8 -7h6l6 12 -8 -3 4 9H-7l2 -10 -6 5z" fill="currentColor"/><circle cy="-31" r="6" fill="#edb78f"/><path d="M-8 -31q3 -16 15 -4v4z" fill="#ba344b"/><circle cy="-40" r="3" fill="#fff"/></g>
+  <pattern id="rad" width="35" height="58" patternUnits="userSpaceOnUse"><rect width="32" height="58" fill="#b5967a" rx="9"/><rect x="3" width="20" height="58" fill="#f1d8ae" rx="7"/></pattern>
+</defs>
+<rect width="1200" height="210" fill="url(#sky)"/>
+<circle cx="725" cy="46" r="26" fill="#fff4cc"/>
+<path fill="#5f819c" opacity=".5" d="M0 125h306V64h148v41h97V81h125v24h60V64h208v61h256v86H0z"/>
+<use href="#flat" transform="translate(-38 27) skewY(3)" color="var(--red)"/>
+<use href="#flat" transform="translate(360 62) scale(.78)" color="var(--white)"/>
+<use href="#flat" transform="translate(836 40) skewY(-3)" color="var(--red)"/>
+<path class="ny-blink" fill="#ffe691" d="M894 72h19v14h-19z"/>
+<path fill="var(--snow)" d="M0 164l214 12 139 -9 350 6 98 -10 300 14 99 -6v108H0z"/>
+<path fill="var(--ice)" d="M0 176l340 12 178 -5 275 7 407 -11v12l-290 19 290 39v26H0v-14l663 -55 -415 12z"/>
+<path fill="var(--snow)" d="M0 203l169 -24 330 15 -74 22 -425 44zM711 206l489 -9v59l-280 -12z"/>
+<g fill="#506177" stroke="#394656" stroke-width="3"><path d="M653 180v-30h156v30z"/><path d="M702 150v34m55 -34v34"/></g>
+<path d="M647 150l40 -6 126 2v6z" fill="var(--snow)"/>
+<use href="#pine" x="311" y="194"/><use href="#pine" transform="translate(346 188) scale(.75)"/>
+<use href="#pine" x="824" y="185"/><use href="#pine" x="1063" y="191"/><use href="#pine" x="74" y="209"/>
+<use href="#light" x="409" y="216"/><use href="#light" x="1006" y="235"/>
+<g fill="none" stroke="#ad4840" stroke-width="4"><path d="M114 227l17 -66 18 64m-18 -64h85l17 58m-38 2 21 -60M267 212v-51h32v52m-32 -39h32m-32 12h32m-32 12h32"/><path stroke="#354862" stroke-width="2" d="M165 164v41h23v-41"/></g>
+<path fill="var(--ice)" d="M438 230l41 -60 68 -17 148 73 87 15z"/>
+<path fill="var(--snow)" d="M429 230l42 -76 73 -6 128 64 69 19 -92 -4 -109 -54z"/>
+<use href="#child" x="492" y="155" color="#e99221"/><use href="#child" x="511" y="152" color="#3469a6"/>
+<g class="ny-sled"><use href="#child" x="539" y="154" color="#b52447"/><path d="M525 154l28 5 4 -4" fill="none" stroke="#492a28" stroke-width="3"/></g>
+<path fill="#d64e42" d="M772 198h191l28 34H738z"/><path fill="#e3f5ff" d="M773 202h188l25 28H745z"/><path fill="#899bb1" d="M738 230h253v10H738z"/>
+<use href="#child" x="835" y="213" color="#237968"/>
+<path stroke="#392e32" stroke-width="3" fill="none" d="M843 195l6 20h10M826 214h8m3 0h9"/>
+<path fill="none" stroke="#d24239" stroke-width="4" d="M235 219v-66h24v59"/>
+<path stroke="#5b3834" stroke-width="3" d="M485 156h6m2 -1h7m4 -2h6m3 -1h5"/><ellipse class="ny-puck" cx="852" cy="220" rx="5" ry="2.5" fill="#20213b"/>
+<path d="M0 251l213 -19 99 20 178 -15 118 18 237 -8 242 -36 113 17v43H0z" fill="var(--snow)"/>
+<path d="M0 0v267h1200V0M365 0v268M1025 0v268" fill="none" stroke="#503a35" stroke-width="22"/>
+<path d="M6 0v265h1188V0M367 0v268M1027 0v268" fill="none" stroke="#deae7c" stroke-width="9"/>
+<path fill="url(#wood)" d="M0 261h1200v49H0z"/>
+<path fill="url(#rad)" d="M175 287h850v23H175z"/>
+<g fill="#af3041" stroke="#782944" stroke-width="2"><path id="mitten" d="M246 263l37 5 -4 15q11 -9 12 0l-16 17q-9 17 -27 6l-9 -11z"/><use href="#mitten" transform="translate(627 0) scale(-1 1)"/></g>
+<path d="M245 272l34 6m-36 0 35 6m104 -12 -34 6m36 0 -35 6" stroke="#ffeccc" stroke-width="4"/>
+</svg></div>

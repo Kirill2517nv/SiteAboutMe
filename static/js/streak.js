@@ -268,7 +268,32 @@ function streakFire() {
     };
 }
 
-function streakFx(on, hunt, url, csrf) {
+// The burst owns no counters or animation loop between answers.
+function winterBurst(count) {
+    const size = Math.min(count, 8);
+    const colors = ['#f9566f', '#ffb928', '#35d6b4', '#5899ff'];
+    for (const edge of ['left', 'right']) {
+        const radius = Math.min(innerWidth * .055, 78);
+        for (let i = 0; i < size * 6; i++) {
+            const angle = i * 2.4;
+            const r = radius * (.55 + (i % 5) * .11);
+            const spark = document.createElement('i');
+            spark.className = 'ny-spark';
+            spark.style[edge] = radius + 'px';
+            spark.style.top = '36vh';
+            spark.style.color = colors[i % colors.length];
+            document.body.append(spark);
+            const x = r * Math.cos(angle), y = r * Math.sin(angle) * 1.45;
+            spark.animate([
+                {transform: 'translate(0,0)', opacity: 1},
+                {transform: `translate(${x}px,${y}px)`, opacity: 1, offset: .6},
+                {transform: `translate(${x * 1.15}px,${y + 28}px)`, opacity: 0},
+            ], {duration: 670 + i % 5 * 55}).onfinish = () => spark.remove();
+        }
+    }
+}
+
+function streakFx(on, hunt, url, csrf, effect = 'fire') {
     const fire = streakFire();
     return {
         on,
@@ -285,7 +310,7 @@ function streakFx(on, hunt, url, csrf) {
         _phraseTimer: null,
 
         init() {
-            fire.attach(this.$refs.fireLeft, this.$refs.fireRight);
+            if (effect === 'fire') fire.attach(this.$refs.fireLeft, this.$refs.fireRight);
         },
 
         verdict(v) {
@@ -324,6 +349,10 @@ function streakFx(on, hunt, url, csrf) {
         _burn() {
             const level = streakLevel(this.count);
             if (!level) return;  // на первой задаче огня нет
+            if (effect === 'winter') {
+                if (!this._reduced()) winterBurst(this.count);
+                return;
+            }
             this.level = level.at;
             this.label = level.label;
             // Сначала убрать, потом показать: иначе фраза, уже стоящая на
@@ -339,7 +368,8 @@ function streakFx(on, hunt, url, csrf) {
         _reset() {
             clearTimeout(this._phraseTimer);
             this.phrase = false;
-            fire.die();
+            if (effect === 'fire') fire.die();
+            else document.querySelectorAll('.ny-spark').forEach(el => el.remove());
         },
 
         _reduced() {

@@ -1,0 +1,259 @@
+/* Shared A+ navigator. Each mode supplies only its permitted answer states. */
+html body.theme-aplus .task-nav-panel {
+  --nav-art: url('img/winter/nav-village.webp');
+  --nav-blue: #305c79;
+  --nav-green: #21634b;
+  --nav-red: #a33429;
+  width: 256px;
+  max-height: calc(100dvh - 112px);
+  overflow-y: auto;
+  padding: 44px 13px 16px;
+  border: 1px solid var(--ap-line);
+  border-radius: 16px;
+  font-family: var(--ap-ui);
+  background: var(--nav-art) center 9px / 240px auto no-repeat,
+    linear-gradient(180deg, var(--ap-surface), var(--ap-surface-2));
+  box-shadow: var(--ap-shadow);
+}
+html.dark body.theme-aplus .task-nav-panel {
+  --nav-blue: #96cee7;
+  --nav-green: #96d8b2;
+  --nav-red: #ffa39c;
+}
+.theme-aplus aside:has(.task-nav-panel) {width:256px}
+html body.theme-aplus .task-nav-panel > :first-child {
+  margin: 0 0 16px;
+  padding: 0;
+  color: var(--ap-ink);
+  text-align: center;
+  font: 600 17px/22px var(--ap-display);
+  text-transform: none;
+  letter-spacing: normal;
+}
+.theme-aplus .task-nav-panel > :is(.grid,.practice-nav-rows) {
+  display: grid;
+  grid-template-columns: repeat(5,minmax(0,1fr));
+  justify-items: center;
+  gap: 12px 8px;
+}
+.theme-aplus .practice-nav-rows > .grid {
+  display: contents;
+  margin: 0;
+}
+.theme-aplus .practice-nav-rows > .grid[data-linked="true"] {
+  display: grid;
+  grid-column: 1 / -1;
+  width: 100%;
+  justify-items: center;
+  padding: 9px 6px;
+}
+html body.theme-aplus .task-nav-panel .task-btn:not(.task-swatch) {
+  width: min(100%, 39px);
+  height: auto;
+  aspect-ratio: 1;
+  padding: 0;
+}
+html body.theme-aplus .task-nav-panel > .border-t {
+  margin-top: 17px;
+  padding-top: 12px;
+  font-size: 12px;
+  line-height: 17px;
+}
+.theme-aplus .task-nav-panel > .border-t > div {margin-top: 4px}
+.theme-aplus .task-nav-panel > .border-t > div:first-child {margin-top: 0}
+html body.theme-aplus .task-nav-panel.task-nav-mobile {
+  margin: 0 auto;
+  bottom: 16px;
+  max-height: 65dvh;
+}
+@media (prefers-reduced-motion: reduce) {
+  html body.theme-aplus .task-nav-panel .task-btn {transition:none}
+}
+html body.theme-aplus .task-nav-panel :is(.text-gray-400, .text-gray-500) {
+  color: var(--ap-muted);
+}
+
+html body.theme-aplus .task-nav-panel .border-t {
+  border-color: var(--ap-line);
+}
+
+html body.theme-aplus .task-btn {
+  position: relative;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  border: 1px solid var(--ap-line-strong);
+  border-radius: 50%;
+  background-color: var(--ap-surface-2);
+  background-image:
+    radial-gradient(circle at 32% 26%, rgba(255, 255, 255, .8) 0 8%, rgba(255, 255, 255, .22) 14%, transparent 26%),
+    radial-gradient(circle at 38% 38%, color-mix(in srgb, var(--ap-surface) 82%, var(--ap-line-strong)) 0%, color-mix(in srgb, var(--ap-line-strong) 70%, #5a3b24) 100%);
+  color: var(--ap-ink);
+  font-family: var(--ap-display);
+  font-size: 15px;
+  font-weight: 600;
+  line-height: 1;
+  text-decoration: none;
+  box-shadow:
+    inset -4px -5px 9px rgba(60, 30, 15, .16),
+    inset 4px 4px 8px rgba(255, 255, 255, .35),
+    0 6px 12px rgba(80, 45, 20, .14);
+  transition: transform .15s ease, border-color .15s ease, box-shadow .15s ease;
+}
+
+html body.theme-aplus .task-btn::before {
+  content: "";
+  position: absolute;
+  top: -5px;
+  left: 50%;
+  width: 11px;
+  height: 5px;
+  transform: translateX(-50%);
+  border-radius: 2px;
+  background: linear-gradient(90deg, #6b4a2f, #caa16b, #6b4a2f);
+  box-shadow: inset 0 1px 1px rgba(255, 255, 255, .35);
+}
+
+html body.theme-aplus .task-btn:hover {
+  border-color: var(--ap-accent-2);
+  transform: translateY(-1px);
+}
+
+html body.theme-aplus .task-btn:focus-visible {
+  outline: 2px solid var(--ap-focus);
+  outline-offset: 3px;
+}
+
+html body.theme-aplus .task-btn.default {
+  background-color: var(--ap-surface-2);
+  background-image:
+    radial-gradient(circle at 32% 26%, rgba(255, 255, 255, .8) 0 8%, rgba(255, 255, 255, .22) 14%, transparent 26%),
+    radial-gradient(circle at 38% 38%, color-mix(in srgb, var(--ap-surface) 82%, var(--ap-line-strong)) 0%, color-mix(in srgb, var(--ap-line-strong) 70%, #5a3b24) 100%);
+  color: var(--ap-ink);
+}
+
+html body.theme-aplus .task-btn.answered {
+  border-color: var(--nav-blue);
+  background-color: var(--nav-blue);
+  background-image: radial-gradient(
+    circle at 32% 26%,
+    #fffdf8 0 8%,
+    color-mix(in srgb, var(--nav-blue) 36%, white) 22%,
+    var(--nav-blue) 68%,
+    color-mix(in srgb, var(--nav-blue) 68%, #172b34) 100%
+  );
+  color: var(--ap-surface);
+}
+
+html body.theme-aplus .task-btn.solved {
+  border-color: color-mix(in srgb, var(--nav-green) 60%, #17351f);
+  background-color: var(--nav-green);
+  background-image: radial-gradient(
+    circle at 32% 26%,
+    #fffdf7 0 8%,
+    color-mix(in srgb, var(--nav-green) 36%, white) 22%,
+    var(--nav-green) 68%,
+    color-mix(in srgb, var(--nav-green) 78%, #17351f) 100%
+  );
+  color: var(--ap-surface);
+  box-shadow:
+    0 0 18px var(--ap-green-glow),
+    0 0 32px color-mix(in srgb, var(--nav-green) 18%, transparent),
+    inset -4px -5px 9px rgba(20, 55, 35, .22),
+    inset 4px 4px 8px rgba(255, 255, 255, .35);
+}
+
+html body.theme-aplus .task-btn.solved::after {
+  content: "✓";
+  position: absolute;
+  top: -5px;
+  right: -6px;
+  display: grid;
+  place-items: center;
+  width: 15px;
+  height: 15px;
+  border: 2px solid var(--nav-green);
+  border-radius: 50%;
+  background: var(--ap-surface);
+  color: var(--nav-green);
+  font-family: var(--ap-ui);
+  font-size: 9px;
+  font-weight: 700;
+  line-height: 1;
+  box-shadow: 0 0 8px var(--ap-green-glow);
+}
+
+html body.theme-aplus .task-btn.wrong {
+  border-color: var(--nav-red);
+  background-color: var(--nav-red);
+  background-image: radial-gradient(
+    circle at 32% 26%,
+    #fffdf8 0 8%,
+    color-mix(in srgb, var(--nav-red) 36%, white) 22%,
+    var(--nav-red) 68%,
+    color-mix(in srgb, var(--nav-red) 68%, #2f0d0b) 100%
+  );
+  color: var(--ap-surface);
+}
+
+html body.theme-aplus .task-btn.active {
+  border-color: var(--nav-blue);
+  outline: 2px solid var(--nav-blue);
+  outline-offset: 3px;
+  box-shadow:
+    0 0 18px color-mix(in srgb, var(--nav-blue) 28%, transparent),
+    inset -4px -5px 9px rgba(60, 30, 15, .16),
+    inset 4px 4px 8px rgba(255, 255, 255, .35);
+}
+
+html body.theme-aplus .task-btn.solved.active {
+  box-shadow:
+    0 0 18px var(--ap-green-glow),
+    0 0 32px color-mix(in srgb, var(--nav-green) 18%, transparent),
+    inset -4px -5px 9px rgba(20, 55, 35, .22),
+    inset 4px 4px 8px rgba(255, 255, 255, .35);
+}
+
+html body.theme-aplus .task-btn.task-swatch {
+  width: 14px;
+  height: 14px;
+  aspect-ratio: auto;
+  border-width: 1px;
+  border-radius: 50%;
+  background-image: none;
+  box-shadow: none;
+  font-size: 0;
+}
+
+html body.theme-aplus .task-btn.task-swatch::before,
+html body.theme-aplus .task-btn.task-swatch::after {
+  content: none;
+  display: none;
+}
+
+html body.theme-aplus .task-btn.task-swatch.answered {
+  background: var(--nav-blue);
+  border-color: var(--nav-blue);
+}
+
+html body.theme-aplus .task-btn.task-swatch.solved {
+  background: var(--nav-green);
+  border-color: var(--nav-green);
+  box-shadow: 0 0 8px var(--ap-green-glow);
+}
+
+html body.theme-aplus .task-btn.task-swatch.wrong {
+  background: var(--nav-red);
+  border-color: var(--nav-red);
+}
+
+html body.theme-aplus .task-btn.task-swatch.default {
+  background: var(--ap-surface-2);
+  border-color: var(--ap-line-strong);
+}
+
+html body.theme-aplus .task-nav-panel .task-legend-solved {
+  color: var(--nav-green);
+  font-weight: 600;
+  text-shadow: 0 0 10px var(--ap-green-glow);
+}

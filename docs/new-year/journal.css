@@ -1,0 +1,75 @@
+#room .notebook{
+ position:absolute;left:62.25%;top:73.2%;width:18.9%;height:25.6%;padding:0;min-height:0;
+ border:0;background:url(notebook.svg) center/100% 100% no-repeat;
+ clip-path:polygon(0 63%,35% 0,100% 16%,76% 94%,56% 100%,0 74%);
+}
+#room .notebook:is(:hover,:focus-visible){filter:brightness(1.22);box-shadow:none}
+#room .notebook:focus-visible{background-color:#ffda69}
+#popup.journal{
+ --ink:#203e72;--red:#a4392a;--line:#86a5b371;
+ --hand:"Segoe Print","Comic Sans MS",cursive;
+ width:min(970px,96vw);max-width:96vw;max-height:96dvh;padding:0;color:var(--ink);
+ background:#365544;border:8px solid #385946;border-radius:14px;
+ box-shadow:0 1px 0 2px #183528,0 8px 0 #19271f,0 20px 55px #090e1fbf;
+}
+.journal>.line{padding:3px 10px 7px}
+.journal>.line small{color:#ffe4a0}
+.journal #close{min-height:30px;padding:2px 10px;font-size:15px;border:1px solid #d6deb486;color:#fff2c5}
+.journal #title{position:absolute;clip-path:inset(50%);width:1px;height:1px;overflow:hidden}
+.spread-pages{display:grid;grid-template-columns:1fr 1fr;box-shadow:0 3px 0 #e3cb98;border-radius:6px;overflow:hidden}
+.journal button{background:none;border:0;border-radius:3px;color:var(--ink);padding:4px 7px;min-height:34px;font-size:14px}
+.spread-pages>section{min-width:0;padding:20px 26px;position:relative}
+.journal .page-left{
+ background:linear-gradient(to left,#a58a57aa,transparent 7%),linear-gradient(to right,#fff6da,#fffbeb);
+}
+.journal h3{font:700 26px/1.35 var(--hand);margin:0 0 12px;letter-spacing:-.7px}
+.journal table{border-collapse:collapse;width:100%;text-align:left;table-layout:fixed;font:16px var(--hand)}
+.journal td,.journal th{padding:0;border:1px solid var(--line)}
+.journal th{color:var(--red);font:italic bold 16px Georgia;padding:6px 3px}
+.journal :is(th,td):first-child{width:40px;text-align:center;border-right-color:#d99081}
+.journal :is(th,td):last-child{width:58px;text-align:center;border-left-color:#d99081}
+.journal tbody tr{cursor:pointer}
+.journal td button{width:100%;font:600 15px/1.25 var(--hand);text-align:left;min-height:39px}
+.journal td button:hover{box-shadow:none}
+.journal tr.marked{background:#ffdb67a1}
+.journal tbody tr:hover{background:#efbd454d}
+.journal td i{display:block;color:#2b714b;font:bold 24px Georgia;transform:rotate(-9deg)}
+.turns,.log-count{display:flex;justify-content:space-between;align-items:center}
+.turns{margin-top:10px;font:italic 16px Georgia}
+.page-right{
+ display:flex;flex-direction:column;gap:18px;
+ background:linear-gradient(90deg,#90774788,transparent 8%),linear-gradient(90deg,transparent 94%,#e19888 94% 94.3%,transparent 94.3%),repeating-linear-gradient(0deg,transparent 0 29px,#afc3c062 29px 30px),#fffae9;
+}
+.page-right:before{position:absolute;left:-2px;top:0;bottom:0;width:6px;content:'';background:linear-gradient(90deg,#e9daba,#70563377,#efdfbf)}
+.log-count{font:20px var(--hand);border-bottom:2px solid #b46455;padding-bottom:5px}
+.log-count strong{color:var(--red);transform:rotate(-3deg)}
+.entry{padding:0 8px;flex:1}
+.entry small{color:var(--red);font:700 14px system-ui;letter-spacing:.5px}
+.entry h3{margin:8px 0}
+.entry p{font:17px/1.7 var(--hand);margin:10px 0 16px}
+.entry .food-art{float:right;width:84px;transform:rotate(6deg)}
+.journal .dark{color:#fff8df;background:#345d4d}
+.next-note{background:#ffe79a;padding:12px 16px;transform:rotate(-1.5deg);font:16px var(--hand);box-shadow:1px 3px 4px #5c41132e}
+.bookmarks{display:grid;grid-template-columns:repeat(5,1fr);gap:5px}
+.journal .bookmarks button{background:#e3e9d7;border-bottom:2px solid #bbc5b2;font-size:13px;padding:3px}
+.journal .bookmarks .active{background:#9b4235;color:#fff9e8;border-color:#6e291d}
+@media(max-width:760px){
+ #popup.journal{width:min(480px,97vw);border-width:4px}
+ .spread-pages{display:block}
+ .spread-pages>section{padding:10px 15px}
+ .journal h3{font-size:20px;margin:0 0 6px}
+ .journal td button{font-size:13px;min-height:30px;padding:3px 5px}
+ .journal table,.journal th,.turns{font-size:13px}
+ .journal :is(th,td):last-child{width:41px}
+ .journal :is(th,td):first-child{width:30px}
+ .turns{margin:0}
+ .page-right{gap:8px;border-top:1px solid #a28b60}
+ .log-count,.entry p,.next-note{font-size:14px}
+ .entry p{margin:4px 0;line-height:1.35}
+ .entry h3{font-size:17px}
+ .entry small,.journal .bookmarks button,.journal button{font-size:12px}
+ .next-note{padding:5px 9px;transform:none}
+ .entry .food-art{width:50px}
+ .bookmarks{gap:3px}
+ .journal .bookmarks button{min-height:28px}
+}

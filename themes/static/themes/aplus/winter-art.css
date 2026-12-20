@@ -1,0 +1,147 @@
+/* The margins carry the landscape. Content stays on quieter paper. */
+body.theme-aplus {
+  --ap-bg: #e3edf4;
+  --ap-bg-2: #d7e5ed;
+  --ap-line-strong: #839ca9;
+  --ap-surface: #fff9ec;
+  --ap-surface-2: #f7ecd8;
+  --ap-ink: #203e51;
+  --ap-ink-soft: #324b59;
+  --ap-muted: #495f69;
+  --ap-line: #d5bf99;
+  --ap-accent: #a13023;
+  --ap-green: #276454;
+  --ap-radius: 12px;
+  --scene: url(img/winter/forest.webp);
+  --veil: #e3eff8e8;
+  background: var(--ap-bg) var(--scene) center / 100% 100% fixed no-repeat;
+}
+html.dark body.theme-aplus {
+  --ap-bg: #071e21;
+  --ap-bg-2: #0c292c;
+  --ap-surface: #103336;
+  --ap-surface-2: #1b4144;
+  --ap-ink: #fff2d4;
+  --ap-ink-soft: #ede3ce;
+  --ap-muted: #bdceca;
+  --ap-line: #496462;
+  --ap-line-strong: #96784c;
+  --ap-accent: #ffcf7c;
+  --ap-accent-2: #efbb64;
+  --ap-on-accent: #102728;
+  --ap-green: #a6e1ca;
+  --scene: url(img/winter/velvet.webp);
+  --veil: #041d20ef;
+}
+body.theme-aplus main {
+  background: linear-gradient(90deg,transparent, var(--veil) 17% 83%, transparent);
+  /* Decorative overhangs and wide article tables scroll inside their own
+     blocks; the page itself must never gain a horizontal scrollbar. */
+  overflow-x: clip;
+}
+body.theme-aplus main > :is(.max-w-7xl,.max-w-6xl) {
+  max-width: min(80rem, max(74vw, 68rem));
+}
+body.theme-aplus .cmap::before, body.theme-aplus .cmap::after {display:none}
+body.theme-aplus .cmap {--cmap-node-h: 350px}
+body.theme-aplus .cmap--pins {--cmap-node-h: 428px}
+.theme-aplus .ap-illustration {
+  display: block;
+  width: 84px;
+  aspect-ratio: 1;
+  flex: none;
+  background: var(--paper-art) center / contain no-repeat;
+  pointer-events: none;
+}
+.dark .theme-aplus .ap-illustration {background-image: var(--glass-art)}
+.theme-aplus button .ap-illustration {width: 50px}
+.theme-aplus [data-theme-slot="ege-catalog"] > .ap-illustration {float:right;width:92px}
+.theme-aplus .cnode__head {align-items:center}
+.theme-aplus .cnode__title {overflow-wrap:anywhere;font:600 17px/1.3 var(--ap-display)}
+body.theme-aplus .cmap .cnode__face,
+body.theme-aplus [data-theme-slot] .ap-ege-card {
+  outline: 1px solid color-mix(in srgb, #bf9453 65%, transparent);
+  outline-offset: -6px;
+  border-radius: 12px;
+  padding: 21px;
+}
+body.theme-aplus [data-theme-slot] .ap-ege-card:focus-visible {
+  outline: 3px solid var(--ap-focus);
+  outline-offset: 3px;
+}
+.theme-aplus .ap-ege-card > .flex:first-child {flex-wrap:wrap}
+.theme-aplus .ap-ege-card .ap-illustration {width:100%;height:82px}
+.theme-aplus .ap-ege-card .min-w-0 > .font-medium {
+  font: 600 17px/1.32 var(--ap-display);
+  overflow-wrap:anywhere;
+}
+.theme-aplus .ap-ege-card .text-xs {flex-wrap:wrap}
+html.dark body.theme-aplus [data-theme-slot] .ap-ege-card {
+  border-radius: 48% 48% 12px 12px / 38px 38px 12px 12px;
+  background-image: radial-gradient(ellipse at 50% 18%, #fff3ca18, transparent 70%);
+}
+/* Course coverage and last-exam accuracy are independent. */
+body.theme-aplus .ap-ege-card[data-study="covered"] {background-color:#d9efda;border-color:#37835a}
+body.theme-aplus .ap-ege-card[data-study="next"] {background-color:#ffebbd;border-color:#c48318}
+html.dark body.theme-aplus .ap-ege-card[data-study="covered"] {background-color:#154932;border-color:#60c890}
+html.dark body.theme-aplus .ap-ege-card[data-study="next"] {background-color:#573b19;border-color:#ffbd50}
+@media (min-width: 1280px) {
+  html:not(.dark) body.theme-aplus:has(.cmap, .ap-ege-card)::before,
+  html:not(.dark) body.theme-aplus:has(.cmap, .ap-ege-card)::after {
+    content:"";
+    position:fixed;
+    bottom:3vh;
+    width:min(8vw,170px);
+    aspect-ratio:1;
+    background:center / contain no-repeat url(img/winter/paint1.webp);
+    pointer-events:none;
+    left:0;
+  }
+  html:not(.dark) body.theme-aplus:has(.cmap, .ap-ege-card)::after {
+    left:auto;right:0;background-image:url(img/winter/paint2.webp);
+  }
+  html:not(.dark) body.theme-aplus:has(.ap-ege-card)::before {background-image:url(img/winter/paint0.webp)}
+}
+@media (max-width: 1279px) {
+  body.theme-aplus main {background:var(--veil)}
+  body.theme-aplus {background-size:cover}
+}
+@media (max-width: 767px) {
+  .theme-aplus button .ap-illustration {width:40px}
+  .theme-aplus .cnode__head .ap-illustration {width:56px}
+  .theme-aplus [data-theme-slot="ege-catalog"] > .ap-illustration {width:58px}
+  .theme-aplus .ap-ege-card .ap-illustration {height:62px}
+}
+
+.theme-aplus .cnode__actions, .theme-aplus .cnode__chips {flex-wrap:wrap}
+.theme-aplus .cnode__chips {padding-left:0}
+.theme-aplus .cmap {--cmap-badge-mid:64px}
+@media (max-width: 767px) {
+  .theme-aplus .border-b:has(+ [data-theme-slot="ege-catalog"]) {flex-wrap:wrap}
+  .theme-aplus button:has(.ap-illustration) + .flex {flex-wrap:wrap;gap:10px}
+  .theme-aplus button:has(.ap-illustration) + .flex > .flex-1 {flex-basis:100%}
+  .theme-aplus button:has(.ap-illustration) + .flex .w-32 {width:106px}
+  .theme-aplus button:has(.ap-illustration) + .flex .w-16 {width:44px}
+  .theme-aplus button:has(.ap-illustration) > span {flex-wrap:wrap;gap:8px}
+  .theme-aplus button:has(.ap-illustration) .flex-1 {flex-basis:55%;overflow-wrap:anywhere}
+  .theme-aplus .cnode__actions {gap:4px}
+  .theme-aplus .cnode__btn {padding-inline:8px}
+}
+
+.theme-aplus .article-column .marker-layer {max-width:100%}
+body.theme-aplus main > section.from-brand-600.to-brand-900 {
+  background:linear-gradient(100deg,#102e39ed,#173d4580);
+}
+body.theme-aplus main:has(> section.from-brand-600.to-brand-900) {overflow-x:clip}
+.theme-aplus .ap-ege-card .ap-ege-num.bg-emerald-100 {color:#075633;background:#b9efcd}
+.theme-aplus .ap-ege-card .ap-ege-num.bg-amber-100 {color:#754208;background:#ffe6a0}
+.theme-aplus .ap-ege-card .ap-ege-num.bg-red-100 {color:#8d221c;background:#ffd6d3}
+@media (max-width:767px) {
+  .theme-aplus .grid:has(+ .border-b + [data-theme-slot="ege-catalog"]) {grid-auto-flow:dense}
+  .theme-aplus .grid:has(+ .border-b + [data-theme-slot="ege-catalog"]) > :not(.col-span-2),
+  .theme-aplus .grid:has(+ .border-b + [data-theme-slot="ege-catalog"]) > div > a {
+    flex-direction:column;gap:4px;padding:10px;text-align:center;
+  }
+  .theme-aplus .grid:has(+ .border-b + [data-theme-slot="ege-catalog"]) .text-6xl {font-size:34px}
+  .theme-aplus .grid:has(+ .border-b + [data-theme-slot="ege-catalog"]) .text-base {font-size:14px;text-align:center}
+}

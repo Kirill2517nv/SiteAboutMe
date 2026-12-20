@@ -1,0 +1,56 @@
+#family .statsIcon{width:52px;height:52px;filter:drop-shadow(2px 3px 1px #00276570)}
+#family .stats .pane{padding:0;background:#f3f7fe;container-type:inline-size}
+#family .statTabs{display:flex;flex-wrap:wrap;gap:3px;position:sticky;top:0;background:#ece9d8;padding:8px;border-bottom:1px solid #98abc7}
+#family .statTabs button{flex:1 0 auto;font: bold 14px Tahoma,sans-serif;padding:6px;color:#173969}
+#family .statTabs button[aria-pressed=true]{background:#205ab5;color:white;border-color:#16418c}
+#family .statBody{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:14px;padding:14px;align-items:start}
+#family .statSummary{grid-column:1/-1}
+#family .statBody section{background:white;border:1px solid #b1c7e7}
+#family .statBody h3{font:bold 15px Tahoma,sans-serif;color:#164483;margin:0;padding:8px 10px;background:linear-gradient(#ecf4ff,#d4e5fd);border-bottom:1px solid #b1c7e7}
+#family .statBody dl{display:grid;grid-template-columns:1fr auto;font:14px/1.35 Tahoma,sans-serif;margin:0}
+#family .statBody :is(dt,dd){padding:7px 10px;margin:0}
+#family .statBody dd{text-align:right;font-weight:bold;color:#123c7c;font-variant-numeric:tabular-nums}
+#family .statBody :is(dt,dd):nth-of-type(even){background:#f2f7ff}
+#family .stats .pane>p{margin:0 14px 14px;font:13px/1.4 Tahoma,sans-serif;color:#455b79}
+@container (max-width:580px){
+ #family .statBody{grid-template-columns:1fr;gap:8px;padding:8px}
+ #family .statTabs{display:grid;grid-template-columns:repeat(6,1fr);padding:5px}
+ #family .statTabs button{grid-column:span 2;font-size:13px;padding:6px 2px}
+ #family .statTabs button:nth-last-child(-n+2){grid-column:span 3}
+ #family .statBody :is(dt,dd){padding:6px}
+}
+@media(max-width:620px){#family .statsIcon{width:46px;height:46px}}
+
+#family.statsDesktop{margin:0;padding:clamp(4px,3vw,44px);background:linear-gradient(#4389ce,#97cff2 65%,#57954a 65%,#336135);min-height:100dvh;font:15px Tahoma,sans-serif;color:#16233f}
+#family.statsDesktop,#family.statsDesktop *{box-sizing:border-box}
+#family.statsDesktop main{margin:auto;max-width:1040px;border:3px solid #1150c9;border-radius:8px 8px 0 0;background:#fff;box-shadow:5px 9px 26px #1235;overflow:hidden}
+#family.statsDesktop header,#family .statBar,#family .statSearch{display:flex;align-items:center;gap:10px;padding:8px 10px}
+#family.statsDesktop header{justify-content:space-between;color:white;background:linear-gradient(#68a6ff,#1760d9 20%,#1049ba 65%,#2269e3)}
+#family.statsDesktop header{flex-wrap:wrap}
+#family.statsDesktop header a{color:white;white-space:nowrap}
+#family.statsDesktop h1{font-size:16px;margin:0}
+#family.statsDesktop .pane{overflow:auto;max-height:82dvh;min-height:38dvh}
+#family.statsDesktop button{cursor:pointer;border:1px solid #8ca0bc;border-radius:3px;background:linear-gradient(white,#e2e8f3);color:#133c72;padding:6px;font:14px Tahoma,sans-serif}
+#family .statBar,#family .statSearch{flex-wrap:wrap;background:#ece9d8;border-bottom:1px solid #bdcbe1;font-size:14px}
+#family .statBar strong{overflow-wrap:anywhere}
+#family .statSearch{background:#e1edff}
+#family .statSearch input{flex:1;min-width:125px;max-width:360px;background:white;color:#132747;font:16px Tahoma,sans-serif;padding:6px;border:1px solid #7695be}
+#family .statSearch span{margin-right:auto;font-size:13px}
+#family .statGrid{overflow:auto;max-height:60vh}
+#family .statGrid table{border-collapse:separate;border-spacing:0;min-width:100%;background:white;font:14px Tahoma,sans-serif;color:#163356;font-variant-numeric:tabular-nums}
+#family .statGrid th{position:sticky;top:0;background:#d0dff5;z-index:2}
+#family .statGrid :is(td,th){border-right:1px solid #cfdaea;border-bottom:1px solid #d4e1f3;text-align:center;padding:0}
+#family .statGrid tr{cursor:pointer;background:white}
+#family .statGrid tbody tr:nth-child(even){background:#edf5ff}
+#family .statGrid tbody tr.statMe{background:#e1f4d9}
+#family .statGrid tbody tr:is(:hover,:focus-within){background:#fff2bf}
+#family .statGrid :is(td,th):first-child{position:sticky;left:0;min-width:145px;max-width:210px;text-align:left}
+#family .statGrid td:first-child{background:inherit;z-index:1}
+#family .statGrid th:first-child{z-index:3}
+#family .statGrid button{display:block;width:100%;font:bold 13px/1.3 Tahoma,sans-serif;padding:9px 8px;background:none;box-shadow:none;border:0;color:#154382;text-align:inherit;white-space:normal;overflow-wrap:anywhere}
+#family .statGrid th button{min-width:72px;overflow-wrap:normal}
+#family .statListing p{padding:10px 12px;margin:0;font:13px/1.4 Tahoma,sans-serif;color:#314f74}
+@container(max-width:540px){
+ #family .statGrid :is(td,th):first-child{min-width:112px;max-width:136px}
+ #family .statSearch input{flex-basis:100%;max-width:none}
+}

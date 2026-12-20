@@ -1,0 +1,8 @@
+/* Exam pages share the task navigator with practice. */
+body.theme-aplus:has([data-theme-slot="exam-shell"]) .site-header {
+  box-shadow: none;
+}
+
+body.theme-aplus [data-theme-slot="exam-shell"] :where(.animate-spin, .animate-pulse) {
+  animation-duration: 1.6s;
+}

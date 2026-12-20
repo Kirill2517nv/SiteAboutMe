@@ -1,0 +1,84 @@
+/*
+ * A+ «Тёплый вечер: лампово».
+ * Tokens alone; the component files are loaded after this file.
+ */
+:root {
+  --ap-ui: 'Golos Text', 'Inter', system-ui, -apple-system, 'Segoe UI', sans-serif;
+  --ap-display: 'Literata', Georgia, 'Times New Roman', serif;
+  --ap-mono: 'JetBrains Mono', ui-monospace, SFMono-Regular, Consolas, monospace;
+}
+
+body.theme-aplus {
+  --ap-bg: #f2e7d8;
+  --ap-bg-2: #eadbc9;
+  --ap-surface: #fff9f1;
+  --ap-surface-2: #f8ebdd;
+  --ap-stage: #ecdfcf;
+  --ap-ink: #33231b;
+  --ap-ink-soft: #594434;
+  --ap-muted: #6b5444;
+  --ap-faint: #a08977;
+  --ap-line: #d8c5b3;
+  --ap-line-strong: #b8a18b;
+  --ap-accent: #96471d;
+  --ap-accent-2: #c78a54;
+  --ap-on-accent: #fff9f2;
+  --ap-blue: #445f6d;
+  --ap-red: #a24c41;
+  --ap-green: #5a7354;
+  --ap-green-glow: rgba(90, 115, 84, .42);
+  --ap-focus: #8a4a20;
+  --ap-glow: rgba(197, 125, 63, .22);
+  --ap-radius: 22px;
+  --ap-shadow: 0 10px 28px rgba(84, 50, 26, .10);
+  --ap-gold: #d9a45f;
+  --ap-cream: #fff3e2;
+  --ap-wood: #8b5a38;
+  --ap-wood-dark: #5a3622;
+  --ap-paper-line: rgba(90, 65, 45, .08);
+  --ap-lamp: #fff2c6;
+  --ap-plum: #7a4a5a;
+
+  background-color: var(--ap-bg);
+  color: var(--ap-ink);
+}
+
+html.dark body.theme-aplus {
+  --ap-bg: #221713;
+  --ap-bg-2: #2b1d17;
+  --ap-surface: #2e211a;
+  --ap-surface-2: #392820;
+  --ap-stage: #281b15;
+  --ap-ink: #f4e8d9;
+  --ap-ink-soft: #d3bfa8;
+  --ap-muted: #ad9783;
+  --ap-faint: #806c5d;
+  --ap-line: #453229;
+  --ap-line-strong: #644b3b;
+  --ap-accent: #e3a15e;
+  --ap-accent-2: #f0c28b;
+  --ap-on-accent: #2a170c;
+  --ap-blue: #93aeb8;
+  --ap-red: #d67b6c;
+  --ap-green: #91ad8c;
+  --ap-green-glow: rgba(145, 173, 140, .34);
+  --ap-focus: #ffd3a2;
+  --ap-glow: rgba(227, 161, 94, .22);
+  --ap-shadow: 0 10px 28px rgba(0, 0, 0, .28);
+  --ap-gold: #e8b879;
+  --ap-cream: #f6e7d3;
+  --ap-wood: #a36b42;
+  --ap-wood-dark: #4a2e1e;
+  --ap-paper-line: rgba(255, 233, 210, .06);
+  --ap-lamp: #fff2c6;
+  --ap-plum: #c59cb0;
+
+  /* base.html forces the default dark page colour with !important. */
+  background-color: var(--ap-bg) !important;
+  color: var(--ap-ink);
+}
+
+body.theme-aplus ::selection {
+  background: var(--ap-accent-2);
+  color: var(--ap-ink);
+}

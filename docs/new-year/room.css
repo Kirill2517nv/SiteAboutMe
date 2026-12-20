@@ -1,0 +1,215 @@
+*{box-sizing:border-box}
+body{margin:0;color:#fff7df;background:radial-gradient(ellipse at 65% 20%,#213252,#0c1528 75%);min-height:100vh;font:16px/1.4 system-ui,sans-serif}
+main{width:min(1240px,96%);margin:auto;padding:24px 0}
+header,.line,nav,#jumps{display:flex;align-items:center;justify-content:space-between;gap:10px}
+header{margin-bottom:18px}
+small{font:700 13px monospace;letter-spacing:2px;color:#ffcf79}
+h1,h2{font:700 clamp(28px,4vw,46px)/1.12 Georgia,serif;margin:6px 0}
+button{font:inherit;font-weight:600;color:inherit;cursor:pointer;background:#ffffff0b;border:1px solid #ffffff30;border-radius:8px;padding:9px 15px;min-height:42px}
+button:hover,button:focus-visible{box-shadow:inset 0 0 0 2px #e59236}
+button:focus-visible,summary:focus-visible{outline:3px solid #52bacf}
+button:disabled{opacity:.55;cursor:default}
+.gold{background:#ffcf79;color:#231c17;border-color:transparent}
+#room,.layer{background:url(desk-clear.png) top center/100% auto no-repeat}
+#room{position:relative;aspect-ratio:3;overflow:hidden;border-radius:14px;box-shadow:0 10px 28px #0005}
+.layer{inset:0;position:absolute;background-position:bottom;pointer-events:none}
+#tree{clip-path:polygon(0 0,17% 0,17% 64%,13% 88%,0 88%)}
+#tv{clip-path:inset(26% 64% 23% 17%)}
+/* Keep the lamp, PC, keyboard and the wood under them in the same frame. */
+#pc{clip-path:polygon(70% 24%,100% 24%,100% 100%,65% 100%,65% 61%,70% 56%)}
+#street{clip-path:inset(30% 30% 55% 36%)}
+.spot[data-go="computer"]{left:71%;top:30%;width:13%;height:36%}
+.spot{position:absolute;border:0;background:none;min-height:0}
+.spot:is(:hover,:focus-visible){box-shadow:inset 0 0 0 2px #ffdf92;background:#ffd68115}
+nav{justify-content:center;flex-wrap:wrap;margin:12px 0}
+nav button,#next,#jumps button{background:none;border:none;color:#ffda95;padding:6px 11px}
+.bar{border:1px solid #455673;border-radius:14px;padding:12px 22px;background:#1a2944}
+.gear{position:absolute;z-index:1;padding:0;min-height:0;background:transparent;border:0;border-radius:0}
+.gear svg{display:block;width:100%;height:100%;overflow:visible}
+.winter-gear{position:absolute;left:34.6%;bottom:9%;width:14.9%;aspect-ratio:2/3;background:url(winter-gear.png) center/contain no-repeat;filter:drop-shadow(3px 4px 3px #160900a8);pointer-events:none}
+.skis{left:35%;bottom:13%;width:5.7%;height:66%;transform:skewX(-6deg)}
+.sled{left:39%;bottom:11%;width:10.8%;height:23%}
+.calendar{left:86.25%;top:14.4%;width:5.7%;height:8%;transform:rotate(-6deg)}
+.gear:hover,.gear:focus-visible{box-shadow:inset 0 0 0 2px #ffdf92;border-radius:6px;background:#ffd68115}
+#back{display:none;left:0;top:65%;width:6.9%;height:34%}
+body.student{overflow:hidden;background:#090f1b}
+.student main{width:100%;padding:0}
+.room-controls,.student main>:not(#panorama):not(.room-controls){display:none}
+.student .room-controls{display:block}
+.room-controls button{
+    position:fixed;z-index:5;width:44px;height:44px;padding:0;
+    background:#10172699;border:1px solid #ffffff5e;border-radius:50%;
+    font:32px/1 system-ui;box-shadow:0 2px 8px #0004;touch-action:manipulation
+}
+.room-controls button:hover,.room-controls button:focus-visible{background:#101726ed}
+.room-controls button:disabled{visibility:hidden}
+#roomExit{top:max(12px,env(safe-area-inset-top));right:max(12px,env(safe-area-inset-right))}
+#roomLeft,#roomRight{top:calc(50% - 22px)}
+#roomLeft{left:max(10px,env(safe-area-inset-left))}
+#roomRight{right:max(10px,env(safe-area-inset-right))}
+.student #panorama{
+    --scene-width:max(100vw,174dvh);
+    --edge:max(0px,calc(50dvh - var(--scene-width) / 6));
+    height:100dvh;overflow:auto;overscroll-behavior:none;scrollbar-width:none;
+    scroll-padding-inline:60px
+}
+.student #panorama::-webkit-scrollbar{display:none}
+/* The original 3:1 interaction area sits inside the full 2.16:1 illustration. */
+.student #room{
+    width:var(--scene-width);margin-block:var(--edge);
+    border-radius:0;box-shadow:none;container-type:inline-size;
+    background:none;overflow:visible;isolation:isolate
+}
+.student #room::before,.student #room::after{
+    content:"";position:absolute;inset:max(-6.48cqw, -1 * var(--edge)) 0;
+    background:center/cover no-repeat url(room-wide.png);z-index:-1;pointer-events:none
+}
+.student #room::before{z-index:-2}
+.student #room::after{
+    background-image:url(room-walls.png);
+    mask-image:linear-gradient(black 69%,transparent 76%)
+}
+.student #tv{
+    clip-path:polygon(18% 35.6%,21.2% 29%,23% 28.6%,32.6% 29.9%,33.6% 31%,34% 64%,34% 73%,18% 76%);
+    mask-image:linear-gradient(black 73%,transparent 78%)
+}
+/* The lamp moves slightly when the computer appears. Keep its whole silhouette. */
+.student #pc{
+    clip-path:polygon(72% 31%,82% 29.6%,86% 35%,87.8% 37%,89.4% 31.5%,92.4% 34%,92% 39%,96% 48%,97% 52%,96% 60%,100% 67%,100% 85%,82% 85%,65% 74%,65% 70%,73.5% 62.5%,70.6% 61%);
+    mask-image:linear-gradient(black 80%,transparent 85%)
+}
+.student #back{display:block}
+.student .spot,.student .gear{padding:0}
+@media(max-width:720px){
+ .calendar:after{content:"";position:absolute;inset:-85% -20% -30%}
+ .skis{width:6.5%}
+}
+#panorama{border-radius:14px}
+.student #panorama{border-radius:0}
+#meter{margin:9px 0 17px;display:flex;gap:4px}
+#meter i{height:7px;flex:1;background:#455673;border-radius:3px}
+#meter i.on{background:#ffc660}
+#last,details{color:#c6d3e6}
+details{margin:18px 0;padding:0 8px;font-size:14px}
+summary{cursor:pointer;font-weight:600}
+input{flex:1;min-width:0;accent-color:#ffc766;margin:17px 0}
+output{font:bold 18px monospace;color:#ffce76}
+#jumps{justify-content:start;flex-wrap:wrap;gap:3px}
+#jumps button{border:1px solid #ffffff30}
+dialog{width:min(890px,96%);max-height:94dvh;border:none;border-radius:12px;background:repeating-linear-gradient(0deg,#eee0c000 0 29px,#708e961a 29px 30px),#fff2d3;color:#29291f;padding:22px 30px;box-shadow:0 20px 90px #0008}
+dialog::backdrop{background:#070d1dba;backdrop-filter:blur(4px)}
+dialog small{color:#89502b}
+dialog button{background:#fffbec;border-color:#baa888}
+dialog h2{font-size:34px}
+.dark{background:#193753;color:white}
+.actions{display:flex;flex-wrap:wrap;gap:8px}
+.zoom{height:200px;background:url(room-concept.png) no-repeat;background-size:cover;border-radius:10px;margin-top:12px}
+@media(max-width:720px){
+main{width:94%;padding-top:14px}body{font-size:14px}small{font-size:11px;letter-spacing:1px}
+header button{max-width:122px;padding:7px}
+#room{border-radius:7px}.spot{padding:0}
+nav{gap:0;margin:6px 0}nav button{padding:5px 7px;font-size:13px}
+.bar{padding:10px}#plus{flex-shrink:0;padding:8px}
+#next{text-align:right;padding:0;max-width:55%}
+dialog{padding:12px;max-width:97%}dialog h2{font-size:26px}
+}
+
+/* Three panes in the wide room illustration, behind the foreground objects. */
+#room #winter-snow {
+    position:absolute;left:37%;top:0;width:36%;height:46%;pointer-events:none;
+    clip-path:polygon(0 0,26% 0,26% 100%,33% 100%,33% 0,78% 0,78% 100%,83% 100%,83% 13%,100% 13%,100% 100%,0 100%);
+}
+
+/* Wall calendar and its full-screen view */
+.calendar:not(.corrected) .correction{display:none}
+#room .calendar:before{content:"";position:absolute;inset:-145% -10% -10%}
+#yearBook{
+ width:100vw;height:100dvh;max-width:none;max-height:none;margin:0;padding:0;
+ border:0;border-radius:0;background:radial-gradient(ellipse,#532f1fc7,#120b09ed);
+}
+#yearBook[open]{display:grid;place-items:center}
+#yearClose{position:absolute;right:12px;top:12px;width:44px;height:44px;padding:0;z-index:1;
+ background:#211610db;border:1px solid #ffe7c57a;color:#ffefd6;border-radius:50%;font:28px/1 Georgia}
+#yearClose:hover{background:#543121}
+.yearSheet{
+ position:relative;width:min(94vw,calc((100dvh - 132px) * 1.5),1500px);
+ padding:clamp(6px,1vw,15px);border-radius:4px;color:#361d0f;
+ background:linear-gradient(100deg,#dbb47c,#fff1cb 22%,#f5d59e 93%,#dfb981);
+ box-shadow:0 3px #ad8053,0 5px #ebc48a,0 8px #92633b,0 24px 50px #100603bf
+}
+.yearSheet:before{
+ content:"";position:absolute;top:-10px;left:5%;right:5%;height:20px;
+ background:repeating-linear-gradient(90deg,#2f211b 0 2px,#d2a579 2px 4px,#482817 4px 6px,transparent 6px 20px);
+ filter:drop-shadow(1px 2px 1px #39160c88)
+}
+.yearPicture{aspect-ratio:3/2;display:grid;place-items:center;background:#29170e}
+#yearQuestion{height:100%;aspect-ratio:1;background:#000;color:white;text-align:center;align-content:center;font:clamp(26px,6vmin,84px) Georgia,serif}
+#yearCard{width:100%;height:100%;object-fit:contain}
+.yearSwitch{display:flex;justify-content:center;gap:clamp(14px,5vw,60px);padding-top:8px}
+#yearBook [data-year]{
+ background:none;color:#694529;border:0;border-radius:0;padding:2px 12px;
+ font:bold clamp(24px,5vmin,46px)/1.1 Georgia,serif
+}
+#yearBook [aria-pressed=true]{color:#991d0d;text-decoration:underline;text-decoration-thickness:3px;text-underline-offset:4px}
+#yearBook [data-year]:hover{color:#b43813;box-shadow:none}
+@media(max-height:500px){
+ .yearSheet{width:min(88vw,calc((100dvh - 92px) * 1.5));padding:6px}
+}
+
+#memoryNote{
+ width:min(1000px,95vw);max-height:94dvh;padding:0;
+ border:1px solid #b87b44;border-radius:5px;color:#452818;
+ background:linear-gradient(115deg,#ffeac6,#fff4dc 55%,#f5d9a9);
+ font:clamp(16px,2vmin,19px)/1.38 Georgia,serif
+}
+#memoryNote h2{color:#882d1d;font:bold clamp(23px,4.6vmin,32px)/1.1 Georgia,serif;margin:0 0 .65em}
+#memoryNote p{margin:.75em 0}
+#memoryNote form{text-align:right;margin-top:1.2em}
+#memoryNote button{color:#fff4d9;background:#852c1c;border:1px solid #602219;border-radius:6px}
+#memoryNote button:hover{background:#692011}
+.calendar .ink{stroke-dasharray:1}
+
+#memoryNote[open]{display:grid;grid-template-columns:45% 1fr;align-items:center}
+.squareView{position:relative;aspect-ratio:4/5;align-self:start}
+.squareScene{display:block;width:100%}
+#squareFriends{position:absolute;inset:0;overflow:hidden;pointer-events:none}
+#squareFriends i{position:absolute;aspect-ratio:1;background:url(square-students.png) no-repeat;
+ background-size:400% 400%;transform:translate(-50%,-97%);filter:drop-shadow(1px 2px 1px #33284455)}
+#squareCount{font:600 14px/1.35 system-ui;color:#714527}
+#squareFriends.ready{animation:meet .8s .5s backwards}
+@keyframes meet{from{opacity:0}to{opacity:1}}
+@media(prefers-reduced-motion:reduce){#squareFriends.ready{animation:none}}
+.memoryText{padding:clamp(18px,2.5vw,36px)}
+#yearBook .yearSwitch{align-items:center;flex-wrap:wrap;column-gap:3vw;row-gap:3px}
+#yearBook #squareReplay{font-size:15px;background:#822b18;color:#fff2ce;border-radius:6px}
+@media(max-width:760px){
+ #memoryNote[open]{display:block;width:min(94vw,490px)}
+ .squareView{width:min(100%,43dvh);margin:auto}
+ .memoryText{padding:18px}
+}
+
+#skyShow{display:none;position:absolute;inset:0 0 auto;width:100%;pointer-events:none}
+.finalCard #skyShow{display:block}
+#skyShow .bursts{fill:none;stroke:currentColor;stroke-width:1.6;stroke-dasharray:1 2.6;stroke-linecap:round}
+.bursts g{transform-box:fill-box;transform-origin:center;filter:drop-shadow(0 0 1px currentColor)}
+.peace{filter:drop-shadow(0 0 3px #ff9f31)}
+#crowdControl{display:grid;grid-template-columns:1fr auto;gap:4px;font:600 14px system-ui}
+#crowdControl input{grid-column:1/-1;width:100%;accent-color:#882d1d;min-height:26px;margin:0}
+#crowdControl output{color:#882d1d;font:bold 16px monospace}
+@media(prefers-reduced-motion:no-preference){
+ .finalCard[open] .bursts g{animation:skyBurst 1.6s ease-out 2 backwards}
+ .finalCard[open] .peace{animation:meet 1s 1.4s backwards}
+ #squareFriends .arriving{animation:joinSquare 2.6s 1.25s backwards}
+}
+@keyframes skyBurst{
+ 0%{opacity:0;transform:scale(.03)}
+ 28%{opacity:1}
+ 70%{opacity:1;transform:scale(.94)}
+ 100%{opacity:.68;transform:scale(1)}
+}
+@keyframes joinSquare{
+ 0%{opacity:0;translate:0 18px;scale:.6;z-index:11000}
+ 30%,68%{opacity:1;translate:0;scale:1.23;z-index:11000;filter:drop-shadow(0 0 4px #fff9be) drop-shadow(0 0 8px #ff9b19)}
+ 99%{z-index:11000}
+ 100%{opacity:1;translate:0;scale:1}
+}

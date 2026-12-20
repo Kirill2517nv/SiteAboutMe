@@ -91,7 +91,7 @@
                             </div>
                         </div>
                         {% if bar.attempted %}
-                        <div class="absolute bottom-full left-1/2 -translate-x-1/2 mb-1 opacity-0
+                        <div class="{% if winter and forloop.parentloop.last %}ny-last-tip {% endif %}absolute bottom-full left-1/2 -translate-x-1/2 mb-1 opacity-0
                                     group-hover:opacity-100 transition-opacity pointer-events-none
                                     px-2 py-1 rounded bg-gray-900 text-white text-xs whitespace-nowrap z-10">
                             {{ bar.title }}: {{ bar.correct }} из {{ bar.attempted }}
@@ -193,7 +193,7 @@
     </div>
 
     <!-- Вкладка: карта 27 заданий -->
-    <div x-show="tab === 'tasks'">
+    <div x-show="tab === 'tasks'" data-theme-slot="ege-catalog">
         {% if has_marks or user.is_superuser %}
         {# Пояснение к рамкам – всем, кто их видит; учителю и без отметок, чтобы знал, что значит кнопка. #}
         <div class="flex flex-wrap gap-x-8 gap-y-3 mb-5 text-sm text-gray-600 dark:text-slate-400">
@@ -207,7 +207,7 @@
             </span>
         </div>
         {% endif %}
-        <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-3">
+        <div class="{% if winter_scene %}ny-wall {% endif %}grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-3">
             {% for task in overview.tasks %}
             {% if task.linked_first %}
             {% comment %}
@@ -261,8 +261,9 @@
                 </button>
             </form>
             {% endif %}
-            <a href="{% url 'ege:ege_task' task.page_number %}"
-               class="group block h-full rounded-xl border p-4 hover:border-brand-300 dark:hover:border-cyan-500 hover:shadow-md transition-all
+            <a {% if winter_scene %}data-window="{{ task.number }}"{% endif %} href="{% url 'ege:ege_task' task.page_number %}"
+               {% if theme_pack_id == 'aplus' %}data-study="{{ task.mark }}" :data-study="mark"{% endif %}
+               class="ap-ege-card group block h-full rounded-xl border p-4 hover:border-brand-300 dark:hover:border-cyan-500 hover:shadow-md transition-all
                {% if task.mark == 'covered' %}bg-emerald-50 dark:bg-emerald-950/30 border-emerald-300 dark:border-emerald-800 ring-2 ring-emerald-400 dark:ring-emerald-600
                {% elif task.mark == 'next' %}bg-amber-50 dark:bg-amber-950/30 border-amber-300 dark:border-amber-800 ring-2 ring-amber-400 dark:ring-amber-500
                {% else %}bg-white dark:bg-slate-800 border-gray-100 dark:border-slate-700{% endif %}"
@@ -271,8 +272,9 @@
                    'bg-amber-50 dark:bg-amber-950/30 border-amber-300 dark:border-amber-800 ring-2 ring-amber-400 dark:ring-amber-500': mark === 'next',
                    'bg-white dark:bg-slate-800 border-gray-100 dark:border-slate-700': !mark }">
                 <div class="flex items-start gap-3">
+                    {% if theme_pack_id == 'aplus' %}{% include 'themes/_illustration.html' with kind='ege' number=task.number only %}{% endif %}
                     {# Цвет – по последнему экзамену, как на карточке задания; без экзамена серый. #}
-                    <span class="shrink-0 w-10 h-10 rounded-lg flex items-center justify-center font-bold
+                    <span class="ap-ege-num shrink-0 w-10 h-10 rounded-lg flex items-center justify-center font-bold
                         {% if not task.exam.last or task.exam.last.accuracy is None %}bg-gray-100 dark:bg-slate-700 text-gray-500 dark:text-slate-400
                         {% elif task.exam.last.accuracy >= 75 %}bg-emerald-100 dark:bg-emerald-900/40 text-emerald-700 dark:text-emerald-300
                         {% elif task.exam.last.accuracy >= 50 %}bg-amber-100 dark:bg-amber-900/40 text-amber-700 dark:text-amber-300
@@ -323,6 +325,7 @@
                 </div>
             </a>
             </div>
+            {% if winter_scene and forloop.last %}<div class="ny-entrance" aria-hidden="true"></div>{% endif %}
             {% if task.linked_last %}
                 </div>
             </div>
@@ -336,7 +339,7 @@
         {% if variants %}
         <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4">
             {% for item in variants %}
-            <div class="group bg-white dark:bg-slate-800 rounded-xl shadow-sm border border-gray-100 dark:border-slate-700 overflow-hidden hover:shadow-md transition-all duration-300">
+            <div class="ap-ege-variant group bg-white dark:bg-slate-800 rounded-xl shadow-sm border border-gray-100 dark:border-slate-700 overflow-hidden hover:shadow-md transition-all duration-300">
                 <div class="p-5">
                     <div class="flex items-start justify-between mb-3">
                         {% if item.is_open %}

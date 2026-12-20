@@ -69,7 +69,7 @@ def brainrot_context(user, quiz=None):
     }
 
 
-def streak_context(user, allowed=True):
+def streak_context(user, allowed=True, request=None):
     """Контекст партиала серии (_streak.html): включена ли, искать ли её ещё и
     показывать ли суперпользователю панель отладки эффектов.
 
@@ -77,6 +77,14 @@ def streak_context(user, allowed=True):
     False, чтобы партиал не появился на экзамене, срезе, самостоятельной и
     варианте – там вердикт скрыт, и огонь его бы выдал.
     """
+    from accounts import winter
+    if request and winter.participant(request):
+        allowed = allowed and not getattr(request, 'winter_excluded', False)
+        state = winter.collection(request)
+        effect = winter.choice(state, 'streak') if allowed and not state.plain else 'off'
+        return {'streak_on': effect != 'off', 'streak_hunt': False,
+                'streak_debug': effect != 'off' and user.is_superuser,
+                'streak_effect': effect}
     return {
         'streak_on': allowed and easter_eggs.is_on(user, 'streak'),
         'streak_hunt': allowed and not easter_eggs.is_found(user, 'streak'),

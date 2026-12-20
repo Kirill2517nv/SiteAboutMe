@@ -675,7 +675,7 @@ calc() от --cmap-node-h и --cmap-row-gap: поменяли высоту ка�
 <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-9">
 
   <!-- Шапка: чем является курс, и куда вернуться -->
-  <header class="flex flex-wrap items-end justify-between gap-8 mb-8">
+  <header class="{% if winter %}ny-welcome {% endif %}{% if theme_pack %}ap-welcome {% endif %}flex flex-wrap items-end justify-between gap-8 mb-8">
     <div>
       <h1 class="text-2xl sm:text-3xl font-bold text-gray-900 dark:text-white leading-tight mb-2.5">
         {% if user.is_authenticated %}
@@ -691,6 +691,8 @@ calc() от --cmap-node-h и --cmap-row-gap: поменяли высоту ка�
       </p>
     </div>
 
+    {% if winter %}{% include 'winter/door.html' %}{% endif %}
+    {% if theme_room_available %}{% include 'themes/aplus/room-door.html' %}{% endif %}
     {% if current %}
     <div class="shrink-0 flex items-center gap-4 bg-white dark:bg-slate-800 border border-gray-200 dark:border-slate-700 rounded-2xl px-4 py-3.5 shadow-sm">
       <div>
@@ -721,6 +723,7 @@ calc() от --cmap-node-h и --cmap-row-gap: поменяли высоту ка�
     </div>
     {% endif %}
   </header>
+  {% if winter %}{% include 'winter/gift.html' with home=True %}{% endif %}
 
   {% if user.is_authenticated %}
   {% comment %}
@@ -747,7 +750,7 @@ calc() от --cmap-node-h и --cmap-row-gap: поменяли высоту ка�
       <div class="flex shrink-0 gap-2">
         {% if not user.is_superuser %}
         <a href="{% url 'ege:ege_plan' %}"
-           @click="try { localStorage.setItem('news:ege-plan', 'seen') } catch (e) {}"
+           @click="(() => { try { localStorage.setItem('news:ege-plan', 'seen') } catch (e) {} })()"
            class="px-4 py-2 rounded-xl bg-brand-600 hover:bg-brand-700 text-white text-sm font-semibold transition-colors">
           Составить план
         </a>
@@ -1023,7 +1026,7 @@ calc() от --cmap-node-h и --cmap-row-gap: поменяли высоту ка�
   {% endif %}
 
   <!-- ==================== КАРТА КУРСА ==================== -->
-  <section class="cmap{% if has_pins %} cmap--pins{% endif %}">
+  <section class="cmap{% if has_pins %} cmap--pins{% endif %}" data-theme-slot="course-map">
 
     <div class="cmap__lines">
       {% for line in lines %}
@@ -1050,6 +1053,7 @@ calc() от --cmap-node-h и --cmap-row-gap: поменяли высоту ка�
 
         {% if row.is_current %}<span class="cnode__pin">вы здесь</span>{% endif %}
 
+        {% if winter_scene %}<div class="ny-block{% if row.is_done %} lit{% endif %}" aria-hidden="true"></div>{% endif %}
         <div class="cnode__inner" :class="flipped && 'is-flipped'">
 
         <div class="cnode__face cnode__face--front" @click="flipped = true">
@@ -1057,6 +1061,7 @@ calc() от --cmap-node-h и --cmap-row-gap: поменяли высоту ка�
         <div class="cnode__head">
           <span class="cnode__badge">{{ row.section.order }}</span>
           <a href="{{ row.entry_url }}" class="cnode__title" @click.stop>{{ row.title }}</a>
+          {% if theme_pack_id == 'aplus' %}{% include 'themes/_illustration.html' with kind='block' number=row.section.order only %}{% endif %}
         </div>
 
         {# Дедлайн и оценка – только вошедшему: гостю чужой график ничего не говорит #}

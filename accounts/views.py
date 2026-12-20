@@ -22,7 +22,7 @@ from django import forms
 from quizzes.models import UserResult
 from textbook.services import profile_textbook_stats
 
-from . import easter_eggs
+from . import easter_eggs, winter
 from .models import Notification, Profile, StudentGroup
 
 
@@ -177,6 +177,9 @@ class ProfileView(LoginRequiredMixin, generic.TemplateView):
                 profile.save(update_fields=['solution_name_visibility'])
             return redirect('accounts:profile')
 
+        if winter.participant(request) and 'streak' in (
+                request.POST.get('easter_egg'), request.POST.get('easter_egg_debug')):
+            raise PermissionDenied
         if 'easter_egg_debug' in request.POST:
             if not request.user.is_superuser:
                 raise PermissionDenied
@@ -259,6 +262,9 @@ class ProfileView(LoginRequiredMixin, generic.TemplateView):
                 context['test_student'] = (Profile.objects.filter(test_student_for=user)
                                            .select_related('user', 'group').first())
 
+        if is_own and winter.participant(self.request):
+            context['easter_egg_cards'] = [c for c in context['easter_egg_cards'] if c['egg'].key != 'streak']
+            context['easter_egg_preview'] = [e for e in context['easter_egg_preview'] if e.key != 'streak']
         return context
 
 
@@ -374,6 +380,8 @@ def join_view(request):
 @require_POST
 def easter_egg_found_view(request, key):
     """Секрет на странице выполнен: пасхалка открыта и включена."""
+    if key == 'streak' and winter.participant(request):
+        raise PermissionDenied
     if key not in easter_eggs.EGGS_BY_KEY:
         return JsonResponse({'error': 'Нет такой пасхалки'}, status=404)
     egg = easter_eggs.EGGS_BY_KEY[key]

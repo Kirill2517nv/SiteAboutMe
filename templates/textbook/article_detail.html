@@ -11,7 +11,7 @@
 {% endblock %}
 
 {% block content %}
-<div class="present-root present-chrome-left min-h-screen bg-gray-50 dark:bg-slate-900 text-gray-900 dark:text-slate-100" x-data="articlePresent()">
+<div class="present-root present-chrome-left min-h-screen bg-gray-50 dark:bg-slate-900 text-gray-900 dark:text-slate-100" x-data="articlePresent()" data-theme-slot="reading-view">
     <div class="flex" x-data="{ sidebarOpen: true }">
 
         <!-- Сайдбар: соседние статьи блока / задания ЕГЭ -->
@@ -209,7 +209,7 @@
             <!-- Блоки контента -->
             <div class="space-y-8 pswp-gallery md:pl-2">
                 {% for block in blocks %}
-                <article data-slide id="block-{{ block.pk }}" class="relative group"{% if block.suggestable %} data-suggest-url="{% url 'textbook:block_suggest' block.pk %}"{% endif %}>
+                <article data-slide id="block-{{ block.pk }}" class="relative group{% if winter_ski and forloop.counter|divisibleby:"7" %} ny-step{% endif %}"{% if block.suggestable %} data-suggest-url="{% url 'textbook:block_suggest' block.pk %}"{% endif %}>
                     {# Показ с проектора сразу с этого блока: без неё до последнего слайда листали от первого #}
                     <button type="button" @click="presentFrom($el.closest('[data-slide]'))" title="Показать на экране с этого блока"
                             class="present-hide absolute {% if block.suggestable %}right-8{% else %}-right-2{% endif %} -top-3 z-10 w-8 h-8 hidden md:inline-flex items-center justify-center rounded-full bg-white dark:bg-slate-800 border border-gray-200 dark:border-slate-700 text-gray-400 hover:text-brand-600 dark:hover:text-cyan-400 shadow-sm transition md:opacity-0 md:group-hover:opacity-100 focus:opacity-100">
@@ -359,6 +359,7 @@
                     {% endif %}{# /is_solution #}
                 </article>
                 {% endfor %}
+                {% if winter_ski %}<div class="ny-skis" aria-hidden="true"></div>{% endif %}
             </div>
 
             <!-- Маркер конца статьи для трекинга «прочитано» -->

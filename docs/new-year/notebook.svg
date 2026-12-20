@@ -1,0 +1,29 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 300 145">
+ <defs>
+  <linearGradient id="cloth" x2=".9" y2=".4">
+   <stop stop-color="#0e2924"/><stop offset=".13" stop-color="#335443"/>
+   <stop offset=".65" stop-color="#587553"/><stop offset="1" stop-color="#82904d"/>
+  </linearGradient>
+  <pattern id="grain" width="8" height="5" patternUnits="userSpaceOnUse">
+   <path fill="#fff6ae" opacity=".09" d="M0 0h4v2H0z"/><path fill="#091e0a" opacity=".1" d="M4 2h4v2H4z"/>
+  </pattern>
+ </defs>
+ <path fill="#231005" opacity=".55" d="M0 93L97 6 292 28 226 138 8 108Z"/>
+ <path fill="#143228" d="M7 88L109 3 295 28 227 134 7 101Z"/>
+ <path fill="#d7ae70" d="M13 88L225 117 291 26 291 36 225 129 13 99Z"/>
+ <path fill="#ffde90" d="M225 117L291 26 291 36 225 129Z"/>
+ <path d="M22 95L226 124 286 40M22 91L225 120 284 41" stroke="#885523" fill="none" stroke-width="1"/>
+ <path fill="#9c1c16" d="M181 116L195 118 173 143 170 136 158 139Z"/>
+ <path fill="url(#cloth)" stroke="#263728" stroke-width="2" d="M7 88L108 2 296 24 229 119Z"/>
+ <path fill="url(#grain)" d="M7 88L108 2 296 24 229 119Z"/>
+ <path stroke="#152f23" fill="none" stroke-width="5" d="M31 91L127 5"/>
+ <path stroke="#9ca068" fill="none" stroke-width="2" d="M35 92L131 6"/>
+ <path stroke="#b4ab69" fill="none" stroke-dasharray="4 3" d="M46 86L131 12 282 29 223 110Z"/>
+ <g transform="matrix(1 .13 -.84 .87 140 28)">
+  <rect width="111" height="52" rx="2" fill="#e5cd8d"/>
+  <rect x="4" y="4" width="103" height="44" fill="none" stroke="#66502e"/>
+  <text x="55" y="23" text-anchor="middle" fill="#3b3423" font-family="serif" font-size="16" font-weight="bold">ТЕТРАДЬ</text>
+  <path stroke="#927445" d="M13 32H98M13 41H98"/>
+  <path stroke="#24315a" fill="none" stroke-width="2" d="M22 35Q36 14 30 34T46 32T54 34L62 30 66 36 85 32"/>
+ </g>
+</svg>

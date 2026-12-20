@@ -68,7 +68,7 @@
 внутренний – сама сессия. Два компонента, а не один: Alpine ищет данные вверх по
 дереву, поэтому кнопки сессии видят и своё состояние, и режим показа.
 {% endcomment %}
-<div id="practice-root" class="present-root max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-6" x-data="presentMode()">
+<div id="practice-root" class="present-root max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-6" x-data="presentMode()"{% if session.mode == 'exam' %} data-theme-slot="exam-shell"{% endif %}>
 <div x-data="practiceApp()" @za-warudo.window="onZaWarudo($event.detail)">
 
     <!-- Шапка -->
@@ -156,26 +156,9 @@
         <!-- Сайдбар с сеткой задач -->
         <aside class="present-hide hidden md:block w-52 shrink-0">
             <div class="sticky top-24 space-y-3">
-            <div class="bg-white dark:bg-slate-800 rounded-xl border border-gray-100 dark:border-slate-700 p-3">
+            <div class="task-nav-panel bg-white dark:bg-slate-800 rounded-xl border border-gray-100 dark:border-slate-700 p-3" data-theme-slot="task-nav">
                 <div class="text-xs font-medium text-gray-400 dark:text-slate-500 mb-2 px-1">Задачи</div>
-                {% comment %}
-                Связка обведена рамкой и занимает ровно одну строку: тройка
-                19–20–21 – это одна игра, и разрывать её между строками нельзя.
-                Без связок остаётся обычная сетка в четыре колонки.
-                {% endcomment %}
-                <div class="space-y-2">
-                    <template x-for="(row, r) in taskRows" :key="r">
-                        <div class="grid gap-2"
-                             :class="row.linked ? 'rounded-lg border border-indigo-200 dark:border-indigo-800 bg-indigo-50/50 dark:bg-indigo-950/20 p-1.5' : ''"
-                             :style="'grid-template-columns: repeat(' + (row.linked ? row.cells.length : 4) + ', minmax(0, 1fr))'">
-                            <template x-for="i in row.cells" :key="i">
-                                <button @click="goTo(i)" class="task-btn" :class="btnClass(items[i], i)"
-                                        data-stranger-tile x-text="i + 1"></button>
-                            </template>
-                        </div>
-                    </template>
-                </div>
-
+                {% include 'quizzes/_practice_nav_rows.html' with mobile=False %}
                 <div class="mt-3 pt-3 border-t border-gray-100 dark:border-slate-700 text-xs text-gray-500 dark:text-slate-400 space-y-1.5">
                     {% if session.mode == 'exam' %}
                     <div class="flex items-center gap-2">
@@ -183,7 +166,7 @@
                     </div>
                     {% else %}
                     <div class="flex items-center gap-2">
-                        <span class="task-btn task-swatch solved"></span> верно
+                        <span class="task-btn task-swatch solved"></span> <span class="task-legend-solved">верно</span>
                     </div>
                     <div class="flex items-center gap-2">
                         <span class="task-btn task-swatch wrong"></span> неверно
@@ -201,16 +184,21 @@
             </div>
         </aside>
 
+        {% if theme_pack_id == 'aplus' %}
+        {% include 'quizzes/_mobile_task_nav.html' with nav_kind='practice' %}
+        {% else %}
         <!-- Полоса задач для мобильных -->
         <div class="present-hide md:hidden fixed bottom-0 inset-x-0 z-20 bg-white dark:bg-slate-800 border-t border-gray-200 dark:border-slate-700 px-3 py-2">
             <div class="task-strip flex gap-1.5 overflow-x-auto">
                 <template x-for="(it, i) in items" :key="'m' + it.item_id">
                     <button @click="goTo(i)" class="task-btn shrink-0" :class="btnClass(it, i)"
-                            data-stranger-tile x-text="i + 1"></button>
+                            {% if winter_scene or theme_pack %}:aria-current="i === current ? 'step' : null"
+                                :aria-label="winterTaskLabel(i + 1, btnClass(items[i], i))" {% endif %}data-stranger-tile x-text="i + 1"></button>
                 </template>
             </div>
         </div>
 
+        {% endif %}
         <!-- Область задачи -->
         <div class="flex-1 min-w-0 pb-20 md:pb-0">
             {% for item in items %}
@@ -441,6 +429,7 @@ function practiceApp() {
         finishUrl: '{% url 'ege:ege_practice_finish' session.pk %}',
 
         current: 0,
+        showMobileSidebar: false,
         answers: {},
         verdict: {},     // itemId -> true/false
         attempts: {},    // itemId -> сколько раз жал «Проверить»
@@ -587,6 +576,9 @@ function practiceApp() {
 
         btnClass(it, i) {
             let cls = i === this.current ? ' active' : '';
+            {% if winter_scene or theme_pack %}
+            if (!this.reveal) return (this.answers[it.item_id] ? 'answered' : 'default') + cls;
+            {% endif %}
             if (this.verdict[it.item_id] === true) return 'solved' + cls;
             if (this.verdict[it.item_id] === false) return 'wrong' + cls;
             if (this.answers[it.item_id]) return 'answered' + cls;

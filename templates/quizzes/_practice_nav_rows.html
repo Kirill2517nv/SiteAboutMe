@@ -1,0 +1,13 @@
+<div class="practice-nav-rows space-y-2">
+    <template x-for="(row, r) in taskRows" :key="r">
+        <div class="grid gap-2" :data-linked="row.linked"
+             :class="row.linked ? 'rounded-lg border border-indigo-200 dark:border-indigo-800 bg-indigo-50/50 dark:bg-indigo-950/20 p-1.5' : ''"
+             :style="'grid-template-columns: repeat(' + (row.linked ? row.cells.length : 4) + ', minmax(0, 1fr))'">
+            <template x-for="i in row.cells" :key="i">
+                <button @click="goTo(i){% if mobile %}; showMobileSidebar = false{% endif %}" class="task-btn" :class="btnClass(items[i], i)"
+                        {% if winter_scene or theme_pack %}:aria-current="i === current ? 'step' : null"
+                :aria-label="winterTaskLabel(i + 1, btnClass(items[i], i))" {% endif %}data-stranger-tile x-text="i + 1"></button>
+            </template>
+        </div>
+    </template>
+</div>

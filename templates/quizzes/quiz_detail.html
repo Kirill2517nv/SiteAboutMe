@@ -120,10 +120,15 @@
         </div>
     </div>
 
+    {% if theme_pack_id == 'aplus' %}
+    <div x-data="{ showMobileSidebar: false }">
+        {% include 'quizzes/_mobile_task_nav.html' with nav_kind='review' %}
+    </div>
+    {% endif %}
     <div class="flex gap-6">
         <!-- Sidebar: сетка кнопок-якорей -->
         <div class="hidden md:block w-64 flex-shrink-0">
-            <div class="quiz-sidebar bg-white rounded-xl shadow-sm border border-gray-100 p-4">
+            <div class="task-nav-panel quiz-sidebar bg-white rounded-xl shadow-sm border border-gray-100 p-4" data-theme-slot="task-nav">
                 <p class="text-xs font-medium text-gray-400 uppercase tracking-wide mb-3">Задачи</p>
                 <div class="grid grid-cols-5 gap-2">
                     {% for q in all_questions %}
@@ -135,8 +140,8 @@
                     {% endfor %}
                 </div>
                 <div class="mt-4 pt-4 border-t border-gray-100 space-y-1 text-xs text-gray-400">
-                    <div class="flex items-center gap-2"><span class="w-3 h-3 rounded bg-green-100"></span> Решена</div>
-                    <div class="flex items-center gap-2"><span class="w-3 h-3 rounded bg-gray-100 border"></span> Не решена</div>
+                    <div class="flex items-center gap-2"><span class="task-btn task-swatch solved"></span> <span class="task-legend-solved">Решена</span></div>
+                    <div class="flex items-center gap-2"><span class="task-btn task-swatch default"></span> Не решена</div>
                 </div>
             </div>
         </div>
@@ -284,20 +289,21 @@ Alpine ищет данные вверх по дереву, поэтому кно
     <div class="flex gap-6">
         <!-- Sidebar -->
         <div class="present-hide hidden md:block w-64 flex-shrink-0">
-            <div class="quiz-sidebar bg-white rounded-xl shadow-sm border border-gray-100 p-4">
+            <div class="task-nav-panel quiz-sidebar bg-white rounded-xl shadow-sm border border-gray-100 p-4" data-theme-slot="task-nav">
                 <p class="text-xs font-medium text-gray-400 uppercase tracking-wide mb-3">Задачи</p>
                 <div class="grid grid-cols-5 gap-2">
                     <template x-for="(task, i) in tasks" :key="task.id">
                         <button @click="goToTask(i)" class="task-btn"
-                                :class="taskBtnClass(i)" data-stranger-tile
+:class="taskBtnClass(i)" {% if winter_scene or theme_pack %}:aria-current="i === currentTask ? 'step' : null"
+                                :aria-label="winterTaskLabel(i + 1, taskBtnClass(i))" {% endif %}data-stranger-tile
                                 x-text="i+1">
                         </button>
                     </template>
                 </div>
                 <div class="mt-4 pt-4 border-t border-gray-100 space-y-1 text-xs text-gray-400">
-                    <div class="flex items-center gap-2"><span class="w-3 h-3 rounded bg-gray-100 border"></span> Не начата</div>
-                    <div class="flex items-center gap-2"><span class="w-3 h-3 rounded bg-blue-100"></span> Есть ответ</div>
-                    <div class="flex items-center gap-2"><span class="w-3 h-3 rounded bg-green-100"></span> Решена</div>
+                    <div class="flex items-center gap-2"><span class="task-btn task-swatch default"></span> Не начата</div>
+                    <div class="flex items-center gap-2"><span class="task-btn task-swatch answered"></span> Есть ответ</div>
+                    <div class="flex items-center gap-2"><span class="task-btn task-swatch solved"></span> <span class="task-legend-solved">Решена</span></div>
                 </div>
                 {% if brainrot_videos %}<div class="mt-4">{% include 'quizzes/_brainrot_feed.html' %}</div>{% endif %}
             </div>
@@ -474,6 +480,7 @@ Alpine ищет данные вверх по дереву, поэтому кно
                             Код проверяется...
                         </div>
                         <div x-show="codeStatuses[{{ question.id }}] === 'success'" class="code-status success">
+                            {% if winter_scene %}<span class="ny-seal" x-show="stamped[{{ question.id }}]">Принято</span>{% endif %}
                             <svg class="w-5 h-5" fill="none" viewBox="0 0 24 24" stroke="currentColor"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M5 13l4 4L19 7"/></svg>
                             Все тесты пройдены!
                         </div>
@@ -625,30 +632,9 @@ Alpine ищет данные вверх по дереву, поэтому кно
     </div>
     {% endif %}
 
-    <!-- Mobile sidebar toggle (FAB) -->
-    <div class="md:hidden fixed bottom-20 right-4 z-50">
-        <button @click="showMobileSidebar = !showMobileSidebar"
-                class="w-12 h-12 bg-brand-600 text-white rounded-full shadow-lg flex items-center justify-center text-sm font-bold">
-            <span x-text="(currentTask + 1)"></span>
-        </button>
-    </div>
-    <!-- Mobile sidebar overlay -->
-    <div x-show="showMobileSidebar" x-cloak @click="showMobileSidebar = false"
-         class="md:hidden fixed inset-0 bg-black/30 z-40">
-        <div @click.stop class="absolute bottom-0 left-0 right-0 bg-white rounded-t-2xl p-6 pb-8 shadow-2xl max-h-[60vh] overflow-y-auto">
-            <p class="text-sm font-medium text-gray-400 uppercase tracking-wide mb-3">Задачи</p>
-            <div class="grid grid-cols-7 gap-2">
-                <template x-for="(task, i) in tasks" :key="'mob-'+task.id">
-                    <button @click="goToTask(i); showMobileSidebar = false" class="task-btn"
-                            :class="taskBtnClass(i)" data-stranger-tile
-                            x-text="i+1">
-                    </button>
-                </template>
-            </div>
-        </div>
-    </div>
+    {% include 'quizzes/_mobile_task_nav.html' with nav_kind='quiz' %}
 
-    <!-- Confirm finish dialog -->
+<!-- Confirm finish dialog -->
     <div x-show="showFinishConfirm" x-cloak class="fixed inset-0 bg-black/50 z-50 flex items-center justify-center p-4">
         <div @click.stop class="bg-white rounded-2xl p-6 max-w-md w-full shadow-2xl">
             <h3 class="text-lg font-bold text-gray-900 mb-2">Сохранить результат?</h3>
@@ -795,6 +781,7 @@ function quizApp() {
         answers: {},
         codeStatuses: {},
         textVerdicts: {},   // questionId -> true/false, вердикт по кнопке «Проверить ответ»
+        {% if winter_scene %}stamped: {},{% endif %}
         streakFailed: {},   // questionId -> true, на этой странице уже был неверный вердикт
         _streakSkip: {},    // questionId -> true, задача была решена до загрузки страницы
         textChecking: {},   // questionId -> идёт проверка
@@ -1191,6 +1178,11 @@ function quizApp() {
             if (status === 'success' && isCorrect) {
                 const task = this.tasks.find(t => t.id === questionId);
                 if (task) {
+                    {% if winter_scene %}
+                    if (!task.is_solved && (prev === 'pending' || prev === 'running')) {
+                        this.stamped[questionId] = true;
+                    }
+                    {% endif %}
                     task.is_solved = true;
                     // Обновляем лучшие метрики на клиенте
                     const code = this.codeMirrors[questionId]?.getValue() || this.answers[questionId] || '';

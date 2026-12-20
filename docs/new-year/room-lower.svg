@@ -1,0 +1,42 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1536 104" preserveAspectRatio="none">
+<defs>
+ <pattern id="floor" width="64" height="36" patternUnits="userSpaceOnUse" patternTransform="matrix(1 .42 -1 .52 0 0)">
+  <rect width="64" height="36" fill="#6b2c10"/>
+  <path fill="#85401b" d="M0 0h32v18H0zM32 18h32v18H32z"/>
+  <path fill="#a75521" d="M0 18h32v18H0z"/>
+  <path fill="#ba692b" opacity=".42" d="M0 1h19v9H0zM12 19h20v13H12zM33 22h13v10H33z"/>
+ </pattern>
+ <pattern id="weave" width="66" height="50" patternUnits="userSpaceOnUse" patternTransform="matrix(1 .065 -.92 .68 277 0)">
+  <rect width="66" height="50" fill="#771f24"/>
+  <path fill="#3e202c" d="M0 10h9V3h14v7h9v7h10v15H29v9H17v8H6V36H0zM49 0h17v10H49zM46 36h20v14H46z"/>
+  <path fill="#b7532d" d="M8 14h11V9h6v10h8v6H19v8H9zM49 17h8v9h-8z"/>
+  <path fill="#d19454" d="M12 19h7v8h-7zM44 22h5v6h-5zM56 39h8v6h-8z"/>
+ </pattern>
+ <pattern id="wood" width="95" height="24" patternUnits="userSpaceOnUse" patternTransform="skewY(19)">
+  <rect width="95" height="24" fill="#a35220"/>
+  <path fill="#c96c2b" d="M0 0h34v9H0zM44 10h51v6H44zM22 16h40v8H22z"/>
+  <path fill="#743511" d="M34 0h23v8H34zM0 10h15v5H0zM72 17h23v6H72z"/>
+ </pattern>
+ <linearGradient id="shade" x2="0" y2="1"><stop stop-color="#120819" stop-opacity=".05"/><stop offset="1" stop-color="#110719" stop-opacity=".68"/></linearGradient>
+ <linearGradient id="desk"><stop stop-color="#1e0f09"/><stop offset=".5" stop-color="#6a2c0b"/><stop offset="1" stop-color="#a5470c"/></linearGradient>
+ <filter id="texture"><feTurbulence type="fractalNoise" baseFrequency=".18" numOctaves="3"/></filter>
+</defs>
+<path fill="url(#floor)" d="M0 0h1536v104H0z"/>
+<path fill="#a56e52" d="M0 0h79v104H0z"/><path fill="#6c5149" d="M0 0h24v104H0z"/>
+<path fill="#67161e" d="M289 0h739v104H120z"/>
+<path fill="url(#weave)" d="M298 0h700v104H140z"/>
+<path fill="none" stroke="#37202a" stroke-width="8" d="M337 -4L166 107M378 -4L212 107"/>
+<path fill="none" stroke="#d68d4d" stroke-width="10" stroke-dasharray="8 9" d="M355 -4L189 107"/>
+<path fill="#27120d" d="M751 0h18l16 104h-22zm40 0h13l20 104h-16z"/>
+<path fill="#100b09" d="M879 0h657v104H900z"/>
+<path fill="#542410" d="M928 0h111l339 104H928z"/>
+<path fill="#4b1e0a" d="M805 0h90l27 104h-44l-15 -66z"/>
+<path fill="#95410f" d="M864 0h29l26 104h-32z"/>
+<path fill="#bd5b1e" d="M881 0h10l25 104h-11z"/>
+<path fill="url(#desk)" d="M1020 0h516v104h-211z"/>
+<path fill="url(#wood)" d="M1074 0h462v104h-145z"/>
+<path fill="#8e390c" d="M1048 0h34l307 104h-37z"/>
+<path fill="#4f1c09" d="M1044 0h13l302 104h-13z"/>
+<rect width="1536" height="104" filter="url(#texture)" opacity=".23" style="mix-blend-mode:overlay"/>
+<rect width="1536" height="104" fill="url(#shade)"/>
+</svg>

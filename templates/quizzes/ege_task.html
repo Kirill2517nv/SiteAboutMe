@@ -13,7 +13,7 @@
 секции были одинаково белыми и сливались в одно полотно: ученик не видел, где
 кончается теория и начинается тренировка.
 {% endcomment %}
-<div class="max-w-5xl mx-auto px-4 sm:px-6 lg:px-8 py-8">
+<div class="max-w-5xl mx-auto px-4 sm:px-6 lg:px-8 py-8" data-theme-slot="ege-catalog">
 
     <a href="{% url 'ege:ege_list' %}"
        class="inline-flex items-center gap-1 text-sm text-gray-500 dark:text-slate-400 hover:text-gray-700 dark:hover:text-slate-200 mb-4">
@@ -24,6 +24,7 @@
     </a>
 
     <!-- Заголовок -->
+    {% if theme_pack_id == 'aplus' %}{% include 'themes/_illustration.html' with kind='ege' number=number only %}{% endif %}
     <div class="mb-8">
         <div class="flex items-center gap-3 mb-2">
             <span class="w-12 h-12 rounded-xl bg-brand-600 text-white flex items-center justify-center font-bold shrink-0

@@ -1,0 +1,12 @@
+{% if winter_gift %}
+<form method="post" action="{% url 'accounts:winter' %}" class="ny-gift" role="region" aria-label="Новое оформление">
+    {% include 'winter/fields.html' %}
+    {% if home %}<input type="hidden" name="return_home" value="1">{% endif %}
+    <input type="hidden" name="place" value="{{ winter_gift.key }}">
+    <input type="hidden" name="value" value="winter">
+    <i class="ny-icon wi-{{ winter_gift.key }}"></i>
+    <div>Новое оформление<br><strong>{{ winter_gift.name }}</strong></div>
+    <button name="action" value="choose">Применить</button>
+    <button name="action" value="dismiss">Закрыть</button>
+</form>
+{% endif %}

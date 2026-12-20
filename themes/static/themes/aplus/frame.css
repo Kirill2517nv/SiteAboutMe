@@ -1,0 +1,440 @@
+/*
+ * frame
+ * One warm surface for the whole site. The page still owns its markup,
+ * behaviour and state colours; this layer only translates the neutral
+ * Tailwind palette into the A+ paper, ink and lamp light.
+ *
+ * Most neutral rules use :where() so utility variants (hover, focus, dark)
+ * keep winning. Tailwind's dark variants are remapped separately and a
+ * little more strongly, otherwise slate would leak back in dark mode.
+ */
+body.theme-aplus {
+  font-family: var(--ap-ui);
+  color: var(--ap-ink);
+  background-color: var(--ap-bg);
+  background-image:
+    radial-gradient(ellipse 70% 42% at 82% -8%, var(--ap-glow), transparent 70%),
+    radial-gradient(ellipse 52% 34% at -5% 105%, color-mix(in srgb, var(--ap-accent-2) 14%, transparent), transparent 72%);
+  background-attachment: fixed;
+  scrollbar-color: var(--ap-line-strong) var(--ap-bg);
+
+  /* The project's own design tokens read from these names. Aliasing them to
+     the A+ palette lets widgets, tables and article typography join the same
+     world without touching their rules. */
+  --color-bg: var(--ap-bg);
+  --color-surface: var(--ap-surface);
+  --color-border: var(--ap-line);
+  --color-border-input: var(--ap-line-strong);
+  --color-border-medium: var(--ap-line);
+  --color-text-heading: var(--ap-ink);
+  --color-text-default: var(--ap-ink-soft);
+  --color-text-body: var(--ap-ink-soft);
+  --color-text-muted: var(--ap-muted);
+  --color-text-faint: var(--ap-muted);
+  --color-text-ultra: var(--ap-line-strong);
+  --color-brand-50: color-mix(in srgb, var(--ap-accent) 8%, var(--ap-surface));
+  --color-brand-100: color-mix(in srgb, var(--ap-accent) 15%, var(--ap-surface));
+  --color-brand-500: var(--ap-accent);
+  --color-brand-600: var(--ap-accent);
+  --color-brand-700: color-mix(in srgb, var(--ap-accent) 84%, #000);
+  --color-brand-900: var(--ap-ink);
+  --color-success: var(--ap-green);
+  --color-success-bg: color-mix(in srgb, var(--ap-green) 14%, var(--ap-surface));
+  --color-success-bd: color-mix(in srgb, var(--ap-green) 36%, var(--ap-line));
+  --color-warning: var(--ap-accent);
+  --color-warning-bg: color-mix(in srgb, var(--ap-gold) 20%, var(--ap-surface));
+  --color-warning-bd: color-mix(in srgb, var(--ap-gold) 48%, var(--ap-line));
+  --color-error: var(--ap-red);
+  --color-error-bg: color-mix(in srgb, var(--ap-red) 12%, var(--ap-surface));
+  --color-error-bd: color-mix(in srgb, var(--ap-red) 34%, var(--ap-line));
+  --color-info: var(--ap-blue);
+  --color-info-bg: color-mix(in srgb, var(--ap-blue) 12%, var(--ap-surface));
+  --color-info-bd: color-mix(in srgb, var(--ap-blue) 34%, var(--ap-line));
+  --color-dark-bg: var(--ap-bg);
+  --color-dark-surface: var(--ap-surface);
+  --color-dark-surface2: var(--ap-surface-2);
+  --color-dark-border: var(--ap-line);
+  --color-dark-text: var(--ap-ink);
+  --color-dark-muted: var(--ap-muted);
+  --color-dark-faint: var(--ap-faint);
+  --color-dark-accent: var(--ap-accent);
+}
+
+body.theme-aplus :where(h1, h2) {
+  font-family: var(--ap-display);
+  letter-spacing: -.02em;
+}
+
+/* ---------- neutral surfaces ---------- */
+body.theme-aplus :where(.bg-white)    { background-color: var(--ap-surface); }
+body.theme-aplus :where(.bg-gray-50)  { background-color: var(--ap-bg); }
+body.theme-aplus :where(.bg-gray-100) { background-color: var(--ap-surface-2); }
+body.theme-aplus :where(.bg-gray-200) { background-color: var(--ap-line); }
+body.theme-aplus :where(.bg-slate-100) { background-color: var(--ap-surface-2); }
+body.theme-aplus :where(.bg-slate-200) { background-color: var(--ap-line); }
+
+/* ---------- neutral ink ---------- */
+body.theme-aplus :where(.text-gray-900, .text-gray-800) { color: var(--ap-ink); }
+body.theme-aplus :where(.text-gray-700, .text-gray-600) { color: var(--ap-ink-soft); }
+body.theme-aplus :where(.text-gray-500, .text-gray-400) { color: var(--ap-muted); }
+body.theme-aplus :where(.text-gray-300) { color: var(--ap-line-strong); }
+
+/* ---------- hairline borders ---------- */
+body.theme-aplus :where(.border-gray-100, .border-gray-200) { border-color: var(--ap-line); }
+body.theme-aplus :where(.border-gray-300) { border-color: var(--ap-line-strong); }
+body.theme-aplus :where(.divide-gray-100, .divide-gray-200) > :not([hidden]) ~ :not([hidden]) {
+  border-color: var(--ap-line);
+}
+
+/* ---------- brand accent becomes caramel ---------- */
+body.theme-aplus :where(.bg-brand-50) {
+  background-color: color-mix(in srgb, var(--ap-accent) 8%, var(--ap-surface));
+}
+body.theme-aplus :where(.bg-brand-100) {
+  background-color: color-mix(in srgb, var(--ap-accent) 15%, var(--ap-surface));
+}
+body.theme-aplus :where(.bg-brand-400) { background-color: var(--ap-accent-2); }
+body.theme-aplus :where(.bg-brand-500) { background-color: var(--ap-accent); }
+body.theme-aplus :where(.bg-brand-600) {
+  background-color: var(--ap-accent);
+  color: var(--ap-on-accent);
+}
+body.theme-aplus :where(.bg-brand-700) {
+  background-color: color-mix(in srgb, var(--ap-accent) 84%, #000);
+  color: var(--ap-on-accent);
+}
+body.theme-aplus :where(.text-brand-500, .text-brand-600, .text-brand-700) { color: var(--ap-accent); }
+body.theme-aplus :where(.border-brand-200, .border-brand-300) {
+  border-color: color-mix(in srgb, var(--ap-accent) 32%, var(--ap-line));
+}
+body.theme-aplus :where(.border-brand-500, .border-brand-600) { border-color: var(--ap-accent); }
+
+/* Semantic families keep their meaning (info / theory / success / warning /
+   error) but leave the default Tailwind blues and purples behind. The helpers
+   below cover the solid tints; opacity variants are named exactly so hover
+   utilities such as hover:bg-blue-50/50 are not caught. */
+body.theme-aplus :where(.bg-blue-50, .bg-blue-100) {
+  background-color: color-mix(in srgb, var(--ap-blue) 10%, var(--ap-surface));
+}
+body.theme-aplus :where(.bg-blue-200) {
+  background-color: color-mix(in srgb, var(--ap-blue) 20%, var(--ap-surface));
+}
+body.theme-aplus :where(.bg-blue-500, .bg-blue-600, .bg-blue-700) {
+  background-color: var(--ap-blue);
+  color: var(--ap-on-accent);
+}
+body.theme-aplus :where(.text-blue-500, .text-blue-600, .text-blue-700, .text-blue-800, .text-blue-900) {
+  color: var(--ap-blue);
+}
+body.theme-aplus :where(.border-blue-100, .border-blue-200, .border-blue-300) {
+  border-color: color-mix(in srgb, var(--ap-blue) 30%, var(--ap-line));
+}
+
+body.theme-aplus :where(.bg-indigo-50, .bg-indigo-100) {
+  background-color: color-mix(in srgb, var(--ap-blue) 9%, var(--ap-surface));
+}
+body.theme-aplus :where(.bg-indigo-500, .bg-indigo-600, .bg-indigo-700) {
+  background-color: var(--ap-blue);
+  color: var(--ap-on-accent);
+}
+body.theme-aplus :where(.text-indigo-600, .text-indigo-700, .text-indigo-800, .text-indigo-900) {
+  color: var(--ap-blue);
+}
+body.theme-aplus :where(.border-indigo-200, .border-indigo-300) {
+  border-color: color-mix(in srgb, var(--ap-blue) 28%, var(--ap-line));
+}
+
+body.theme-aplus :where(.bg-violet-50, .bg-violet-100, .bg-purple-50, .bg-purple-100) {
+  background-color: color-mix(in srgb, var(--ap-plum) 11%, var(--ap-surface));
+}
+body.theme-aplus :where(.bg-violet-200, .bg-purple-200) {
+  background-color: color-mix(in srgb, var(--ap-plum) 20%, var(--ap-surface));
+}
+body.theme-aplus :where(.bg-violet-500, .bg-violet-600, .bg-purple-500, .bg-purple-600) {
+  background-color: var(--ap-plum);
+  color: var(--ap-on-accent);
+}
+body.theme-aplus :where(.text-violet-500, .text-violet-600, .text-violet-700,
+  .text-violet-800, .text-violet-900, .text-purple-500, .text-purple-600,
+  .text-purple-700, .text-purple-800) {
+  color: var(--ap-plum);
+}
+body.theme-aplus :where(.border-violet-100, .border-violet-200, .border-violet-300,
+  .border-purple-200, .border-purple-300) {
+  border-color: color-mix(in srgb, var(--ap-plum) 30%, var(--ap-line));
+}
+
+body.theme-aplus :where(.bg-emerald-50, .bg-emerald-100, .bg-green-50, .bg-green-100) {
+  background-color: color-mix(in srgb, var(--ap-green) 12%, var(--ap-surface));
+}
+body.theme-aplus :where(.bg-emerald-200, .bg-green-200) {
+  background-color: color-mix(in srgb, var(--ap-green) 22%, var(--ap-surface));
+}
+body.theme-aplus :where(.bg-emerald-500, .bg-emerald-600, .bg-green-500, .bg-green-600) {
+  background-color: var(--ap-green);
+  color: var(--ap-on-accent);
+}
+body.theme-aplus :where(.text-emerald-500, .text-emerald-600, .text-emerald-700,
+  .text-emerald-800, .text-emerald-900, .text-green-600, .text-green-700,
+  .text-green-800, .text-green-900) {
+  color: var(--ap-green);
+}
+body.theme-aplus :where(.border-emerald-100, .border-emerald-200, .border-emerald-300,
+  .border-green-200, .border-green-300) {
+  border-color: color-mix(in srgb, var(--ap-green) 32%, var(--ap-line));
+}
+
+body.theme-aplus :where(.bg-amber-50, .bg-amber-100, .bg-orange-50,
+  .bg-orange-100, .bg-yellow-50, .bg-yellow-100) {
+  background-color: color-mix(in srgb, var(--ap-gold) 16%, var(--ap-surface));
+}
+body.theme-aplus :where(.bg-amber-200, .bg-orange-200, .bg-yellow-200) {
+  background-color: color-mix(in srgb, var(--ap-gold) 28%, var(--ap-surface));
+}
+body.theme-aplus :where(.bg-amber-400, .bg-amber-500, .bg-amber-600,
+  .bg-orange-500, .bg-orange-600, .bg-yellow-500) {
+  background-color: var(--ap-gold);
+  color: var(--ap-ink);
+}
+body.theme-aplus :where(.text-amber-500, .text-amber-600, .text-amber-700,
+  .text-amber-800, .text-amber-900, .text-orange-600, .text-orange-700,
+  .text-orange-800, .text-yellow-600, .text-yellow-700, .text-yellow-800) {
+  color: var(--ap-accent);
+}
+body.theme-aplus :where(.border-amber-100, .border-amber-200, .border-amber-300,
+  .border-orange-200, .border-yellow-200) {
+  border-color: color-mix(in srgb, var(--ap-gold) 46%, var(--ap-line));
+}
+
+body.theme-aplus :where(.bg-red-50, .bg-red-100, .bg-rose-50, .bg-rose-100) {
+  background-color: color-mix(in srgb, var(--ap-red) 12%, var(--ap-surface));
+}
+body.theme-aplus :where(.bg-red-200, .bg-rose-200) {
+  background-color: color-mix(in srgb, var(--ap-red) 22%, var(--ap-surface));
+}
+body.theme-aplus :where(.bg-red-500, .bg-red-600, .bg-rose-500, .bg-rose-600) {
+  background-color: var(--ap-red);
+  color: var(--ap-on-accent);
+}
+body.theme-aplus :where(.text-red-500, .text-red-600, .text-red-700, .text-red-800,
+  .text-red-900, .text-rose-500, .text-rose-600, .text-rose-700) {
+  color: var(--ap-red);
+}
+body.theme-aplus :where(.border-red-100, .border-red-200, .border-red-300,
+  .border-rose-200, .border-rose-300) {
+  border-color: color-mix(in srgb, var(--ap-red) 34%, var(--ap-line));
+}
+
+/* Named opacity variants used by the section headers and forms. */
+body.theme-aplus :where([class~="bg-blue-50/60"], [class~="bg-blue-50/40"]) {
+  background-color: color-mix(in srgb, var(--ap-blue) 8%, var(--ap-surface));
+}
+body.theme-aplus :where([class~="bg-violet-50/50"]) {
+  background-color: color-mix(in srgb, var(--ap-plum) 8%, var(--ap-surface));
+}
+body.theme-aplus :where([class~="bg-indigo-50/40"], [class~="bg-indigo-50/50"]) {
+  background-color: color-mix(in srgb, var(--ap-blue) 8%, var(--ap-surface));
+}
+body.theme-aplus :where([class~="bg-brand-50/50"], [class~="bg-brand-50/60"]) {
+  background-color: color-mix(in srgb, var(--ap-accent) 8%, var(--ap-surface));
+}
+body.theme-aplus :where([class~="text-violet-700/70"], [class~="text-violet-700/80"]) {
+  color: color-mix(in srgb, var(--ap-plum) 75%, transparent);
+}
+body.theme-aplus :where([class~="text-blue-700/70"], [class~="text-blue-700/80"]) {
+  color: color-mix(in srgb, var(--ap-blue) 75%, transparent);
+}
+
+/* Accent hovers keep the same specificity as Tailwind's hover utilities. */
+body.theme-aplus .hover\:bg-brand-500:hover { background-color: color-mix(in srgb, var(--ap-accent) 84%, #000); }
+body.theme-aplus .hover\:bg-brand-600:hover { background-color: color-mix(in srgb, var(--ap-accent) 90%, #000); }
+body.theme-aplus .hover\:bg-brand-700:hover { background-color: color-mix(in srgb, var(--ap-accent) 74%, #000); }
+body.theme-aplus .hover\:bg-indigo-600:hover,
+body.theme-aplus .hover\:bg-indigo-700:hover {
+  background-color: color-mix(in srgb, var(--ap-blue) 84%, #000);
+}
+body.theme-aplus .hover\:text-brand-600:hover,
+body.theme-aplus .hover\:text-brand-700:hover { color: var(--ap-accent); }
+body.theme-aplus .group:hover .group-hover\:text-brand-600 { color: var(--ap-accent); }
+
+/* Selected radio tiles (difficulty / mode) are driven by peer-checked:*. */
+body.theme-aplus .peer:checked ~ .peer-checked\:bg-brand-600 {
+  background-color: var(--ap-accent);
+  color: var(--ap-on-accent);
+}
+body.theme-aplus .peer:checked ~ .peer-checked\:border-brand-600 { border-color: var(--ap-accent); }
+body.theme-aplus .peer:checked ~ .peer-checked\:bg-emerald-600 {
+  background-color: var(--ap-green);
+  color: var(--ap-on-accent);
+}
+body.theme-aplus .peer:checked ~ .peer-checked\:border-emerald-600 { border-color: var(--ap-green); }
+body.theme-aplus .peer:checked ~ .peer-checked\:bg-amber-500 {
+  background-color: var(--ap-gold);
+  color: var(--ap-ink);
+}
+body.theme-aplus .peer:checked ~ .peer-checked\:border-amber-500 { border-color: var(--ap-gold); }
+body.theme-aplus .peer:checked ~ .peer-checked\:bg-red-600 {
+  background-color: var(--ap-red);
+  color: var(--ap-on-accent);
+}
+body.theme-aplus .peer:checked ~ .peer-checked\:border-red-600 { border-color: var(--ap-red); }
+
+/* Neutral hovers: cold gray on cream read as a flash, so use the paper step. */
+html:not(.dark) body.theme-aplus .hover\:bg-gray-50:hover,
+html:not(.dark) body.theme-aplus .hover\:bg-gray-50\/50:hover,
+html:not(.dark) body.theme-aplus .hover\:bg-gray-100:hover,
+html:not(.dark) body.theme-aplus .group:hover .group-hover\:bg-gray-50 {
+  background-color: var(--ap-surface-2);
+}
+html:not(.dark) body.theme-aplus .hover\:bg-gray-200:hover { background-color: var(--ap-line); }
+html:not(.dark) body.theme-aplus .hover\:border-gray-300:hover,
+html:not(.dark) body.theme-aplus .hover\:border-gray-400:hover { border-color: var(--ap-accent-2); }
+
+/* ---------- dark mode: remap the dark utility variants ---------- */
+html.dark body.theme-aplus :where(.dark\:bg-slate-950, .dark\:bg-slate-900) { background-color: var(--ap-bg); }
+html.dark body.theme-aplus :where(.dark\:bg-slate-800) { background-color: var(--ap-surface); }
+html.dark body.theme-aplus :where(.dark\:bg-slate-700) { background-color: var(--ap-surface-2); }
+html.dark body.theme-aplus :where(.dark\:bg-slate-600) { background-color: var(--ap-line); }
+html.dark body.theme-aplus :where(
+  [class~="dark:bg-slate-900/60"], [class~="dark:bg-slate-900/50"],
+  [class~="dark:bg-slate-900/40"], [class~="dark:bg-slate-800/95"],
+  [class~="dark:bg-slate-800/80"], [class~="dark:bg-slate-800/70"]
+) {
+  background-color: color-mix(in srgb, var(--ap-surface) 88%, transparent);
+}
+
+html.dark body.theme-aplus :where(.dark\:text-white, .dark\:text-slate-100, .dark\:text-slate-200) { color: var(--ap-ink); }
+html.dark body.theme-aplus :where(.dark\:text-slate-300) { color: var(--ap-ink-soft); }
+html.dark body.theme-aplus :where(.dark\:text-slate-400, .dark\:text-slate-500, .dark\:text-slate-600) { color: var(--ap-muted); }
+html.dark body.theme-aplus :where(.dark\:text-cyan-400, .dark\:text-cyan-300,
+  .dark\:text-brand-300, .dark\:text-brand-400) { color: var(--ap-accent); }
+
+html.dark body.theme-aplus :where(.dark\:border-slate-700, .dark\:border-slate-600) { border-color: var(--ap-line); }
+html.dark body.theme-aplus :where(.dark\:border-slate-500) { border-color: var(--ap-line-strong); }
+html.dark body.theme-aplus :where(.dark\:divide-slate-700) > :not([hidden]) ~ :not([hidden]) {
+  border-color: var(--ap-line);
+}
+
+/* Dark semantic tints: the whole family is matched by its dark: class token,
+   so opacity variants (900/20, 950/30 …) need no separate enumeration. */
+html.dark body.theme-aplus :where([class*="dark:bg-blue-"], [class*="dark:bg-indigo-"],
+  [class*="dark:bg-sky-"], [class*="dark:bg-cyan-"]) {
+  background-color: color-mix(in srgb, var(--ap-blue) 16%, var(--ap-surface));
+}
+html.dark body.theme-aplus :where([class*="dark:bg-violet-"], [class*="dark:bg-purple-"],
+  [class*="dark:bg-fuchsia-"]) {
+  background-color: color-mix(in srgb, var(--ap-plum) 16%, var(--ap-surface));
+}
+html.dark body.theme-aplus :where([class*="dark:bg-emerald-"], [class*="dark:bg-green-"],
+  [class*="dark:bg-teal-"]) {
+  background-color: color-mix(in srgb, var(--ap-green) 15%, var(--ap-surface));
+}
+html.dark body.theme-aplus :where([class*="dark:bg-amber-"], [class*="dark:bg-orange-"],
+  [class*="dark:bg-yellow-"]) {
+  background-color: color-mix(in srgb, var(--ap-gold) 15%, var(--ap-surface));
+}
+html.dark body.theme-aplus :where([class*="dark:bg-red-"], [class*="dark:bg-rose-"]) {
+  background-color: color-mix(in srgb, var(--ap-red) 15%, var(--ap-surface));
+}
+html.dark body.theme-aplus :where([class*="dark:bg-brand-"]) {
+  background-color: color-mix(in srgb, var(--ap-accent) 14%, var(--ap-surface));
+}
+
+html.dark body.theme-aplus :where([class*="dark:text-blue-"], [class*="dark:text-indigo-"],
+  [class*="dark:text-sky-"]) { color: var(--ap-blue); }
+html.dark body.theme-aplus :where([class*="dark:text-violet-"], [class*="dark:text-purple-"]) {
+  color: var(--ap-plum);
+}
+html.dark body.theme-aplus :where([class*="dark:text-emerald-"], [class*="dark:text-green-"]) {
+  color: var(--ap-green);
+}
+html.dark body.theme-aplus :where([class*="dark:text-amber-"], [class*="dark:text-orange-"],
+  [class*="dark:text-yellow-"]) { color: var(--ap-accent-2); }
+html.dark body.theme-aplus :where([class*="dark:text-red-"], [class*="dark:text-rose-"]) {
+  color: var(--ap-red);
+}
+html.dark body.theme-aplus :where([class*="dark:text-cyan-"], [class*="dark:text-brand-"]) {
+  color: var(--ap-accent);
+}
+
+html.dark body.theme-aplus :where([class*="dark:border-blue-"], [class*="dark:border-indigo-"]) {
+  border-color: color-mix(in srgb, var(--ap-blue) 34%, var(--ap-line));
+}
+html.dark body.theme-aplus :where([class*="dark:border-violet-"], [class*="dark:border-purple-"]) {
+  border-color: color-mix(in srgb, var(--ap-plum) 34%, var(--ap-line));
+}
+html.dark body.theme-aplus :where([class*="dark:border-emerald-"], [class*="dark:border-green-"]) {
+  border-color: color-mix(in srgb, var(--ap-green) 34%, var(--ap-line));
+}
+html.dark body.theme-aplus :where([class*="dark:border-amber-"], [class*="dark:border-orange-"],
+  [class*="dark:border-yellow-"]) {
+  border-color: color-mix(in srgb, var(--ap-gold) 42%, var(--ap-line));
+}
+html.dark body.theme-aplus :where([class*="dark:border-red-"], [class*="dark:border-rose-"]) {
+  border-color: color-mix(in srgb, var(--ap-red) 36%, var(--ap-line));
+}
+html.dark body.theme-aplus :where([class*="dark:border-cyan-"], [class*="dark:border-brand-"]) {
+  border-color: color-mix(in srgb, var(--ap-accent) 38%, var(--ap-line));
+}
+
+/* Dark hovers still work; only their colour is swapped for the A+ step. */
+html.dark body.theme-aplus .dark\:hover\:bg-slate-700:hover,
+html.dark body.theme-aplus .dark\:hover\:bg-slate-800:hover,
+html.dark body.theme-aplus .dark\:hover\:bg-slate-700\/50:hover {
+  background-color: var(--ap-surface-2);
+}
+html.dark body.theme-aplus .dark\:hover\:text-cyan-400:hover,
+html.dark body.theme-aplus .dark\:hover\:text-white:hover { color: var(--ap-accent); }
+
+/* ---------- forms ---------- */
+body.theme-aplus :where(input:not([type='checkbox']):not([type='radio']), textarea, select) {
+  background-color: var(--ap-surface);
+  border-color: var(--ap-line-strong);
+  color: var(--ap-ink);
+  font-family: var(--ap-ui);
+}
+body.theme-aplus :where(input, textarea)::placeholder { color: var(--ap-muted); opacity: .8; }
+html.dark body.theme-aplus input,
+html.dark body.theme-aplus textarea,
+html.dark body.theme-aplus select {
+  background-color: var(--ap-surface) !important;
+  border-color: var(--ap-line-strong) !important;
+  color: var(--ap-ink) !important;
+}
+html.dark body.theme-aplus input::placeholder,
+html.dark body.theme-aplus textarea::placeholder { color: var(--ap-muted) !important; }
+
+/* ---------- chrome ---------- */
+body.theme-aplus > footer {
+  background: linear-gradient(180deg, var(--ap-bg-2), var(--ap-surface));
+  border-top-color: var(--ap-line);
+  color: var(--ap-muted);
+  font-family: var(--ap-ui);
+}
+html.dark body.theme-aplus > footer {
+  background: linear-gradient(180deg, var(--ap-bg), var(--ap-bg-2));
+  border-top-color: var(--ap-line);
+}
+body.theme-aplus > footer p { color: var(--ap-muted); }
+
+body.theme-aplus :focus-visible { outline-color: var(--ap-focus); }
+
+body.theme-aplus ::-webkit-scrollbar { width: 12px; height: 12px; }
+body.theme-aplus ::-webkit-scrollbar-track { background: var(--ap-bg); }
+body.theme-aplus ::-webkit-scrollbar-thumb {
+  border: 3px solid var(--ap-bg);
+  border-radius: 999px;
+  background: var(--ap-line-strong);
+}
+body.theme-aplus ::-webkit-scrollbar-thumb:hover { background: var(--ap-accent-2); }
+
+@media (prefers-reduced-motion: reduce) {
+  body.theme-aplus * { scroll-behavior: auto !important; }
+}
+
+@media print {
+  body.theme-aplus {
+    background: #fff !important;
+    color: #000;
+  }
+}

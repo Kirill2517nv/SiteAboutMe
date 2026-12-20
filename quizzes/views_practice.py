@@ -513,6 +513,7 @@ def _owned_session(request, pk):
         ),
         pk=pk,
     )
+    request.winter_excluded = session.user_id != request.user.id
     if session.user_id != request.user.id and not request.user.is_superuser:
         raise PermissionDenied('Это чужая сессия тренировки')
 
@@ -741,7 +742,7 @@ def practice_view(request, pk):
         # Серия – только тренировка по теме: экзамен, повтор, работа в классе
         # и срез идут без неё.
         **classwork.streak_context(
-            request.user,
+            request.user, request=request,
             allowed=session.mode == 'study' and session.kind not in ('retry', 'classroom', 'check'),
         ),
         # Заставка «Очень странные задачи» – на любой сессии с навигатором.

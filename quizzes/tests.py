@@ -4127,12 +4127,16 @@ class CheckWorkTests(TestCase):
         self.assertEqual(ege_practice.mistake_count(self.pupil), 1)
 
     def test_result_hides_answers_until_release(self):
+        # Две цифры могут случайно встретиться в id или CSRF-токене страницы.
+        answer = '731905248162'
+        self.fresh[2].correct_text_answer = answer
+        self.fresh[2].save(update_fields=['correct_text_answer'])
         session = self._write({4: '0', 7: '0'})
         page = self.client.get(f'/ege/practice/{session.pk}/result/')
-        self.assertNotContains(page, '77')
+        self.assertNotContains(page, answer)
         self.assertContains(page, 'Верные ответы откроются')
         self._release()
-        self.assertContains(self.client.get(f'/ege/practice/{session.pk}/result/'), '77')
+        self.assertContains(self.client.get(f'/ege/practice/{session.pk}/result/'), answer)
 
     def test_solutions_closed_until_release(self):
         from .solutions import can_view

@@ -608,14 +608,18 @@ def ege_detail_view(request, quiz_id):
             if ua.question_id not in last_text_answers:
                 last_text_answers[ua.question_id] = ua.text_answer
 
-    # Данные для Alpine.js
+    # В экзамене восстанавливаем текст без вердикта предыдущей попытки.
+    from accounts.winter import participant
+    blind = quiz.exam_mode == 'exam' and participant(request)
     tasks_data = []
     for q in questions:
         prog = progress_map.get(q.id)
         saved_answer = ''
         saved_answer_wrong = False
         if q.question_type in ('text', 'code'):
-            if prog and prog.is_solved:
+            if blind:
+                saved_answer = last_text_answers.get(q.id, '')
+            elif prog and prog.is_solved:
                 # Решена — показываем правильный ответ
                 saved_answer = expected_answer(q)
             elif q.id in last_text_answers:
@@ -628,7 +632,7 @@ def ege_detail_view(request, quiz_id):
             'topic': q.topic,
             'type': q.question_type,
             'points': q.points,
-            'is_solved': prog.is_solved if prog else False,
+            'is_solved': prog.is_solved if prog and not blind else False,
             'attempts': prog.attempts_to_solve if prog else 0,
             'time_spent': prog.time_spent_seconds if prog else 0,
             'saved_answer': saved_answer,
@@ -1228,6 +1232,7 @@ def quiz_detail_view(request, quiz_id):
     # варианты ответа, делиться там нечем.
     from textbook.models import Section
     show_solutions = Section.objects.filter(practicum_quiz=quiz).exists()
+    request.winter_excluded = not (show_solutions or quiz.is_self_check)
 
     # Check assignment/availability
     eff_settings = get_effective_quiz_settings(request.user, quiz)
@@ -1602,7 +1607,7 @@ def quiz_detail_view(request, quiz_id):
         **classwork.brainrot_context(request.user),
         # Серия – только у практикума блока (show_solutions): в самопроверке
         # ученик щёлкает варианты, а не решает задачи одну за другой.
-        **classwork.streak_context(request.user, allowed=show_solutions),
+        **classwork.streak_context(request.user, request=request, allowed=show_solutions),
         # Заставка «Очень странные задачи» – на странице практикума.
         **classwork.stranger_context(request.user, f'quiz:{quiz.id}'),
     })
@@ -1970,10 +1975,7 @@ def run_code_view(request, question_id):
     Ничего не пишет в базу: CodeSubmission питает статистику, галерею и
     рекорды, а черновые прогоны там лишние. Задачу оценивает ответ в поле.
     """
-    from django.core import signing
-    from uuid import uuid4
     from .ege_constants import EGE_QUIZ_TYPES
-    from .tasks import run_code_task
 
     question = get_object_or_404(
         Question.objects.select_related('quiz'), id=question_id,
@@ -1998,6 +2000,15 @@ def run_code_view(request, question_id):
     elif not question.quiz.is_public:
         return JsonResponse({'error': 'Задача недоступна'}, status=403)
 
+    return queue_code_run(request, question_id=question.id)
+
+
+def queue_code_run(request, *, question_id=None, winter_task=None):
+    """Общий пробный запуск после проверки доступа к задаче в соответствующем view."""
+    from django.core import signing
+    from uuid import uuid4
+    from .tasks import run_code_task
+
     try:
         data = json.loads(request.body)
     except json.JSONDecodeError:
@@ -2016,8 +2027,9 @@ def run_code_view(request, question_id):
         return JsonResponse({'error': 'Сервер запуска временно недоступен'}, status=503)
     try:
         run_code_task.apply_async(
-            args=[code, _language(data.get('language')), str(data.get('stdin') or '')[:MAX_STDIN],
-                  question.id, run_id, request.user.id],
+            args=[code, _language(data.get('language')),
+                  str(data.get('stdin') or '')[:MAX_STDIN], question_id, run_id, request.user.id],
+            kwargs={'winter_task': winter_task} if winter_task else {},
             task_id=run_id,
         )
     except Exception:

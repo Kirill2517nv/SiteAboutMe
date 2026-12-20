@@ -1,0 +1,169 @@
+/*
+ * Витрина примитивов A+. Показывает варианты материала на настоящих
+ * токенах темы; выбор пользователя переносится в компоненты отдельно.
+ */
+body.theme-aplus .ap-atoms {
+  display: flex;
+  flex-direction: column;
+  gap: 20px;
+}
+
+body.theme-aplus .ap-atoms__note {
+  margin: 0 0 18px;
+  padding: 12px 16px;
+  border: 1px solid color-mix(in srgb, var(--ap-accent) 32%, var(--ap-line));
+  border-radius: 14px;
+  background: color-mix(in srgb, var(--ap-gold) 14%, var(--ap-surface));
+  color: var(--ap-ink-soft);
+  font-size: .875rem;
+  line-height: 1.55;
+}
+
+body.theme-aplus .ap-atom {
+  padding: 20px;
+  border: 1px solid var(--ap-line);
+  border-radius: 22px;
+  background: linear-gradient(180deg, var(--ap-surface-2), var(--ap-surface));
+  box-shadow: var(--ap-shadow);
+}
+
+body.theme-aplus .ap-atom__head {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  gap: 6px 16px;
+  margin-bottom: 16px;
+}
+
+body.theme-aplus .ap-atom__head h2 {
+  margin: 0;
+  color: var(--ap-ink);
+  font-family: var(--ap-display);
+  font-size: 1.25rem;
+  letter-spacing: -.02em;
+}
+
+body.theme-aplus .ap-atom__head p {
+  max-width: 76ch;
+  margin: 0;
+  color: var(--ap-muted);
+  font-size: .875rem;
+  line-height: 1.5;
+}
+
+body.theme-aplus .ap-atom__row {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 12px;
+}
+
+body.theme-aplus .ap-spec {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+  margin: 0;
+  padding: 12px;
+  border: 1px solid var(--ap-line);
+  border-radius: 16px;
+  background: var(--ap-surface);
+}
+
+body.theme-aplus .ap-spec__stage {
+  display: grid;
+  place-items: center;
+  min-height: 148px;
+  padding: 10px;
+  overflow: hidden;
+  border: 1px solid var(--ap-line);
+  border-radius: 12px;
+  background:
+    radial-gradient(ellipse 70% 60% at 50% 20%, var(--ap-glow), transparent 70%),
+    var(--ap-bg);
+}
+
+body.theme-aplus .ap-spec__stage svg {
+  display: block;
+  width: 100%;
+  max-width: 220px;
+  height: auto;
+}
+
+body.theme-aplus .ap-spec__stage--night {
+  border-color: var(--ap-line-strong);
+  background:
+    radial-gradient(ellipse 70% 60% at 50% 20%, rgba(227, 161, 94, .16), transparent 70%),
+    linear-gradient(180deg, #2b1d17, #1b110c);
+}
+
+body.theme-aplus .ap-spec__meta {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: flex-start;
+  gap: 6px 10px;
+}
+
+body.theme-aplus .ap-spec__key {
+  display: inline-grid;
+  place-items: center;
+  width: 24px;
+  height: 24px;
+  flex: none;
+  border: 1px solid var(--ap-line-strong);
+  border-radius: 8px;
+  background: var(--ap-surface-2);
+  color: var(--ap-accent);
+  font: 700 .8125rem/1 var(--ap-ui);
+}
+
+body.theme-aplus .ap-spec__meta h3 {
+  margin: 2px 0 0;
+  color: var(--ap-ink);
+  font-family: var(--ap-display);
+  font-size: .9375rem;
+  line-height: 1.2;
+}
+
+body.theme-aplus .ap-spec__meta p {
+  flex-basis: 100%;
+  margin: 0;
+  color: var(--ap-muted);
+  font-size: .8125rem;
+  line-height: 1.45;
+}
+
+body.theme-aplus .ap-stamp-text {
+  font-family: var(--ap-display);
+  font-weight: 700;
+}
+
+@media (max-width: 900px) {
+  body.theme-aplus .ap-atom__row {
+    grid-template-columns: minmax(0, 1fr);
+  }
+
+  body.theme-aplus .ap-spec {
+    flex-direction: row;
+    align-items: center;
+  }
+
+  body.theme-aplus .ap-spec__stage {
+    width: 44%;
+    flex: none;
+    min-height: 120px;
+  }
+
+  body.theme-aplus .ap-spec__meta {
+    flex: 1;
+  }
+}
+
+@media (max-width: 520px) {
+  body.theme-aplus .ap-atom { padding: 14px; }
+
+  body.theme-aplus .ap-spec {
+    flex-direction: column;
+    align-items: stretch;
+  }
+
+  body.theme-aplus .ap-spec__stage { width: auto; }
+}

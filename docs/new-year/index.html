@@ -1,0 +1,295 @@
+<!doctype html>
+<html lang="ru">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Зимние каникулы • Комната</title>
+<link rel="stylesheet" href="room.css">
+<link rel="stylesheet" href="cinema.css">
+<link rel="stylesheet" href="tree.css">
+<link rel="preload" as="image" href="room-concept.png">
+<link rel="stylesheet" href="ski.css">
+<link rel="stylesheet" href="ice.css">
+<link rel="stylesheet" href="sled.css">
+<link rel="stylesheet" href="supper.css">
+<link rel="preload" as="image" href="table-cat.png">
+<link rel="stylesheet" href="candy.css">
+<link rel="stylesheet" href="journal.css">
+<link rel="stylesheet" href="../../static/vendor/codemirror-5.65.18/codemirror.css">
+<link rel="stylesheet" href="../../static/vendor/codemirror-5.65.18/theme/material-darker.css">
+<link rel="stylesheet" href="computer.css">
+<link rel="stylesheet" href="room-stats.css">
+<link rel="stylesheet" href="intro.css">
+<link rel="stylesheet" href="answer-fields.css">
+<main>
+<!-- demo-start --><header><div><small>❄　ЗИМНИЕ КАНИКУЛЫ</small><h1>Моя комната</h1></div>
+<div class="actions"><button id="demoTV">Включить ТВ</button><button id="demoTable">Накрыть стол</button><button id="demoTree">Примерить игрушки</button><button id="preview">Вид ученика ⛶</button><button class="gold" data-go="map">Тетрадь ↗</button></div></header><!-- demo-end -->
+<div class="room-controls">
+  <button id="roomExit" disabled aria-label="Выйти из комнаты" title="Выйти из комнаты">×</button>
+  <button id="roomLeft" aria-label="Посмотреть налево" aria-controls="panorama">‹</button>
+  <button id="roomRight" aria-label="Посмотреть направо" aria-controls="panorama">›</button>
+</div>
+<div id="panorama">
+<section id="room" aria-label="Комната">
+<div class="layer" id="tree"></div><div class="layer" id="tv"></div><div id="cleanTable"></div><div class="layer" id="pc"></div><div class="layer" id="street"></div>
+
+<div class="winter-gear" aria-hidden="true"></div>
+<button class="gear skis prizeGear" data-go="ski" aria-label="Лыжи"></button>
+<button class="gear sled prizeGear" data-go="sled" aria-label="Санки"></button>
+<button id="back" class="gear" aria-label="Выйти из комнаты"></button>
+<button class="gear calendar" data-go="year" aria-label="Открыть календарь">
+<svg viewBox="0 0 112 44" aria-hidden="true">
+<rect y="10" width="112" height="43" fill="#e9ba8f"/>
+<path class="correction" d="M51 11L84 7 87 44 54 47Z" fill="#ffe556"/>
+<text x="5" y="42" fill="#481809" font-family="Georgia,serif" font-weight="bold" font-size="36" textLength="102" lengthAdjust="spacingAndGlyphs">2027</text>
+<g class="correction" fill="none" stroke-linecap="round" stroke-linejoin="round">
+<path class="ink" pathLength="1" d="M54 45L84 10" stroke="#d20d10" stroke-width="5"/>
+<path class="ink" pathLength="1" d="M56 12L83 43" stroke="#d20d10" stroke-width="5"/>
+<path class="ink" pathLength="1" d="M72 -24C52 -26 47 7 62 6S88 -23 72 -24Z" stroke="#fff7c2" stroke-width="12"/>
+<path class="ink" pathLength="1" d="M72 -24C52 -26 47 7 62 6S88 -23 72 -24Z" stroke="#102e96" stroke-width="6"/>
+</g>
+</svg></button>
+<button class="spot" data-go="fir" aria-label="Ёлка" style="left:1%;top:3%;width:15%;height:77%"></button>
+<button class="spot prizeGear" data-go="film" aria-label="Телевизор" style="left:18%;top:30%;width:18%;height:50%"></button>
+<button class="spot" data-go="yard" aria-label="Двор" style="left:37%;top:0;width:36%;height:47%"></button>
+<button class="spot prizeGear" data-go="ice" aria-label="Коньки" style="left:53%;top:51%;width:9%;height:25%"></button>
+<button class="spot" data-go="computer" aria-label="Компьютер"></button>
+<button class="notebook" data-go="map" aria-label="Тетрадь с наградами"></button>
+<button id="deskLamp" data-go="table" aria-label="Открыть стол"></button>
+
+<button class="objectEdge tableEdge" data-go="table" aria-label="Рассмотреть новогодний стол">
+ <svg viewBox="668 372 532 244" aria-hidden="true">
+  <path d="M1118 393L932 372Q808 410 669 467Q853 545 1075 616H1200V401L1147 396Z"/>
+ </svg>
+</button>
+<button class="objectEdge treeEdge" data-go="fir" aria-label="Нарядить ёлку">
+ <svg viewBox="25 113 190 397" aria-hidden="true"><path d="M119 114L130 133 144 138 127 148 130 167 165 144 142 177 173 167 156 188 184 185 162 208 142 215 141 233 197 213 172 250 146 258 145 291 210 281 182 311 158 320 147 320 151 337 213 330 182 366 154 379 184 403 140 406 140 413 168 422 154 503Q125 516 95 502L83 422 106 414 106 405 68 400 109 387 106 373 60 354 57 326 102 341 106 319 61 299 45 272 103 292 98 264 60 245 38 218 102 235 102 204 59 162 110 176Z"/></svg>
+</button>
+<div id="deskFood"></div>
+<div id="deskCrumbs"></div>
+<button id="letter" hidden aria-label="Прочитать записку Деда Мороза"></button>
+<button class="roomDisc" id="tilesDisc" hidden aria-label="Вставить диск с пятнашками"></button>
+<button class="roomDisc" id="lightsDisc" hidden aria-label="Вставить диск с гирляндой"></button>
+<button class="roomDisc" id="gameDisc" hidden aria-label="Вставить диск в компьютер"></button>
+<button id="parcel" hidden aria-label="Открыть подарок под ёлкой"></button>
+<div class="remark" role="status" hidden></div>
+</section>
+</div>
+<nav><button data-go="fir">Ёлка</button><button data-go="film">Телевизор</button><button data-go="yard">Двор</button><button data-go="computer">Компьютер</button><button data-go="table">Стол</button><button data-go="map">Тетрадь ↗</button></nav>
+<!-- demo-start --><section class="bar"><div class="line"><b id="count"></b><button data-go="next" id="next"></button></div>
+<div id="meter"></div><div class="line"><span id="last" aria-live="polite"></span><button id="plus" class="gold">+1 решение</button></div></section>
+<details open><summary>Примерка прогресса</summary><div class="line"><input id="slider" aria-label="Количество решений" type="range" min="0" max="100" value="0"><output id="value"></output></div>
+<div id="jumps"></div><div id="pcParts"></div><p>Макет без заданий. Прогресс сбрасывается при перезагрузке. Украшения сохраняются в этом браузере.</p></details><!-- demo-end -->
+</main>
+<dialog id="popup" aria-labelledby="title"><div class="line"><small id="sub"></small><button id="close" aria-label="Закрыть">✕</button></div><h2 id="title"></h2><div id="content"></div></dialog>
+<dialog id="workshop" aria-label="Украшаем ёлку"></dialog>
+<dialog id="race" aria-label="Последний круг">
+ <canvas aria-label="Лыжная трасса с тремя дорожками"></canvas>
+ <div class="race-top"><button id="leaveRace">← Комната</button><div id="skiStats"></div><button id="pauseRace">Пауза</button></div>
+ <div id="route"><i></i></div>
+ <div id="skiNotice" role="status"></div>
+ <section id="skiMenu"></section>
+ <div id="steer"><button aria-label="Влево" data-turn="-1">←</button><button aria-label="Вправо" data-turn="1">→</button></div>
+ <section id="rhythm">
+   <div id="stage"></div><div id="dots"></div>
+   <div id="beat"><i></i></div>
+   <button id="tap">Поймать ритм</button>
+   <p>Нажми пробел или кнопку, когда белая метка в жёлтой зоне. Каждый промах добавит 20 м.</p>
+ </section>
+</dialog>
+<dialog id="rink" aria-label="Что подо льдом?">
+ <div class="winter-bg"></div>
+ <div class="rink-layout">
+  <section class="ice-info">
+   <div class="ice-toolbar"><button id="iceExit">← Комната</button><button id="icePause">Пауза</button></div>
+   <small>КАТОК　/　ЗИМА 2007</small>
+   <h2>Что подо льдом?</h2>
+   <div class="ice-progress"><strong id="percent">0%</strong><span>Цель 75%</span></div>
+   <div class="ice-track"><i id="iceFill"></i></div>
+   <div id="instructions"></div>
+   <div id="iceButtons"></div>
+  </section>
+  <div class="boards"><canvas width="800" height="816" id="iceCanvas" aria-label="Игровое поле катка"></canvas></div>
+  <div id="icePad" aria-label="Направление движения">
+   <button data-dir="left" aria-label="Влево">←</button><button data-dir="up" aria-label="Вверх">↑</button>
+   <button data-dir="down" aria-label="Вниз">↓</button><button data-dir="right" aria-label="Вправо">→</button>
+  </div>
+ </div>
+</dialog>
+<dialog id="slide" aria-label="Санки. Ещё чуть-чуть">
+ <canvas aria-label="Горка и дорога к подъезду"></canvas>
+ <header><button id="homeSled">← Комната</button><b id="sledStats"></b><button id="pauseSled">Пауза</button></header>
+ <div id="sledRoute"><i></i><b></b></div>
+ <span id="sledSpeed"></span>
+ <section id="garage"></section>
+ <section id="pushOff"><b>Толкайся на золотой полоске</b><div><i></i></div><button class="amber">Толчок · Пробел</button></section>
+ <div id="sledMessage" role="status"></div>
+ <div id="sledKeys"><button data-lane="-1">↑ Дальше</button><button id="duck">Пригнуться</button><button data-lane="1">↓ Ближе</button></div>
+</dialog>
+<script>
+const playerId = document.documentElement.dataset.player;
+</script>
+<!-- prize-preview -->
+<script>
+const preview = window.prizePreview || null;
+const previewStorage = preview ? new Map() : null;
+const roomStore = {
+  prefix: playerId ? 'ny:' + playerId + ':' : '',
+  getItem(key) { return previewStorage ? previewStorage.get(key) ?? null : localStorage.getItem(this.prefix + key); },
+  setItem(key, value) { if(previewStorage) previewStorage.set(key,value); else { localStorage.setItem(this.prefix + key, value); if (window.scheduleRoomStats) window.scheduleRoomStats(key); } }
+};
+</script>
+<script src="room-stats.js"></script>
+<script src="memes.js"></script>
+<script src="sled.js"></script>
+<script src="ice.js"></script>
+<script src="ski.js"></script>
+<script src="tree.js"></script>
+<dialog id="supper" aria-label="Новогодний стол"></dialog>
+<dialog id="sweet" aria-labelledby="sweetTitle">
+ <div class="sweet-stage" aria-hidden="true"></div>
+ <section>
+  <small id="sweetLeft"></small>
+  <h2 id="sweetTitle" aria-live="polite"></h2>
+  <p id="sweetLine"></p>
+  <div class="sweet-stats"><span>Съедено <b id="sweetEaten"></b></span><span>Обманок <b id="sweetFake"></b></span></div>
+  <p id="sweetTime"></p>
+  <button type="button" id="sweetClose">Обратно к столу</button>
+ </section>
+</dialog>
+<script src="candy.js"></script>
+<script src="olivier.js"></script>
+<script src="compote.js"></script>
+<script src="timed-dish.js"></script>
+<script src="pineapple.js"></script>
+<script src="cake.js"></script>
+<script src="sausage.js"></script>
+<script src="herring.js"></script>
+<script src="aspic.js"></script>
+<script src="caviar.js"></script>
+<script src="mandarin.js"></script>
+<script src="supper.js"></script>
+<dialog id="cinema" aria-label="Киноквиз">
+ <div class="tv-case">
+  <div class="bezel"><section class="crt" tabindex="-1" aria-live="polite"></section></div>
+  <aside class="tv-side">
+   <div class="tv-brand">Снежок<span>Ц–207</span></div>
+   <div class="tv-display" aria-hidden="true"></div>
+   <button data-tv="guide">Телепрограмма</button>
+   <div class="tv-speaker"></div>
+   <button data-tv="off">⏻ В комнату</button>
+  </aside>
+ </div>
+ <div class="tv-debug"><span>Отладка</span><button data-tv="preview-guide">Все фильмы</button><button data-tv="advert">Показать рекламу</button><label>Выбрать ролики<input type="file" accept="video/*" multiple></label><span class="clip-count"></span></div>
+</dialog>
+<script src="tv-films.js"></script>
+<script src="tv-extra.js"></script>
+<script src="tv-ads.js"></script>
+<script src="cinema.js"></script>
+<dialog id="family" aria-label="Семейный компьютер"></dialog>
+<script src="pc-art.js"></script>
+<script src="pc-games.js"></script>
+<script src="pc-map.js"></script>
+<!-- demo-start --><script src="school/tasks-data.js"></script><!-- demo-end -->
+<script src="../../static/vendor/codemirror-5.65.18/codemirror.js"></script>
+<script src="../../static/vendor/codemirror-5.65.18/mode/python/python.js"></script>
+<script src="../../static/vendor/codemirror-5.65.18/addon/edit/closebrackets.js"></script>
+<script src="../../static/vendor/codemirror-5.65.18/addon/edit/matchbrackets.js"></script>
+<script src="../../static/js/code-run.js"></script>
+<script src="../../static/vendor/codemirror-5.65.18/mode/clike/clike.js"></script>
+<script src="answer-fields.js"></script>
+<script src="pc-python.js"></script>
+<script src="rewards.js"></script>
+<script src="pc-tasks.js"></script>
+<script src="computer.js"></script>
+<dialog id="memoryNote" aria-labelledby="memoryTitle">
+ <div class="squareView">
+  <img class="squareScene" loading="lazy" src="square.png" alt="Заснеженная площадь. На скамейке у площади яблоко и бумажный голубь. Прохожие спешат мимо.">
+  <svg id="skyShow" viewBox="0 0 450 128" role="img" aria-label="Миру Мир!">
+   <defs>
+    <linearGradient id="nightSky" x2="0" y2="1">
+     <stop stop-color="#091432"/><stop offset="1" stop-color="#1a2344" stop-opacity="0"/>
+    </linearGradient>
+    <path id="peaceLights" d="M58 37L61 10 72 31 84 10 86 36 M95 18V35Q104 35 111 17V35 M121 46V17M121 25Q137 7 139 24T121 33 M147 17Q148 44 163 26M166 17Q160 53 149 46
+      M270 37L273 10 284 31 295 10 298 36 M307 18V35Q316 35 323 17V35 M333 46V17M333 25Q349 7 351 24T333 33 M363 11L361 28M360 35L360 36"/>
+   </defs>
+   <path fill="url(#nightSky)" d="M0 0H450V128H0Z"/>
+   <path fill="#ffdf8c" stroke="#fff4c5" stroke-width=".7" d="M230 8L233 17 242 17 235 23 238 32 230 27 222 32 225 23 218 17 227 17Z" style="filter:drop-shadow(0 0 5px #ffa53a)"/>
+   <g class="bursts"></g>
+   <g class="peace" fill="none" stroke-linecap="round" stroke-linejoin="round">
+    <use href="#peaceLights" stroke="#ff9138" stroke-width="3"/>
+    <use href="#peaceLights" stroke="#fffbd1" stroke-width="2.6" stroke-dasharray=".45 3.2"/>
+   </g>
+  </svg>
+  <div id="squareFriends" hidden aria-hidden="true"></div>
+ </div>
+ <div class="memoryText">
+  <section id="memoryStart">
+   <h2 id="memoryTitle">Верните мне мой 2007-й</h2>
+   <p>В начале декабря я написал в общий чат «Давайте соберёмся у ёлки!» С тех пор у нас там ровно сто сообщений. Моё и девяносто девять «Когда?»</p>
+   <p>Сегодня я на площади. Уже два раза обошёл ёлку. В первый раз рассматривал игрушки. Во второй просто не хотелось стоять на месте.</p>
+   <p>Поднял голову. «С наступающим 2027 годом!» И тут до меня дошло, что с 2007-го, лучшего года по версии российского интернета, прошло уже двадцать лет.</p>
+   <p>Попробовал вспомнить, как мы тогда встречали Новый год. Сначала вспомнился телевизор на тумбе. Потом я мысленно придвинул к нему ёлку, повесил коньки на батарею… Так и придумал для тебя целую комнату.</p>
+   <p>Чтобы попасть туда, понадобятся два фломастера.</p>
+   <form method="dialog"><button>Вернуться в 2007-й</button></form>
+  </section>
+  <section id="memoryEnd" hidden>
+   <h2 id="endingTitle">А я тебя вижу!</h2>
+   <p id="squareCount" role="status"></p>
+   <p>Я уже собрался идти на третий круг, когда зазвонил телефон.</p>
+   <p>– Ты где?<br>– У ёлки.<br>– Я тоже. Повернись!</p>
+   <p>Мне машут рукой. Из термоса наливают чай прямо в крышку и протягивают мне. Осторожно, горячий!</p>
+   <p>Пока я грел руки о кружку, в чате появилось сто первое сообщение.</p>
+   <p>«Мы тут. Приходи».</p>
+   <p>Спасибо за компанию. Сто задач позади, звезда на ёлке. С Новым годом!</p>
+   <form method="dialog"><button>В комнату</button></form>
+  </section>
+ </div>
+</dialog>
+<dialog id="yearBook" aria-label="Настенный календарь">
+ <button id="yearClose" aria-label="Закрыть календарь">×</button>
+ <section class="yearSheet">
+  <div class="yearPicture" aria-live="polite">
+   <div id="yearQuestion">Когда?</div>
+   <img id="yearCard" hidden alt="С Новым годом! Снеговик угощает снегиря мандарином.">
+  </div>
+  <div class="yearSwitch" role="group" aria-label="Выбрать год">
+   <button data-year="2027">2027</button>
+   <button data-year="2007">2007</button>
+   <button id="squareReplay" hidden>На площадь</button>
+  </div>
+ </section>
+</dialog>
+<dialog id="post" aria-labelledby="postTitle">
+ <div class="line"><small>31 декабря 2006 г.</small><button id="closeNote" aria-label="Закрыть">×</button></div>
+ <h2 id="postTitle" tabindex="-1"></h2>
+ <div id="noteText"></div>
+ <section id="worksheet" hidden>
+  <div id="penBar">
+   <button id="returnNote">← К записке</button>
+   <button id="penSwitch" aria-pressed="false" title="Маркер (M)">✎ Маркер</button>
+   <div id="pens" hidden>
+    <select aria-label="Цвет маркера"></select>
+    <select aria-label="Толщина линии"></select>
+    <button id="eraser" aria-pressed="false">Ластик</button>
+    <button id="undoInk" title="Отменить (Ctrl+Z)">Отменить</button>
+    <button id="clearInk">Очистить</button>
+   </div>
+  </div>
+  <div id="paperSurface"><div id="problem"></div><svg class="marker-layer" aria-hidden="true"></svg></div>
+  <div id="answerArea"></div>
+ </section>
+</dialog>
+<script src="../../static/js/marker.js"></script>
+<script src="paper.js"></script>
+<script src="intro-tasks.js"></script>
+<dialog id="unbox" aria-label="Распаковка подарка">
+  <div class="burst"></div>
+  <div class="package"><div class="bottom"></div><div class="lid"></div></div>
+  <div class="flyingPC"></div>
+  <button>Пропустить</button>
+</dialog>
+<script src="unbox.js"></script>
+<script src="intro.js"></script>
+<script src="square.js"></script>
+<script src="room.js"></script>
+</html>

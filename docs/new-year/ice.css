@@ -1,0 +1,62 @@
+#rink{inset:0;margin:0;padding:0;width:100%;height:100dvh;max-height:none;max-width:none;overflow:auto;isolation:isolate;background:linear-gradient(#07143a,#244983 48%,#101f46);color:#fff6dd;border-radius:0;overscroll-behavior:none;user-select:none}
+#rink [hidden]{display:none}
+.winter-bg{position:fixed;inset:0;z-index:-1;background:linear-gradient(#06123344,#071c4d55),url(room-concept.png) 48% 3%/350% auto;filter:blur(5px) brightness(.65);transform:scale(1.04)}
+.rink-layout{width:min(96%,1200px);min-height:100%;margin:auto;display:flex;gap:clamp(16px,4vw,64px);justify-content:center;align-items:center;padding:18px 0}
+.ice-info{background:linear-gradient(130deg,#1b3054fa,#0b172ff5);width:335px;padding:20px;border:4px solid #885028;outline:2px solid #492f23;box-shadow:inset 0 0 0 2px #e8be79,0 12px 30px #02091977}
+#rink small{color:#ffd685}
+#rink h2{font:italic 900 clamp(30px,3.2vw,43px)/1.03 system-ui;letter-spacing:-1.6px;margin:8px 0 20px}
+.ice-toolbar,.ice-progress,#iceButtons,#icePad{display:flex;align-items:center;justify-content:space-between;gap:6px}
+.ice-toolbar{margin-bottom:20px}
+#rink button,#rink select{background:#172b4a;border-radius:4px;color:#f7f4ed;font:600 14px system-ui;border:1px solid #859ab8;min-height:38px;padding:8px 12px;cursor:pointer;touch-action:none}
+#rink button:active{background:#69442b}
+#rink .primary{background:linear-gradient(#ffe092,#f4aa42);color:#351d14;box-shadow:inset 0 -4px #b06531;border:none;flex:1;min-height:46px}
+.ice-progress{color:#ffda92}
+.ice-progress strong{font:bold 26px monospace}
+.ice-track{background:#485d7d;height:9px;margin:8px 0 16px;position:relative}
+.ice-track:after{content:'';position:absolute;left:75%;top:-3px;bottom:-3px;border-left:2px solid #fff}
+#iceFill{display:block;background:#f9bc5d;height:100%}
+#instructions{font:15px/1.45 system-ui;color:#d9e8ff}
+#instructions b{color:#ffd880}
+#instructions strong{color:white;font-size:19px}
+#instructions a{color:#fed483}
+#instructions select{width:100%;margin:6px 0}
+.ice-album{display:grid;grid-template-columns:repeat(auto-fill,minmax(58px,1fr));gap:5px;margin-top:8px}
+.ice-album img{display:block;width:100%;aspect-ratio:1;object-fit:cover;border:1px solid #ffd685;border-radius:3px}
+#iceButtons{margin-top:14px}
+.boards{width:min(83dvh,calc(96vw - 408px),760px);position:relative;border:6px solid #914722;outline:2px solid #663717;border-radius:9px;box-shadow:0 7px 0 #462619,0 18px 42px #02091ac9;background:#fff6de;padding:4px}
+#iceCanvas{display:block;width:100%;height:auto;touch-action:none;cursor:crosshair}
+#icePad{display:none;touch-action:none}
+@media(max-width:820px),(orientation:portrait){
+ .rink-layout{flex-direction:column;gap:14px;width:100%;padding:10px 0}
+ .boards,.ice-info,#icePad{width:min(94vw,60dvh,570px)}
+ .ice-info{padding:11px 13px}
+ .ice-toolbar{float:right;margin:0 0 4px 5px}
+ .ice-info small{display:none}
+ #rink h2{font-size:20px;letter-spacing:-.7px;margin:7px 0}
+ .ice-progress{clear:both;font-size:13px}
+ .ice-progress strong{font-size:18px}
+ .ice-track{margin:4px 0 6px;height:6px}
+ #instructions{font-size:13px}
+ #instructions p{margin:4px 0}
+ #instructions strong{font-size:15px}
+ #iceButtons{margin-top:6px}
+ #rink button{font-size:12px;padding:6px 9px;min-height:32px}
+ #rink #icePad button{flex:1;font-size:24px;min-height:50px}
+ #icePad{display:flex}
+ #rink .primary{min-height:38px}
+}
+@media(orientation:landscape) and (max-height:540px){
+ .rink-layout{flex-direction:row;align-items:center;gap:12px}
+ .boards{width:min(49vw,86dvh)}
+ .ice-info{width:43vw;max-height:92dvh;overflow:auto;padding:10px}
+ #rink h2{font-size:22px}
+ #icePad{display:none}
+}
+
+.ice-modes{display:grid;grid-template-columns:1fr 1fr;gap:6px;margin:10px 0}
+#rink .ice-modes button{padding:8px 3px}
+.ice-modes span{font-weight:400;font-size:12px}
+#rink .ice-modes button[aria-pressed=true]{background:#643722;color:#ffe299;border-color:#ffcd72;box-shadow:inset 0 0 0 1px #ffcd72}
+
+#iceStatus{font-weight:700;color:#ffdc90;font-variant-numeric:tabular-nums;padding:6px;background:#0b1730;text-align:center}
+#iceStatus.fury{background:#a42d11;color:#fff5bb;box-shadow:inset 0 0 0 1px #ffac47}

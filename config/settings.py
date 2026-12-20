@@ -33,6 +33,8 @@ SECRET_KEY = os.getenv('SECRET_KEY', 'django-insecure-default-key-for-dev')
 # Читаем DEBUG как строку, сравниваем с 'True'
 DEBUG = os.getenv('DEBUG', 'True') == 'True'
 
+WINTER_TEACHER = int(os.getenv('WINTER_TEACHER', '0'))
+
 ALLOWED_HOSTS = ['kirill-lab.ru', 'www.kirill-lab.ru', "127.0.0.1"] # Пока разрешим все, на сервере укажем IP
 
 
@@ -54,6 +56,7 @@ INSTALLED_APPS = [
     'spetskurs',
     'games',
     'textbook',
+    'themes',
 ]
 
 MIDDLEWARE = [
@@ -85,6 +88,8 @@ TEMPLATES = [
                 'quizzes.context_processors.review_badge',
                 'quizzes.context_processors.mock_exam',
                 'accounts.context_processors.notifications_badge',
+                'accounts.winter.context',
+                'themes.context_processors.theme_pack',
             ],
         },
     },

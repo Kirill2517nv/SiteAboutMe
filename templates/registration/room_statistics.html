@@ -1,0 +1,23 @@
+<!doctype html>
+<html lang="ru" data-players-url="{% url 'accounts:room_players' %}">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1">
+  <title>Участники новогодней комнаты</title>
+  <link rel="stylesheet" href="../room-stats.css">
+</head>
+<body id="family" class="statsDesktop">
+  <main class="window stats">
+    <header>
+      <h1>Новогодняя комната · Участники</h1>
+      {% if user.is_superuser and theme_room_available %}
+        <a href="{% url 'accounts:room' %}?tv=1">Все киноквизы НГ ТВ</a>
+      {% endif %}
+      <a href="{% url 'accounts:profile' %}">В профиль</a>
+    </header>
+    <div class="pane"></div>
+  </main>
+  <script src="../room-stats.js"></script>
+  <script>RoomStats.board(document.querySelector('.pane'));</script>
+</body>
+</html>

@@ -1,0 +1,301 @@
+#room button:hover:not(:focus-visible){box-shadow:none;outline:none}
+#room :is(.spot,.gear):hover:not(:focus-visible){background:none}
+#room .notebook:hover:not(:focus-visible){filter:none}
+#room.intro :where(.skis,.sled,.spot:not([data-go="computer"]),.notebook,#deskLamp){display:none}
+#letter,#parcel{position:absolute;padding:0;min-height:0;border:none;background:none;border-radius:0}
+#letter{
+ left:60.9%;top:66%;width:22%;height:31%;
+ background:url(letter.png) center/100% 100% no-repeat;
+ filter:drop-shadow(1px 3px 2px #341700aa)
+}
+/* Левая часть коробки скрыта нижней веткой и ведром на фоне комнаты.
+   Обрезаем и область нажатия, и свечение дочернего слоя. */
+#parcel{
+ left:11.65%;bottom:8.375%;width:6.6%;aspect-ratio:66/100;
+ clip-path:polygon(11% 0,100% 0,100% 100%,18% 100%,30% 51%,33% 48%,
+   36% 30%,21% 25%,0 24%,0 19%,55% 19%,58% 16%,48% 12%,36% 10%,36% 5%,11% 5%)
+}
+#parcel::before{
+ content:"";position:absolute;inset:0 0 0 -51.515%;
+ background:url(parcels.png) var(--wrap-pos,0 0)/200% 200% no-repeat;
+ filter:drop-shadow(1px 4px 3px #301305cc)
+}
+[data-wrap="1"]{--wrap-pos:100% 0}
+[data-wrap="2"]{--wrap-pos:0 100%}
+[data-wrap="3"]{--wrap-pos:100% 100%}
+#letter:focus-visible,#parcel:focus-visible::before{
+ filter:var(--item-glow)
+}
+#room.intro{
+ --item-glow:drop-shadow(1px 0 0 #fff4ab) drop-shadow(-1px 0 0 #fff4ab)
+        drop-shadow(0 1px 0 #fff4ab) drop-shadow(0 -1px 0 #fff4ab)
+        drop-shadow(0 0 4px #ffc23e) drop-shadow(1px 4px 3px #301305cc)
+}
+@media (hover:hover){
+ #letter:hover,#parcel:hover::before{filter:var(--item-glow)}
+}
+#post{width:min(630px,95vw);padding:clamp(14px,4vw,30px);font:17px/1.4 Georgia,serif}
+#post h2{font-size:clamp(24px,5vw,34px);outline:none;margin:12px 0}
+#post .signature{text-align:right;font:bold italic 21px Georgia;color:#29436c}
+#post .road{display:block;width:100%;text-align:left;margin-top:6px}
+#post .road b{color:#326539;float:right}
+#post table{border-collapse:collapse;width:100%;font-size:16px}
+#post th,#post td{border:1px solid #9e825b88;padding:3px 8px;text-align:left}
+#post input{width: min(100%,230px);padding:9px;font:16px system-ui;border:1px solid #aa956b;border-radius:4px}
+#post [role=status]{color:#942d1c}
+
+/* Коньки нарисованы на панораме. Шов проходит между рёбрами батареи,
+   нижняя граница повторяет наклон столешницы. */
+#room.intro .winter-gear{
+ position:absolute;inset:0;width:auto;aspect-ratio:auto;filter:none;
+ display:block;background:none;
+ clip-path:polygon(54.48% 50.6%,62% 50.6%,62% 72.8%,60.6% 74%,60.6% 76.4%,59.2% 78%,59.2% 76.4%,58.3% 76.4%,58.3% 76.9%,57.7% 77.6%,57% 76.6%,56.6% 76.6%,55.6% 78.5%,54.48% 78.5%);
+ mask-image:linear-gradient(transparent 50.6%,#000 51.9%)
+}
+#room.intro .winter-gear::before,#room.intro .winter-gear::after{
+ content:"";position:absolute;inset:0;
+ background:url(room-wide.png) 8.66cqw center/100% auto no-repeat
+}
+#room.intro .winter-gear::before{
+ mask-image:linear-gradient(to right,#000 60.6%,transparent 60.72%)
+}
+/* Справа от последнего ребра оставляем только стену и трубу. */
+#room.intro .winter-gear::after{
+ background-position:-1cqw center;
+ mask-image:linear-gradient(to right,transparent 60.56%,#000 60.66%,#000 61.32%,transparent 62%)
+}
+#room.intro #parcel{z-index:2}
+
+#post:has(#worksheet:not([hidden])){width:min(920px,96vw)}
+#penBar{position:sticky;top:0;background:#fff2d3;z-index:3;padding:5px 0;display:flex;gap:6px;flex-wrap:wrap}
+#penBar button,#penBar select{font:600 15px system-ui;padding:5px 9px;min-height:38px}
+#pens:not([hidden]){display:flex;flex-wrap:wrap;gap:5px}
+#pens select{background:#fffaf0;border:1px solid #baa888;border-radius:8px;color:#243956}
+#penBar button[aria-pressed=true]{background:#23436e;color:white}
+#paperSurface{position:relative;display:flow-root}
+.marker-layer{position:absolute;left:0;top:0;pointer-events:none}
+.marker-layer path{fill:none;stroke-linecap:round;stroke-linejoin:round}
+.marker-layer.drawing{pointer-events:auto;touch-action:none;cursor:crosshair}
+.roads{display:block;width:100%;max-width:620px;margin:auto;overflow:visible}
+.roads circle{stroke:#324d70;stroke-width:2.5;fill:#fff7da}
+.roads text{font:bold 23px Arial,sans-serif;fill:#203958;text-anchor:middle;dominant-baseline:central}
+.roads .weights text{fill:#89381a;stroke:#fff3d6;stroke-width:8px;paint-order:stroke;stroke-linejoin:round;font-size:21px}
+@media(min-width:870px){
+ #problem{display:grid;grid-template-columns:1.65fr 1fr;column-gap:16px}
+ #problem p{grid-column:1/-1;margin:10px 0}
+ #problem table{align-self:center}
+}
+@media(max-width:600px){
+ #penBar button,#penBar select{font-size:13px;padding:4px 6px}
+ #post .roads{margin:12px auto}
+}
+#post .roadHint{border-block:1px solid #ab8b5855;padding:10px 0;margin:8px 0;font:16px/1.5 Georgia,serif}
+.roadHint summary{display:list-item;color:#29436c;font-weight:bold}
+.roadHint ol{padding-left:26px}
+.roadHint li+li{margin-top:6px}
+.grading{display:flex;align-items:center;justify-content:space-between;gap:8px;scroll-margin-bottom:20px}
+.grading form{min-width:0;padding-block:10px}
+#post .grading input{max-width:100%;margin:8px 0}
+#post .grading [role=status]{flex:none}
+.seal{
+ --ink:#147044;display:grid;place-content:center;justify-items:center;gap:5px;
+ width:clamp(108px,24vw,148px);aspect-ratio:1;margin:12px 5px;
+ color:var(--ink);border:4px solid;border-radius:50%;
+ box-shadow:inset 0 0 0 4px #fff2d3,inset 0 0 0 6px currentColor;
+ transform:rotate(-13deg);mix-blend-mode:multiply;
+ font:bold clamp(18px,4vw,26px)/1.12 Georgia,serif
+}
+.seal.wrong{--ink:#ae3027;font-size:clamp(14px,3.4vw,20px)}
+.seal strong{border-block:2px solid;padding:3px 0;text-transform:uppercase}
+.seal:before,.seal:after{content:"✦ ❄ ✦";font:normal .65em/1 Georgia,serif}
+@media(prefers-reduced-motion:no-preference){
+ .seal{animation:stampPaper .27s ease-out}
+ @keyframes stampPaper{from{opacity:0;transform:rotate(-19deg) scale(1.5)}70%{transform:rotate(-13deg) scale(.93)}}
+}
+
+#post .roadHint{color:#212d3d}
+#post .roadHint summary{color:#163d70}
+.walk{margin-top:12px;padding:10px;background:#fff9e9;border:1px solid #c0ab85;border-radius:8px}
+.walk svg{display:block;width:100%;max-width:450px;margin:auto}
+.walk line,.walk circle{stroke:#324d70;stroke-width:2.5;fill:#fff9e9}
+.walk .taken{stroke:#11704a;stroke-width:5}
+.walk .visited circle{stroke:#11704a;fill:#c8efd8;stroke-width:4}
+.walk text{font:bold 19px Arial,sans-serif;fill:#172a45;text-anchor:middle;dominant-baseline:central}
+.walk .cost{fill:#813319;paint-order:stroke;stroke:#fff9e9;stroke-width:9px;stroke-linejoin:round}
+.walk .time{font-size:16px;fill:#105438}
+.walkButtons{display:flex;justify-content:center;align-items:center;flex-wrap:wrap;gap:6px}
+#post .walkButtons button{padding:5px 9px;font:600 15px system-ui;color:#153963;background:#fff;border:1px solid #95896c}
+#post .walkButtons button:first-child{background:#173e63;color:white}
+.walk p{margin:10px auto 0;max-width:55ch}
+@media(prefers-reduced-motion:no-preference){
+ .walk .tracing{stroke-dasharray:1;animation:traceRoad .9s ease-out backwards}
+ @keyframes traceRoad{from{stroke-dashoffset:1}to{stroke-dashoffset:0}}
+}
+#post .roadHint{scroll-margin-top:62px}
+.walkTitle{text-align:center;font-weight:bold;margin-bottom:8px}
+.walk line.skipped{stroke:#ad3223;stroke-width:5;stroke-dasharray:6 4}
+
+/* Фрагмент стола на исходной панораме 1800 × 600. */
+.intro #cleanTable{
+ position:absolute;left:58.3333%;top:25%;width:41.6667%;height:75%;
+ background:url(clean-table.png) center/100% 100%;
+ mask-image:radial-gradient(ellipse 36% 26% at 32% 79%,black 70%,transparent 100%);
+ pointer-events:none
+}
+#room.intro{
+ --pc-left:60.6%;--pc-top:39.5%;--pc-width:24.6%;
+ --pc-shadow:drop-shadow(-1px 3px 1px #291103bd) drop-shadow(-4px 4px 5px #37130666)
+}
+#room.intro #pc,#room.intro .spot[data-go="computer"]{
+ inset:var(--pc-top) auto auto var(--pc-left);width:var(--pc-width);height:auto;
+ aspect-ratio:5/3;z-index:1;background:none;mask-image:none;clip-path:none
+}
+/* Тени на столе лежат отдельно от техники, чтобы подсветка шла только по корпусу. */
+#room.intro #pc::before{
+ content:"";position:absolute;inset:0;
+ background:radial-gradient(ellipse 32% 9% at 35% 71%,#200800cc,transparent),
+            radial-gradient(ellipse 23% 7% at 73% 85%,#321204db,transparent);
+ transform:skewX(-24deg)
+}
+#room.intro #pc::after,.flyingPC{
+ content:"";position:absolute;inset:0;
+ background:url(first-pc.png) center/contain no-repeat;
+ filter:var(--pc-shadow,drop-shadow(2px 6px 4px #30130099))
+}
+#room.intro .spot[data-go="computer"]{
+ clip-path:polygon(20% 6%,58% 2%,69% 10%,69% 21%,76% 17%,94% 18%,94% 77%,
+  87% 87%,66% 85%,59% 99%,6% 91%,6% 84%,16% 70%,26% 71%,26% 66%,15% 63%);
+ box-shadow:none
+}
+#room.intro:has(.spot[data-go="computer"]:focus-visible) #pc::after{filter:var(--item-glow)}
+@media(hover:hover){
+ #room.intro:has(.spot[data-go="computer"]:hover) #pc::after{filter:var(--item-glow)}
+}
+#unbox{
+ position:fixed;inset:0;width:100%;height:100%;max-width:none;max-height:none;
+ border:0;margin:0;padding:0;overflow:hidden;background:transparent;box-shadow:none;border-radius:0
+}
+#unbox::backdrop{background:transparent;backdrop-filter:none}
+#unbox button{position:absolute;bottom:18px;right:18px;z-index:4}
+#unbox .package,#unbox .burst,#unbox .flyingPC{
+ position:absolute;inset:50% auto auto 50%;translate:-50% -50%;
+ width:min(68vw,46dvh);aspect-ratio:1
+}
+#unbox .package{z-index:2}
+#unbox .burst{width:160vmax;background:radial-gradient(circle,#ffdb78a8, #231021a3 17%,#09091ad9 50%)}
+#unbox .flyingPC{width:min(80vw,70dvh);aspect-ratio:5/3}
+.package>div{position:absolute;inset:0;background:url(parcels.png) var(--wrap-pos,0 0)/200% 200% no-repeat}
+.package{--cut:46%;--mid:56%;--edge:40%;--seam:48%}
+.package[data-wrap="1"]{--cut:34%;--mid:45%;--edge:35%;--seam:48%}
+.package[data-wrap="2"]{--cut:49%;--mid:63%;--edge:47%;--seam:32%}
+.package[data-wrap="3"]{--cut:42%;--mid:54%;--edge:42%;--seam:48%}
+.package .lid{clip-path:polygon(0 0,100% 0,100% var(--edge),var(--seam) var(--mid),0 var(--cut))}
+.package .bottom{clip-path:polygon(0 var(--cut),var(--seam) var(--mid),100% var(--edge),100% 100%,0 100%)}
+#unbox .spark{position:absolute;left:50%;top:50%;color:#ffe897;text-shadow:0 0 10px orange;line-height:1}
+@media(prefers-reduced-motion:reduce){#unbox{display:none}}
+.roomDisc{
+ position:absolute;left:75%;top:82%;width:10%;aspect-ratio:1;min-height:0;
+ transform:rotate(8deg) skewX(-17deg) scaleY(.5);transform-origin:50% 0;
+ background:transparent url(snake-disc.svg) center/contain no-repeat;
+ padding:0;border:none;border-radius:50%;filter:drop-shadow(1px 5px 2px #361700bd);z-index:2
+}
+.roomDisc:focus-visible{filter:var(--item-glow)}
+@media(hover:hover){.roomDisc:hover{filter:var(--item-glow)}}
+#unbox[data-item="disc"] .flyingPC{width:min(70vw,48dvh);aspect-ratio:1;background-image:url(snake-disc.svg)}
+
+#unbox[data-item="food"] .flyingPC{
+ width:min(58vw,42dvh);aspect-ratio:1;
+ background:url(desk-items.png) 66.66667% 100% / 400% 300% no-repeat
+}
+#unbox[data-item="toy"] .flyingPC{width:min(55vw,40dvh);aspect-ratio:1;background:none}
+#unbox[data-item="toy"] svg{width:100%;height:100%}
+#room .objectEdge{
+ display:none;position:absolute;background:none;min-height:0;pointer-events:none;
+ border:0;padding:0;outline:none;box-shadow:none
+}
+#room.has-food .tableEdge,#room.has-toy .treeEdge{display:block}
+.tableEdge{left:55.6667%;top:58.625%;width:44.3333%;aspect-ratio:532/244}
+.treeEdge{left:2.0833%;top:-6.125%;width:15.8333%;aspect-ratio:190/397}
+.objectEdge svg{display:block;width:100%;height:100%;overflow:visible}
+.objectEdge path{fill:transparent;pointer-events:fill;cursor:pointer;vector-effect:non-scaling-stroke;stroke-linejoin:round}
+.objectEdge:focus-visible path{stroke:#fff5af;stroke-width:2;filter:drop-shadow(0 0 3px #ffac24)}
+@media (hover:hover){
+ .objectEdge:hover path{
+  stroke:#fff5af;stroke-width:2;filter:drop-shadow(0 0 3px #ffac24)
+ }
+}
+#room.has-food #deskFood [data-bite="10"][data-edge="8"]{width:7.6%}
+#room.has-food #deskFood [data-bite="10"]{border-radius:50%}
+
+
+#room [data-arriving]{visibility:hidden}
+#tilesDisc{left:72%;top:84%;background-image:url(tiles-disc.svg)}
+#lightsDisc{left:69%;top:86%;background-image:url(lights-disc.svg)}
+#room.intro .roomDisc{width:8%;z-index:3}
+#room.intro .roomDisc:hover{z-index:4}
+#unbox:is([data-item="star"],[data-item="tinsel"]) .flyingPC{width:min(54vw,42dvh);aspect-ratio:1;background:none}
+#unbox .flyingPC svg{width:100%;height:100%}
+
+/* Отдельные участки иллюстраций для предметов и их перелёта из коробки. */
+#room.intro.has-sled .sled,#room.intro.has-ski .skis,
+#room.intro.has-film [data-go=film],#room.intro.has-ice [data-go=ice]{
+ display:block;background:none;border:0;box-shadow:none;min-height:0;transform:none;
+ z-index:1;border-radius:0;padding:0
+}
+#room.intro .prizeGear::before,#unbox:is([data-item=sled],[data-item=ski],[data-item=film],[data-item=ice]) .flyingPC::before{
+ content:"";position:absolute;inset:0;background:var(--sprite) no-repeat;clip-path:var(--shape)
+}
+#room.intro .prizeGear{filter:drop-shadow(2px 3px 2px #1b090ba3)}
+#room.intro .prizeGear:focus-visible{filter:var(--item-glow)}
+@media(hover:hover){#room.intro .prizeGear:hover{filter:var(--item-glow)}}
+#room.intro .sled,#unbox[data-item=sled]{
+ --sprite:url(winter-gear.png) 79.9% 94.2% / 142.22% auto;
+ --shape:polygon(7% 0,100% 0,100% 100%,0 100%,1.8% 55%,7% 49%)
+}
+#room.intro .skis,#unbox[data-item=ski]{
+ --sprite:url(winter-gear.png) 7.7% 28% / 262.56% auto;
+ --shape:polygon(0 0,100% 0,75% 54%,67% 67%,61% 67%,49% 100%,0 100%)
+}
+#room.intro [data-go=ice],#unbox[data-item=ice]{
+ --sprite:url(desk-clear.png) 58.43% 29.61% / 1445.78% auto;
+ --shape:polygon(evenodd,
+  43% 8%,43% 4%,49% 1%,54% 3%,54% 8%,64% 14%,57% 13%,70% 37%,74% 36%,82% 52%,90% 61%,91% 68%,
+  88% 70%,89% 78%,97% 76%,97% 80%,52% 95%,49% 93%,51% 85%,44% 84%,44% 85%,10% 89%,7% 87%,9% 79%,
+  3% 78%,4% 69%,8% 66%,19% 62%,28% 55%,32% 39%,34% 39%,39% 16%,43% 8%,
+  48% 13%,41% 40%,35% 40%,45% 11%,40% 40%,47% 12%,48% 13%,43% 8%,
+  49% 12%,57% 41%,52% 43%,59% 59%,53% 50%,52% 39%,44% 40%,49% 12%,43% 8%,
+  53% 12%,68% 37%,60% 41%,53% 12%,43% 8%,
+  13% 79%,37% 72%,52% 69%,43% 75%,43% 80%,12% 84%,13% 79%,43% 8%,
+  56% 85%,85% 71%,86% 80%,56% 90%,56% 85%,43% 8%)
+}
+#room.intro [data-go=film],#unbox[data-item=film]{
+ --sprite:url(desk-clear.png) 21.43% 83.17% / 625% auto;
+ --shape:polygon(0.6% 28%,6.6% 22%,6.6% 11%,24% 1%,94% 4%,98% 9%,100% 74%,27% 80%,9% 75%,9% 62%,0.6% 56%)
+}
+#room.intro .sled{left:38.9%;top:65%;width:10.5%;height:auto;aspect-ratio:720/508;
+ /* The chair back begins at (579,390) in the 1200px panorama. */
+ clip-path:polygon(0 0,100% 0,100% 54%,92% 59%,89% 66%,92% 100%,0 100%)}
+#room.intro .skis{left:34.8%;top:23%;width:5.75%;height:auto;aspect-ratio:390/1420}
+#room.intro [data-go=film]{left:18%!important;top:19%!important;width:16%!important;height:45.5%!important}
+#room.intro [data-go=ice]{left:54.4%!important;top:51.75%!important;width:6.92%!important;height:25.25%!important}
+#unbox:is([data-item=sled],[data-item=ski],[data-item=film],[data-item=ice]) .flyingPC{background:none}
+#unbox[data-item=sled] .flyingPC{width:min(75vw,63dvh);aspect-ratio:720/508}
+#unbox[data-item=ski] .flyingPC{width:min(32vw,19dvh);aspect-ratio:390/1420}
+#unbox[data-item=film] .flyingPC{width:min(69vw,56dvh);aspect-ratio:192/182}
+#unbox[data-item=ice] .flyingPC{width:min(56vw,43dvh);aspect-ratio:83/101}
+#prizeControl{
+ top:max(12px,env(safe-area-inset-top));left:max(12px,env(safe-area-inset-left));
+ width:auto;height:36px;min-height:36px;padding:5px 14px;border-radius:18px;font:600 14px system-ui
+}
+#prizeSettings{width:min(510px,94vw);color:#253452}
+#prizeSettings h2{font-size:26px}
+#prizeSettings form{display:grid;gap:14px}
+#prizeSettings label{display:flex;align-items:center;flex-wrap:wrap;gap:8px}
+#prizeSettings input,#prizeSettings select{font:inherit;margin:0;flex:none;max-width:100%}
+#prizeSettings select,#prizeSettings input[type=number]{background:#fffaf0;border:1px solid #af9265;color:#153963;border-radius:5px;padding:6px}
+#prizeSettings [role=status]{margin:0;font-size:14px}
+
+/* Края кадра и участок за стойкой лампы не относятся к контуру стола. */
+.tableEdge svg{clip-path:polygon(0 -4%,84% -4%,84% 11%,90% 11%,90% -4%,99.6% -4%,99.6% 99.3%,-2% 99.3%,-2% -4%)}
+#room.intro:not(.has-food) #deskCrumbs{display:none}
+#unbox[data-item="food"] .flyingPC.mandarins{background:url(citrus.png) 0 0/200% 200% no-repeat}

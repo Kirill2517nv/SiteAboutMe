@@ -1,0 +1,72 @@
+.candy-bowl,.sweet-stage .package{display:block;position:relative;aspect-ratio:1;width:100%;pointer-events:none}
+.candy-bowl{filter:drop-shadow(-3px 5px 3px #35190985)}
+#deskFood .candy-bowl{transform-origin:center bottom;transform:scaleY(.84);filter:sepia(.3) brightness(calc(var(--shade) * .86)) drop-shadow(-1px 2px 1px #40140588)}
+.crystal{position:absolute;inset:0;width:100%;height:100%}
+.crystal.front{z-index:2}
+.wrap0{--foil:#21538c;--shine:#51caff;--deep:#092454}
+.wrap1{--foil:#bf2b28;--shine:#ff5744;--deep:#620c26}
+.wrap2{--foil:#0b815e;--shine:#5fe49e;--deep:#013833}
+.wrap3{--foil:#be6614;--shine:#ffcf40;--deep:#792006}
+.bonbon{display:block;position:absolute;width:68%;aspect-ratio:2.45;filter:drop-shadow(-2px 3px 1px #1908117a)}
+.candy-bowl .wrap0{left:25%;top:10%;transform:rotate(17deg)}
+.candy-bowl .wrap1{left:-2%;top:12%;transform:rotate(-51deg)}
+.candy-bowl .wrap2{left:40%;top:19%;transform:rotate(-40deg)}
+.candy-bowl .wrap3{left:10%;top:25%;transform:rotate(9deg)}
+.bonbon b,.bonbon i,.fold,.paper-inside,.praline{display:block;position:absolute}
+.bonbon b,.fold{background:linear-gradient(174deg,#fff6 0 12%,transparent 13% 23%,#fff9 24% 29%,transparent 30% 65%,#27131860 67% 82%,#0007 83%),repeating-linear-gradient(65deg,var(--foil) 0 15%,#fff5a2 16% 20%,var(--shine) 21% 28%,var(--foil) 29% 33%)}
+.bonbon b{inset:0 19%;clip-path:polygon(0 24%,12% 3%,86% 0,100% 23%,100% 75%,86% 100%,11% 96%,0 76%)}
+.bonbon b:after{content:"";position:absolute;inset:9% 27%;background:#fff2aa;clip-path:polygon(50% 0,62% 37%,100% 50%,62% 62%,50% 100%,38% 62%,0 50%,38% 37%)}
+.bonbon i{left:0;top:0;width:23%;height:100%;background:conic-gradient(from 244deg at 95% 50%,var(--deep),var(--shine) 4%,var(--foil) 6%,#fff6ae 8%,var(--deep) 11%,var(--shine) 17%,var(--foil) 20%);clip-path:polygon(0 0,100% 35%,100% 65%,0 100%,12% 80%,0 73%,12% 50%,0 35%,15% 28%)}
+.bonbon i:last-child{left:77%;transform:scaleX(-1)}
+#sweet{padding:0;width:min(415px,93vw);overflow:visible;text-align:center;color:#fff5dc;background:none;box-shadow:none}
+#sweet::backdrop{background:#120e18b8;backdrop-filter:blur(2px)}
+#sweet section{background:linear-gradient(#203556,#101d36);border:4px ridge #c88c4d;padding:16px 22px;border-radius:8px;box-shadow:0 12px 40px #09051377}
+#sweet h2{font-size:clamp(24px,5vw,32px);margin:8px 0}
+#sweet p{margin:8px 0 15px;line-height:1.35}
+#sweet small,#sweet b{color:#ffda86}
+.sweet-stats{display:flex;gap:8px;justify-content:space-around;padding:10px 0;border-block:1px solid #a8bbd450}
+.sweet-stats b{font-size:20px}
+#sweetTime{font:15px monospace;color:#ffe0a7}
+#sweetClose{background:#ffce78;color:#372111;width:100%}
+.sweet-stage{display:grid;place-items:center;height:min(30dvh,230px);perspective:800px}
+.sweet-stage .package{aspect-ratio:2.45;width:min(72%,42dvh);filter:drop-shadow(0 10px 15px #0e070975)}
+.sweet-stage .candy-bowl{width:min(40%,24dvh)}
+.package .bonbon{inset:0;width:100%}
+.paper-inside{inset:-18% -4%;background:repeating-linear-gradient(75deg,#998f85 0 5%,#e8dfd5 6% 13%,#fff4d8 14%,#ccc3c0 16% 21%);clip-path:polygon(2% 6%,23% 0,40% 9%,65% 0,92% 6%,100% 0,97% 47%,100% 93%,84% 100%,56% 94%,39% 99%,0 91%,4% 38%)}
+.fold{top:-13%;bottom:-10%;width:51%;transform-origin:0 50%}
+.fold.left{left:0}
+.fold.right{right:0;transform-origin:100% 50%}
+.praline{inset:6% 27% 10%;background:linear-gradient(125deg,#9a5432,#693118 65%);border:9px outset #804124;border-radius:15% 10%;box-shadow:-5px 9px 0 #3e180f,-8px 14px 9px #24141088;transform:rotate(-8deg)}
+.praline i{position:absolute;inset:8%;background:repeating-linear-gradient(115deg,transparent 0 13%,#3b160d 14% 17%,#ca855c 19%,transparent 21% 25%)}
+@keyframes unroll{from{opacity:0;transform:scale(.53,.68) rotate(8deg)}to{opacity:1;transform:none}}
+@keyframes loosen{0%{opacity:1}60%{opacity:1;transform:scale(1.13,.95)}100%{opacity:0;transform:scale(1.18,1.14)}}
+@keyframes unfold{from{opacity:1;transform:rotateY(0)}90%{opacity:1}to{opacity:0;transform:rotateY(var(--angle))}}
+@keyframes taste{0%{opacity:1}100%{opacity:0;transform:translateY(-95%) scale(.38) rotate(12deg)}}
+.unwrapping .paper-inside,.unwrapping .praline{animation:unroll .34s .72s both}
+.unwrapping .bonbon{animation:loosen .4s .6s both}
+.unwrapping .fold{--angle:-114deg;animation:unroll .25s .74s backwards,unfold .52s 1.01s forwards}
+.unwrapping .right{--angle:114deg}
+.unwrapping.revealed .praline{animation:taste .48s 1.1s forwards}
+.crumpled{position:absolute;width:53%;left:24%;top:0;filter:drop-shadow(2px 6px 3px #31170c80);transform-origin:50% 65%;animation:wrapper-pop .87s 1.12s both}
+@keyframes wrapper-pop{
+ 0%{opacity:0;transform:translateY(4%) rotate(-180deg) scale(.45)}
+ 12%{opacity:1}
+ 38%{transform:translateY(-51%) rotate(-65deg) scale(1.09);animation-timing-function:ease-in}
+ 67%{transform:translateY(6%) rotate(7deg) scale(1.08,.8)}
+ 82%{transform:translateY(-11%) rotate(-4deg) scale(.99,1.03)}
+ 100%{opacity:1;transform:none}
+}
+@media(prefers-reduced-motion:reduce){
+ #sweet .package *{animation:none}
+ .package .fold,.package .bonbon{display:none}
+}
+@media(max-height:520px){
+ #sweet[open]{display:flex;align-items:center;width:95vw}
+ #sweet section{flex:1;padding:8px}
+ .sweet-stage{width:34%}
+ #sweet p{margin:4px 0;font-size:13px}
+ #sweet h2{margin:3px 0;font-size:22px}
+}
+
+#deskFood .candy-bowl:has(.wrap3){background:url(desk-items.png) 0 50% / 400% 300%;transform:translateY(14%)}
+#deskFood .candy-bowl:has(.wrap3) > *{visibility:hidden}

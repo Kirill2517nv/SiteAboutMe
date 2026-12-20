@@ -25,7 +25,7 @@ const MARKER_COLORS = ['#ef4444', '#f97316', '#eab308', '#22c55e', '#3b82f6', '#
 const MARKER_SIZES = [2, 4, 8, 14, 24];
 const SVG_NS = 'http://www.w3.org/2000/svg';
 
-function markerMode() {
+function markerMode({ surface, onToggle } = {}) {
     // Штрихи и узлы – в замыкании, не в состоянии Alpine: тысячи точек в
     // реактивном Proxy тормозят, а DOM-узел в нём перестаёт равняться себе
     // (та же грабля, что в present-mode.js про fullscreenElement).
@@ -60,9 +60,9 @@ function markerMode() {
     function sync() {
         svg.style.width = svg.style.height = '0';
         const r = root.getBoundingClientRect();
-        offset = Math.max(0, r.left);
+        offset = surface ? 0 : Math.max(0, r.left);
         svg.style.left = -offset + 'px';
-        svg.style.width = Math.max(root.scrollWidth + offset, document.documentElement.clientWidth) + 'px';
+        svg.style.width = (surface ? root.clientWidth : Math.max(root.scrollWidth + offset, document.documentElement.clientWidth)) + 'px';
         svg.style.height = root.scrollHeight + 'px';
         if (svg.lastChild) svg.lastChild.setAttribute('transform', `translate(${offset} 0)`);
     }
@@ -102,7 +102,7 @@ function markerMode() {
         markerSizes: MARKER_SIZES,
 
         markerInit() {
-            root = document.querySelector('.present-root');
+            root = surface || document.querySelector('.present-root');
             svg = root && root.querySelector('.marker-layer');
             if (!svg) return;
             sync();
@@ -142,6 +142,7 @@ function markerMode() {
             document.addEventListener('fullscreenchange', sync);
 
             document.addEventListener('keydown', (e) => {
+                if (surface && !surface.getClientRects().length) return;
                 if (editable(e.target) || e.target.closest?.('.CodeMirror')) return;
                 if (e.code === 'KeyM' && !e.ctrlKey && !e.metaKey && !e.altKey) {
                     e.preventDefault();
@@ -155,6 +156,7 @@ function markerMode() {
 
         markerToggle() {
             this.markerOn = !this.markerOn;
+            onToggle?.(this.markerOn);
             stroke = null;
             if (svg) sync();
         },

@@ -191,6 +191,7 @@ def article_detail_view(request, slug):
         ).prefetch_related('blocks', 'self_check_quizzes__quiz'),
         slug=slug,
     )
+    request.winter_article_track = article.track
     blocks = visible_blocks(article, request.user)
 
     # Настоящие размеры картинок для лайтбокса: PhotoSwipe открывает снимок

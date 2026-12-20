@@ -1,0 +1,95 @@
+/*
+ * home
+ * The CSS-only promo mockups on the landing page are part of the A+ surface:
+ * the blue demo stages and snow-white cards were the last cold islands on
+ * the home page. Their animations and all content stay untouched.
+ */
+body.theme-aplus .intro__stage {
+  border-color: var(--ap-line);
+  background: linear-gradient(160deg, var(--ap-surface-2), var(--ap-surface));
+}
+
+body.theme-aplus .intro__stage::before {
+  background-image:
+    linear-gradient(var(--ap-line) 1px, transparent 1px),
+    linear-gradient(90deg, var(--ap-line) 1px, transparent 1px);
+  opacity: .38;
+}
+
+body.theme-aplus .iflip__face,
+body.theme-aplus .iplan__card,
+body.theme-aplus .iread__page {
+  border-color: var(--ap-line);
+  background: var(--ap-surface);
+  box-shadow: 0 8px 20px -10px rgba(84, 50, 26, .35);
+}
+
+body.theme-aplus .icode__win {
+  border-color: var(--ap-line-strong);
+  background: var(--ap-wood-dark);
+}
+
+body.theme-aplus .ibar,
+body.theme-aplus .iflip__prog,
+body.theme-aplus .iweek__bar,
+body.theme-aplus .iread__line,
+body.theme-aplus .irev__steps span {
+  background: var(--ap-line);
+}
+
+body.theme-aplus .ibar--accent,
+body.theme-aplus .iread__title {
+  background: color-mix(in srgb, var(--ap-accent-2) 40%, var(--ap-surface));
+}
+
+body.theme-aplus .iflip__num,
+body.theme-aplus .iplan__num {
+  background: color-mix(in srgb, var(--ap-accent) 12%, var(--ap-surface));
+  color: var(--ap-accent);
+}
+
+body.theme-aplus .iflip__prog i { background: var(--ap-accent); }
+
+body.theme-aplus .iread__badge,
+body.theme-aplus .itrack__badge,
+body.theme-aplus .icode__res {
+  background: color-mix(in srgb, var(--ap-green) 16%, var(--ap-surface));
+  color: var(--ap-green);
+}
+
+body.theme-aplus .icode__lock {
+  background: color-mix(in srgb, var(--ap-gold) 20%, var(--ap-surface));
+  color: var(--ap-accent);
+}
+
+body.theme-aplus .icode__ln i.kw { background: var(--ap-accent-2); }
+body.theme-aplus .icode__ln i.st { background: var(--ap-gold); }
+body.theme-aplus .icode__caret { background: var(--ap-accent); }
+body.theme-aplus .icode__dots i { background: color-mix(in srgb, var(--ap-gold) 45%, transparent); }
+
+body.theme-aplus .iflip__tag,
+body.theme-aplus .iplan__title {
+  color: var(--ap-muted);
+}
+
+body.theme-aplus .itrack__weeks i { background: var(--ap-green); }
+body.theme-aplus .itrack__weeks i.part { background: var(--ap-gold); }
+body.theme-aplus .itrack__weeks i.miss { background: var(--ap-red); }
+
+/* Keep the little demo animation, but let its bars use the theme colours. */
+@keyframes ap-iwfill {
+  0%, 6%    { width: 0; background: var(--ap-accent-2); }
+  30%       { width: 100%; background: var(--ap-accent-2); }
+  34%, 88%  { width: 100%; background: var(--ap-green); }
+  96%, 100% { width: 0; background: var(--ap-green); }
+}
+
+body.theme-aplus .iweek__bar i { animation-name: ap-iwfill; }
+
+@media (prefers-reduced-motion: reduce) {
+  body.theme-aplus .intro__stage *,
+  body.theme-aplus .intro__stage *::before,
+  body.theme-aplus .intro__stage *::after {
+    animation: none !important;
+  }
+}

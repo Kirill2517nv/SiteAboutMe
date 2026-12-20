@@ -92,6 +92,36 @@ class StudentGroup(models.Model):
     def __str__(self):
         return f"{self.name} (выпуск {self.graduation_year})" if self.graduation_year else self.name
 
+class WinterRoomStats(models.Model):
+    """One cumulative snapshot per browser. No submitted answers or program text."""
+    user = models.ForeignKey(User, on_delete=models.CASCADE)
+    device = models.UUIDField()
+    counters = models.JSONField(default=dict)
+    solved = models.JSONField(default=list)
+    updated_at = models.DateTimeField(auto_now=True)
+
+    class Meta:
+        constraints = [
+            models.UniqueConstraint(fields=['user', 'device'], name='winter_stats_user_device')
+        ]
+
+
+class WinterFinisher(models.Model):
+    """One place on the 2007 square per student, independent of theme settings."""
+    user = models.OneToOneField(User, primary_key=True, on_delete=models.CASCADE)
+    finished_at = models.DateTimeField(auto_now_add=True)
+
+
+class WinterCollection(models.Model):
+    user = models.OneToOneField(User, on_delete=models.CASCADE)
+    earned = models.JSONField(default=list)
+    preview = models.JSONField(default=list)
+    choices = models.JSONField(default=dict)
+    plain = models.BooleanField(default=False)
+    pending = models.JSONField(default=list)
+    room_preview = models.PositiveSmallIntegerField(default=0)
+
+
 class Profile(models.Model):
     # Кто видит имя ученика под его решениями в «Решениях других». Само решение
     # видно всем, кто решил задачу, – прячется только подпись. Переопределяется
@@ -115,6 +145,10 @@ class Profile(models.Model):
     )
     group = models.ForeignKey(StudentGroup, on_delete=models.SET_NULL, null=True, blank=True, verbose_name="Класс", related_name='students')
     is_ege = models.BooleanField(default=False, verbose_name="Сдаёт ЕГЭ")
+    # Выбранный визуальный пакет постоянных компонент. Пусто – тема сайта по умолчанию, off – обычное оформление.
+    theme_pack = models.CharField(
+        max_length=32, blank=True, default='', verbose_name="Тема оформления",
+    )
     avatar = models.ImageField(upload_to='avatars/', blank=True, verbose_name="Аватар")
     # Карточку выпускника заполняет сам ученик – учитель её не редактирует.
     # Внимание: имя и аватар на /alumni/ показываются у всех учеников класса

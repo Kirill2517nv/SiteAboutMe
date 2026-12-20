@@ -1,0 +1,50 @@
+/*
+ * profile-panel
+ * The profile's banner becomes the warm wooden panel of the room: one lamp
+ * glow in the upper corner, cream type, no change to the data or controls.
+ */
+body.theme-aplus .ap-profile-hero {
+  position: relative;
+  overflow: hidden;
+  border: 1px solid color-mix(in srgb, var(--ap-cream) 20%, transparent);
+  border-radius: 26px;
+  background:
+    radial-gradient(ellipse 60% 80% at 88% 4%, rgba(255, 226, 166, .26), transparent 64%),
+    linear-gradient(135deg, var(--ap-wood-dark) 0%, var(--ap-wood) 48%, #b97a48 100%);
+  color: var(--ap-cream);
+  box-shadow:
+    0 14px 34px rgba(63, 34, 18, .28),
+    inset 0 1px 0 rgba(255, 239, 208, .16);
+}
+body.theme-aplus .ap-profile-hero :where(h1, .text-white) {
+  color: var(--ap-cream);
+  font-family: var(--ap-display);
+}
+body.theme-aplus .ap-profile-hero :where(.text-blue-100) {
+  color: color-mix(in srgb, var(--ap-cream) 78%, transparent);
+}
+body.theme-aplus .ap-profile-hero .bg-white\/10 {
+  background-color: rgba(255, 243, 226, .10);
+  border: 1px solid rgba(255, 243, 226, .10);
+}
+body.theme-aplus .ap-profile-hero .bg-white\/20 {
+  background-color: rgba(255, 243, 226, .16);
+}
+body.theme-aplus .ap-profile-hero .ring-white\/30 {
+  --tw-ring-color: rgba(255, 243, 226, .32);
+}
+body.theme-aplus .ap-profile-hero a:focus-visible,
+body.theme-aplus .ap-profile-hero button:focus-visible,
+body.theme-aplus .ap-profile-hero label:focus-within {
+  outline: 2px solid var(--ap-cream);
+  outline-offset: 3px;
+}
+
+body.theme-aplus [data-theme-slot="profile-panel"] .ap-profile-section {
+  border-radius: 18px;
+  border-color: var(--ap-line);
+  box-shadow: 0 4px 16px rgba(84, 50, 26, .06);
+}
+html.dark body.theme-aplus [data-theme-slot="profile-panel"] .ap-profile-section {
+  box-shadow: 0 4px 16px rgba(0, 0, 0, .22);
+}
