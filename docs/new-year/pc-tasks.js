@@ -122,9 +122,23 @@ const QuestBook = (() => {
       }
       if (!t.paper) {
         const toggle = q('.pythonToggle');
-        toggle.onclick = () => {
-          editor ??= pythonDesk(q('.workspace'), t, csrf);
+        toggle.onclick = async () => {
           const visible = toggle.getAttribute('aria-expanded') !== 'true';
+          if (!editor) {
+            const label = toggle.textContent;
+            toggle.disabled = true;
+            toggle.textContent = 'Загрузка редактора…';
+            try {
+              await RoomEditor.load();
+              editor = pythonDesk(q('.workspace'), t, csrf);
+            } catch {
+              toggle.disabled = false;
+              toggle.textContent = label;
+              feedback.textContent = 'Редактор не загрузился. Попробуй ещё раз.';
+              return;
+            }
+            toggle.disabled = false;
+          }
           toggle.setAttribute('aria-expanded', String(visible));
           toggle.textContent = visible ? 'Скрыть редактор' : 'Python / C++';
           editor.show(visible);

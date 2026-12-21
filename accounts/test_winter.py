@@ -124,13 +124,26 @@ class WinterTests(TestCase):
 
     def test_room_assets_load_deferred_and_as_webp(self):
         page = self.client.get('/accounts/winter/room/')
-        self.assertContains(page, '<script defer src="room.js"></script>')
+        self.assertContains(page, '<script defer src="room.bundle.js"></script>', count=1)
         self.assertNotContains(page, '<script src="room.js"></script>')
+        self.assertContains(page, 'room.bundle.css')
         self.assertContains(page, 'room-concept.webp')
         self.assertNotContains(page, 'room-concept.png')
         response = self.client.get('/accounts/winter/room/room-concept.webp')
         self.assertEqual(response.status_code, 200)
         self.assertEqual(response['Content-Type'], 'image/webp')
+        for name in ('room.bundle.css', 'room.bundle.js', 'room.editor.bundle.js'):
+            self.assertEqual(self.client.get(f'/accounts/winter/room/{name}').status_code, 200)
+
+    def test_room_bundles_match_their_sources(self):
+        import runpy
+        from pathlib import Path
+        from django.conf import settings
+        builder = runpy.run_path(str(Path(settings.BASE_DIR) / 'scripts' / 'build_room_bundles.py'))
+        room = Path(settings.BASE_DIR) / 'docs' / 'new-year'
+        for name in builder['BUNDLES']:
+            with self.subTest(bundle=name):
+                self.assertEqual((room / name).read_text(encoding='utf-8'), builder['render'](name))
 
     def test_streak_defaults_controls_and_old_data(self):
         for eggs, expected in [({}, 'fire'), ({'streak': True}, 'fire'), ({'streak': False}, 'off')]:
