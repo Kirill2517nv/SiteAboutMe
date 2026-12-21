@@ -68,5 +68,5 @@
  #sweet h2{margin:3px 0;font-size:22px}
 }
 
-#deskFood .candy-bowl:has(.wrap3){background:url(desk-items.png) 0 50% / 400% 300%;transform:translateY(14%)}
+#deskFood .candy-bowl:has(.wrap3){background:url(desk-items.webp) 0 50% / 400% 300%;transform:translateY(14%)}
 #deskFood .candy-bowl:has(.wrap3) > *{visibility:hidden}

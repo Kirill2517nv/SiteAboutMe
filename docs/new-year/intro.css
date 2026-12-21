@@ -5,7 +5,7 @@
 #letter,#parcel{position:absolute;padding:0;min-height:0;border:none;background:none;border-radius:0}
 #letter{
  left:60.9%;top:66%;width:22%;height:31%;
- background:url(letter.png) center/100% 100% no-repeat;
+ background:url(letter.webp) center/100% 100% no-repeat;
  filter:drop-shadow(1px 3px 2px #341700aa)
 }
 /* Левая часть коробки скрыта нижней веткой и ведром на фоне комнаты.
@@ -17,7 +17,7 @@
 }
 #parcel::before{
  content:"";position:absolute;inset:0 0 0 -51.515%;
- background:url(parcels.png) var(--wrap-pos,0 0)/200% 200% no-repeat;
+ background:url(parcels.webp) var(--wrap-pos,0 0)/200% 200% no-repeat;
  filter:drop-shadow(1px 4px 3px #301305cc)
 }
 [data-wrap="1"]{--wrap-pos:100% 0}
@@ -54,7 +54,7 @@
 }
 #room.intro .winter-gear::before,#room.intro .winter-gear::after{
  content:"";position:absolute;inset:0;
- background:url(room-wide.png) 8.66cqw center/100% auto no-repeat
+ background:url(room-wide.webp) 8.66cqw center/100% auto no-repeat
 }
 #room.intro .winter-gear::before{
  mask-image:linear-gradient(to right,#000 60.6%,transparent 60.72%)
@@ -138,7 +138,7 @@
 /* Фрагмент стола на исходной панораме 1800 × 600. */
 .intro #cleanTable{
  position:absolute;left:58.3333%;top:25%;width:41.6667%;height:75%;
- background:url(clean-table.png) center/100% 100%;
+ background:url(clean-table.webp) center/100% 100%;
  mask-image:radial-gradient(ellipse 36% 26% at 32% 79%,black 70%,transparent 100%);
  pointer-events:none
 }
@@ -159,7 +159,7 @@
 }
 #room.intro #pc::after,.flyingPC{
  content:"";position:absolute;inset:0;
- background:url(first-pc.png) center/contain no-repeat;
+ background:url(first-pc.webp) center/contain no-repeat;
  filter:var(--pc-shadow,drop-shadow(2px 6px 4px #30130099))
 }
 #room.intro .spot[data-go="computer"]{
@@ -184,7 +184,7 @@
 #unbox .package{z-index:2}
 #unbox .burst{width:160vmax;background:radial-gradient(circle,#ffdb78a8, #231021a3 17%,#09091ad9 50%)}
 #unbox .flyingPC{width:min(80vw,70dvh);aspect-ratio:5/3}
-.package>div{position:absolute;inset:0;background:url(parcels.png) var(--wrap-pos,0 0)/200% 200% no-repeat}
+.package>div{position:absolute;inset:0;background:url(parcels.webp) var(--wrap-pos,0 0)/200% 200% no-repeat}
 .package{--cut:46%;--mid:56%;--edge:40%;--seam:48%}
 .package[data-wrap="1"]{--cut:34%;--mid:45%;--edge:35%;--seam:48%}
 .package[data-wrap="2"]{--cut:49%;--mid:63%;--edge:47%;--seam:32%}
@@ -205,7 +205,7 @@
 
 #unbox[data-item="food"] .flyingPC{
  width:min(58vw,42dvh);aspect-ratio:1;
- background:url(desk-items.png) 66.66667% 100% / 400% 300% no-repeat
+ background:url(desk-items.webp) 66.66667% 100% / 400% 300% no-repeat
 }
 #unbox[data-item="toy"] .flyingPC{width:min(55vw,40dvh);aspect-ratio:1;background:none}
 #unbox[data-item="toy"] svg{width:100%;height:100%}
@@ -249,15 +249,15 @@
 #room.intro .prizeGear:focus-visible{filter:var(--item-glow)}
 @media(hover:hover){#room.intro .prizeGear:hover{filter:var(--item-glow)}}
 #room.intro .sled,#unbox[data-item=sled]{
- --sprite:url(winter-gear.png) 79.9% 94.2% / 142.22% auto;
+ --sprite:url(winter-gear.webp) 79.9% 94.2% / 142.22% auto;
  --shape:polygon(7% 0,100% 0,100% 100%,0 100%,1.8% 55%,7% 49%)
 }
 #room.intro .skis,#unbox[data-item=ski]{
- --sprite:url(winter-gear.png) 7.7% 28% / 262.56% auto;
+ --sprite:url(winter-gear.webp) 7.7% 28% / 262.56% auto;
  --shape:polygon(0 0,100% 0,75% 54%,67% 67%,61% 67%,49% 100%,0 100%)
 }
 #room.intro [data-go=ice],#unbox[data-item=ice]{
- --sprite:url(desk-clear.png) 58.43% 29.61% / 1445.78% auto;
+ --sprite:url(desk-clear.webp) 58.43% 29.61% / 1445.78% auto;
  --shape:polygon(evenodd,
   43% 8%,43% 4%,49% 1%,54% 3%,54% 8%,64% 14%,57% 13%,70% 37%,74% 36%,82% 52%,90% 61%,91% 68%,
   88% 70%,89% 78%,97% 76%,97% 80%,52% 95%,49% 93%,51% 85%,44% 84%,44% 85%,10% 89%,7% 87%,9% 79%,
@@ -269,7 +269,7 @@
   56% 85%,85% 71%,86% 80%,56% 90%,56% 85%,43% 8%)
 }
 #room.intro [data-go=film],#unbox[data-item=film]{
- --sprite:url(desk-clear.png) 21.43% 83.17% / 625% auto;
+ --sprite:url(desk-clear.webp) 21.43% 83.17% / 625% auto;
  --shape:polygon(0.6% 28%,6.6% 22%,6.6% 11%,24% 1%,94% 4%,98% 9%,100% 74%,27% 80%,9% 75%,9% 62%,0.6% 56%)
 }
 #room.intro .sled{left:38.9%;top:65%;width:10.5%;height:auto;aspect-ratio:720/508;
@@ -298,4 +298,4 @@
 /* Края кадра и участок за стойкой лампы не относятся к контуру стола. */
 .tableEdge svg{clip-path:polygon(0 -4%,84% -4%,84% 11%,90% 11%,90% -4%,99.6% -4%,99.6% 99.3%,-2% 99.3%,-2% -4%)}
 #room.intro:not(.has-food) #deskCrumbs{display:none}
-#unbox[data-item="food"] .flyingPC.mandarins{background:url(citrus.png) 0 0/200% 200% no-repeat}
+#unbox[data-item="food"] .flyingPC.mandarins{background:url(citrus.webp) 0 0/200% 200% no-repeat}

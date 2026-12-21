@@ -116,7 +116,7 @@ function displayYear(year){
   $('yearQuestion').hidden=old;
   $('yearCard').hidden=!old;
   for(const button of yearButtons)button.setAttribute('aria-pressed',button.dataset.year===year);
-  if(old && $('yearBook').open && !$('yearCard').hasAttribute('src'))$('yearCard').src='calendar-2007.png';
+  if(old && $('yearBook').open && !$('yearCard').hasAttribute('src'))$('yearCard').src='calendar-2007.webp';
 }
 function showMemory(ending,source){
   const note=$('memoryNote');

@@ -122,6 +122,16 @@ class WinterTests(TestCase):
             self.assertNotContains(page, 'id="demoTV"')
             self.assertEqual(self.client.get('/accounts/winter/room/quest.md').status_code, 404)
 
+    def test_room_assets_load_deferred_and_as_webp(self):
+        page = self.client.get('/accounts/winter/room/')
+        self.assertContains(page, '<script defer src="room.js"></script>')
+        self.assertNotContains(page, '<script src="room.js"></script>')
+        self.assertContains(page, 'room-concept.webp')
+        self.assertNotContains(page, 'room-concept.png')
+        response = self.client.get('/accounts/winter/room/room-concept.webp')
+        self.assertEqual(response.status_code, 200)
+        self.assertEqual(response['Content-Type'], 'image/webp')
+
     def test_streak_defaults_controls_and_old_data(self):
         for eggs, expected in [({}, 'fire'), ({'streak': True}, 'fire'), ({'streak': False}, 'off')]:
             self.pupil.profile.easter_eggs = eggs

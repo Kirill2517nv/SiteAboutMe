@@ -1,4 +1,4 @@
-.food-art{display:block;background-image:url(dishes.png);background-size:400% 300%;background-repeat:no-repeat;aspect-ratio:1;pointer-events:none}
+.food-art{display:block;background-image:url(dishes.webp);background-size:400% 300%;background-repeat:no-repeat;aspect-ratio:1;pointer-events:none}
 #room .remark button{display:block;pointer-events:auto;padding:3px 6px;min-height:28px;margin:4px auto 0;color:#703619;border:1px solid #b78c54;background:#ffe4a0;font-size:13px}
 #deskLamp,#deskFood button{position:absolute;border:0;min-height:0;z-index:2;background:none;padding:0}
 #deskLamp{left:84%;top:33%;width:12%;height:21%;transform:rotate(17deg);border-radius:50%}
@@ -10,7 +10,7 @@
 #deskFood [data-edge="9"]{left:94%;bottom:5%;--shade:.96;--cast:-5%}
 #deskFood [data-edge="7"][data-bite="9"]{width:5.7%}
 #deskFood [data-edge="8"][data-bite="9"]{width:6.8%}
-#deskFood .food-art{position:absolute;width:100%;top:var(--base);background-image:url(desk-items.png);filter:brightness(var(--shade)) sepia(.19) saturate(1.08) drop-shadow(-1px 1px 1px #41170080);clip-path:inset(0 0.8%)}
+#deskFood .food-art{position:absolute;width:100%;top:var(--base);background-image:url(desk-items.webp);filter:brightness(var(--shade)) sepia(.19) saturate(1.08) drop-shadow(-1px 1px 1px #41170080);clip-path:inset(0 0.8%)}
 
 #deskFood button:before,#deskFood button:after{content:"";position:absolute;pointer-events:none;bottom:-8%;width:var(--foot);left:50%;height:19%;transform:translateX(-50%) rotate(4deg);background:radial-gradient(ellipse,#1b0901ed 8%,#2a0e03b8 41%,transparent 74%)}
 #deskFood button:before{width:calc(var(--foot) + 35%);height:28%;bottom:-11%;left:calc(50% + var(--cast));background:radial-gradient(ellipse,#431401a8,transparent 70%)}
@@ -26,7 +26,7 @@
 #deskFood button:hover,#supper .setting:hover{box-shadow:none}
 #supper{padding:0;overflow:auto;width:min(1050px,96vw,128dvh);max-width:97vw;max-height:96dvh;background:#2d170e;box-shadow:0 12px 80px #0c0906ab}
 #supper.editing[open]{width:min(1160px,96vw);display:grid;grid-template-columns:60% 40%;background:#fff2d3}
-.spread{position:relative;aspect-ratio:3/2;align-self:center;background:url(desktop.png) center/100% 100%;container-type:inline-size}
+.spread{position:relative;aspect-ratio:3/2;align-self:center;background:url(desktop.webp) center/100% 100%;container-type:inline-size}
 #supper .setting{position:absolute;transform:translate(-50%,-50%);width:calc(20% * var(--size));aspect-ratio:1;min-height:0;padding:0;border:0;background:none;border-radius:50%;color:#ffeec6;font-size:18cqw}
 #supper .setting.vacant{background:#4c111335;border:2px dashed #fce6c2b0;width:15%;font-size:5cqw}
 #supper .setting[aria-pressed=true]{outline:3px solid #ffe07a;background:#f3953f52}
@@ -74,7 +74,7 @@
 .olivier[data-bites="4"] .salad{display:none}
 #deskFood .olivier:not([data-bites="0"]){background-image:none;clip-path:none}
 #deskFood .olivier .glass{top:42%;height:20%}
-#deskFood .olivier:after,#deskFood .salad{background-image:url(desk-items.png);background-size:400% 300%}
+#deskFood .olivier:after,#deskFood .salad{background-image:url(desk-items.webp);background-size:400% 300%}
 #deskFood .olivier:after{content:"";position:absolute;inset:0;clip-path:polygon(0 49%,14% 49%,12% 54%,26% 58%,50% 60%,78% 58%,93% 54%,88% 49%,100% 49%,100% 100%,0 100%)}
 #deskFood .olivier[data-bites="1"] .salad{clip-path:ellipse(35% 10% at 50% 53%)}
 #deskFood .olivier[data-bites="2"] .salad{clip-path:ellipse(30% 7% at 48% 55%)}
@@ -122,9 +122,9 @@
 #deskFood .salami,.setting .salami{background:none;clip-path:none;overflow:clip;overflow-clip-margin:4px}
 .salami .porcelain,.salami i{position:absolute;inset:0}
 :is(.salami,.sprats) .porcelain{inset:20% 3% 12%;border-radius:50%;transform:rotate(-26deg);background:radial-gradient(ellipse closest-side,#fff2d3 38%,#d8bda0 68%,#f5e4d2 72%,transparent 74% 86%,#f6e3c6 90%,#f7cd73 94%,#a06425 97%,#f7db92 99%),repeating-conic-gradient(#ead6bd 0 6deg,#946a39 7deg 8deg,#c45a57 9deg 11deg,#b88657 12deg,#ead6bd 14deg 18deg);box-shadow:0 .022em #9e7451}
-.salami i{background:url(dishes.png) 100% 50% / 400% 300%;clip-path:polygon(6.2% 57%,7% 51%,10% 46%,15% 42%,22% 40%,29% 41%,34% 44%,38% 50%,38% 58%,34% 65%,26% 70%,18% 71%,11% 68%,7% 64%);translate:calc(54% - 12% * var(--n)) calc(-21% + 8% * var(--n));transform-origin:22% 55%}
+.salami i{background:url(dishes.webp) 100% 50% / 400% 300%;clip-path:polygon(6.2% 57%,7% 51%,10% 46%,15% 42%,22% 40%,29% 41%,34% 44%,38% 50%,38% 58%,34% 65%,26% 70%,18% 71%,11% 68%,7% 64%);translate:calc(54% - 12% * var(--n)) calc(-21% + 8% * var(--n));transform-origin:22% 55%}
 #deskFood .salami .porcelain{inset:51% 3% 25%;transform:none}
-#deskFood .salami i{background-image:url(desk-items.png);clip-path:polygon(6% 55%,10% 49%,17% 44%,24% 42%,31% 42%,36% 45%,39% 50%,39% 55%,35% 60%,27% 64%,18% 65%,10% 63%,6% 59%);translate:calc(54% - 12% * var(--n)) calc(5% + 1% * var(--n))}
+#deskFood .salami i{background-image:url(desk-items.webp);clip-path:polygon(6% 55%,10% 49%,17% 44%,24% 42%,31% 42%,36% 45%,39% 50%,39% 55%,35% 60%,27% 64%,18% 65%,10% 63%,6% 59%);translate:calc(54% - 12% * var(--n)) calc(5% + 1% * var(--n))}
 .table-cat{position:absolute;pointer-events:none;z-index:8;filter:drop-shadow(0 4px 3px #37130480)}
 .table-cat img{display:block;width:100%}
 .spread:has(.table-cat){overflow:clip}
@@ -134,7 +134,7 @@
 .sprats .porcelain,.sprats i,.sprats b,.sprats .toast:before{position:absolute;inset:0}
 .sprats .porcelain{inset:17% 3% 13%;transform:none}
 .sprats i{filter:drop-shadow(-2px 5px 3px #32180498)}
-.sprats .fish{background:url(dishes.png) 66.66667% 0 / 400% 300%;clip-path:var(--fish)}
+.sprats .fish{background:url(dishes.webp) 66.66667% 0 / 400% 300%;clip-path:var(--fish)}
 .sprats i:nth-of-type(1){
  --fish:polygon(35% 36%,41% 26%,49% 24%,64% 24%,70% 19%,76% 20%,71% 26%,77% 29%,75% 38%,59% 51%,35% 42%);
  --crust:polygon(35% 36%,51% 23%,77% 29%,75% 38%,59% 51%,35% 42%);
@@ -157,16 +157,16 @@
 .sprats .toast:before{content:"";clip-path:var(--crumb);background:url(rye.svg) center/80%,radial-gradient(ellipse at 42% 30%,#562809 5%,transparent 10%) 0 0/7% 6%,linear-gradient(135deg,#643116,#ac682e 48%,#85441e);background-blend-mode:overlay,normal}
 #deskFood .sprats .porcelain{inset:67% 2% 13%;box-shadow:0 3px #876447}
 #deskFood .sprats i{translate:calc(26% - 26% * var(--n)) 0;transform-origin:47% 66%;--fish:polygon(30% 67%,38% 62%,41% 59%,55% 58%,56% 61%,61% 56%,62% 61%,60% 64%,59% 74%,55% 78%,30% 78%);--crust:polygon(30% 69%,42% 63%,60% 64%,59% 74%,55% 78%,30% 78%);--crumb:polygon(30% 69%,42% 63%,60% 64%,55% 72%)}
-#deskFood .sprats .fish{background-image:url(desk-items.png)}
+#deskFood .sprats .fish{background-image:url(desk-items.webp)}
 
 .setting .citrus,#deskFood .citrus{background:none;clip-path:none}
 .citrus i,.citrus .segments,.segments.flying{position:absolute;inset:0;width:100%;height:100%;pointer-events:none}
 #deskFood [data-bite="10"]::before{clip-path:none;width:98%;height:27%;bottom:-10%;background:radial-gradient(ellipse,#401807b0,transparent 72%)}
 #deskFood [data-bite="10"]::after{bottom:-3%}
-.cupboard [data-food="10"] .food-art{background:url(citrus.png) 0 0/200% 200% no-repeat!important}
-.citrus i,.segment{background:url(citrus.png) 0 0/200% 200% no-repeat}
+.cupboard [data-food="10"] .food-art{background:url(citrus.webp) 0 0/200% 200% no-repeat!important}
+.citrus i,.segment{background:url(citrus.webp) 0 0/200% 200% no-repeat}
 .citrus .saucer{background-position:100% 0}
-/* The upper fruit in citrus.png has a complete outline. Reuse it for each layer. */
+/* The upper fruit in citrus.webp has a complete outline. Reuse it for each layer. */
 .citrus .whole{clip-path:polygon(32% 42%,33% 37%,37% 31%,43% 26%,48% 24%,45% 20%,49% 19%,52% 22%,60% 15%,70% 17%,77% 24%,81% 31%,66% 27%,71% 35%,71% 42%,67% 48%,59% 53%,47% 53%,38% 50%);transform-origin:52% 38%}
 .citrus .fruit0{transform:translate(18%,22%) scaleX(-.94) rotate(9deg)}
 .citrus .fruit1{transform:translate(-17%,22%) scale(.95) rotate(-12deg)}
@@ -183,7 +183,7 @@
 .citrus .segments,.segments.flying{filter:drop-shadow(-1px 2px 1px #5013007a)}
 .segment,.pine-ring{position:absolute;aspect-ratio:1;pointer-events:none}
 .segment{background-position:100% 100%;width:34%;translate:-50% -50%;filter:drop-shadow(-1px 1px 1px #712000aa)}
-.pine-ring{background:url(fruit-pieces.png) 0 50% / 200% 100% no-repeat}
+.pine-ring{background:url(fruit-pieces.webp) 0 50% / 200% 100% no-repeat}
 .pine-ring{background-position:100% 50%;width:100%;left:0;top:0}
 .pineapple{background-position:33.33333% 0}
 .tin-mouth{position:absolute;left:20%;top:11%;width:60%;aspect-ratio:1;transform:scaleY(.51);transform-origin:top;overflow:hidden;border-radius:50%;background:radial-gradient(ellipse at 48% 64%,#ffd75c 0%,#d18a0d 50%,#754016 56%,#362013 72%);box-shadow:inset 0 2px 3px #170902,0 0 0 1px #e7bf75}
@@ -200,9 +200,9 @@
 .setting .napoleon,#deskFood .napoleon{background:none;clip-path:none}
 .napoleon .porcelain,.napoleon .pastry{position:absolute;inset:0}
 .napoleon .porcelain{inset:29% 7% 12%;border-radius:50%;background:radial-gradient(ellipse closest-side,#f7e3ca 24%,#cfb59a 67%,#fff3dc 74%,transparent 76% 89%,#ffedcb 90%,#d69848 96%,#784324 100%),repeating-conic-gradient(#ede1cb 0 7deg,#b87659 8deg 11deg,#ede1cb 12deg 20deg)}
-.napoleon .pastry{background:url(dishes.png) 0 100% / 400% 300%;clip-path:polygon(13% 28%,60% 7%,89% 30%,85% 64%,41% 82%,15% 55%);scale:var(--piece);transform-origin:50% 63%}
+.napoleon .pastry{background:url(dishes.webp) 0 100% / 400% 300%;clip-path:polygon(13% 28%,60% 7%,89% 30%,85% 64%,41% 82%,15% 55%);scale:var(--piece);transform-origin:50% 63%}
 #deskFood .napoleon .porcelain{inset:57% 6% 25%}
-#deskFood .napoleon .pastry{background-image:url(desk-items.png);clip-path:polygon(15% 30%,65% 20%,89% 32%,88% 64%,37% 69%,16% 62%)}
+#deskFood .napoleon .pastry{background-image:url(desk-items.webp);clip-path:polygon(15% 30%,65% 20%,89% 32%,88% 64%,37% 69%,16% 62%)}
 #supper .crumbs{position:absolute;transform:translate(-50%,-50%);width:max(7cqw,36px);aspect-ratio:1;min-height:0;padding:0;border:none;background:none;z-index:3}
 #deskCrumbs .crumbs{position:absolute;pointer-events:auto;width:clamp(24px,2.9%,60px);aspect-ratio:1.35;transform:translate(-50%,-50%);z-index:5;padding:0;border:0;min-height:0;background:none}
 #deskCrumbs .crumbs::after{content:"";position:absolute;inset:-6px}
@@ -224,7 +224,7 @@
 
 .herring[data-layer="0"]{background-position:100% 0}
 .setting .herring:not([data-layer="0"]),#deskFood .herring:not([data-layer="0"]){
- background-image:url(herring-layers.png);background-size:400% 200%;background-position:var(--col) 0;
+ background-image:url(herring-layers.webp);background-size:400% 200%;background-position:var(--col) 0;
  transform:scaleY(.72);translate:0 -9%;
 }
 #deskFood .herring:not([data-layer="0"]){background-position-y:100%;transform:none;translate:0 9%}
@@ -239,9 +239,9 @@
 /* Keep the plate fixed while the jelly wobbles. */
 .setting .aspic,#deskFood .aspic{background:none;clip-path:none}
 .aspic-plate,.jelly,.jelly>span{position:absolute;inset:0}
-.aspic-plate{background:url(herring-layers.png) 100% 0/400% 200%;transform:translate(-4%,-7%) rotate(-22deg) scale(1.06,.87)}
+.aspic-plate{background:url(herring-layers.webp) 100% 0/400% 200%;transform:translate(-4%,-7%) rotate(-22deg) scale(1.06,.87)}
 .jelly{transform-origin:50% 72%}
-.jelly>span{background:url(dishes.png) 33.33333% 50%/400% 300%;clip-path:polygon(10% 65%,16% 43%,20% 34%,30% 27%,63% 13%,70% 13%,77% 16%,86% 25%,91% 48%,88% 52%,54% 73%,35% 80%,20% 77%)}
+.jelly>span{background:url(dishes.webp) 33.33333% 50%/400% 300%;clip-path:polygon(10% 65%,16% 43%,20% 34%,30% 27%,63% 13%,70% 13%,77% 16%,86% 25%,91% 48%,88% 52%,54% 73%,35% 80%,20% 77%)}
 .aspic[data-eaten="1"] .jelly:not(.morsel){clip-path:polygon(30% 0,100% 0,100% 100%,47% 100%)}
 .aspic[data-eaten="2"] .jelly:not(.morsel){clip-path:polygon(43% 0,100% 0,100% 100%,63% 100%)}
 .aspic[data-eaten="3"] .jelly:not(.morsel){clip-path:polygon(58% 0,100% 0,100% 100%,80% 100%)}
@@ -256,7 +256,7 @@
 .morsel[data-cut="4"]{--dab:67%;--row:22%}
 .mustard{position:absolute;width:33%;left:0;top:8%;filter:drop-shadow(-2px 4px 2px #250d0188)}
 #deskFood .aspic-plate{background-position-y:100%;transform:translateY(-7%)}
-#deskFood .jelly>span{background-image:url(desk-items.png);clip-path:polygon(7% 63%,14% 41%,26% 37%,43% 31%,62% 34%,72% 35%,88% 40%,94% 63%,78% 67%,34% 69%,13% 66%)}
+#deskFood .jelly>span{background-image:url(desk-items.webp);clip-path:polygon(7% 63%,14% 41%,26% 37%,43% 31%,62% 34%,72% 35%,88% 40%,94% 63%,78% 67%,34% 69%,13% 66%)}
 #deskFood .mustard{top:41%}
 #deskFood .morsel:after{top:41%}
 .aspic[data-eaten="1"]{--face:polygon(34% 25%,41% 68%,49% 74%,53% 44%)}
@@ -264,12 +264,12 @@
 .aspic[data-eaten="3"]{--face:polygon(62% 17%,71% 57%,75% 59%,80% 30%)}
 .aspic[data-eaten]:not([data-eaten="0"]) .jelly:not(.morsel)>span:after{
  content:"";position:absolute;inset:0;clip-path:var(--face);
- background:linear-gradient(120deg,#eaa23b66,#5d240052),url(dishes.png) 33.33333% 50%/400% 300%;
+ background:linear-gradient(120deg,#eaa23b66,#5d240052),url(dishes.webp) 33.33333% 50%/400% 300%;
  filter:brightness(.87) saturate(1.25)
 }
 #deskFood .aspic .jelly>span:after{display:none}
 
-.mustard,.roe-spoon{aspect-ratio:1;background:url(mustard-spoon.png) 0 50% / 200% 100% no-repeat;pointer-events:none}
+.mustard,.roe-spoon{aspect-ratio:1;background:url(mustard-spoon.webp) 0 50% / 200% 100% no-repeat;pointer-events:none}
 .mustard{width:43%;left:-6%;top:2%}
 .roe-spoon{position:absolute;width:91%;left:25%;bottom:36%;background-position:100% 50%;filter:drop-shadow(1px 3px 2px #39170288);animation:spoonful .78s ease-in-out forwards}
 #deskFood .roe-spoon{bottom:4%}
@@ -281,7 +281,7 @@
 .caviar[data-left="1"] .roe{clip-path:ellipse(16% 10% at 36% 43%)}
 .caviar[data-left="0"] .roe{inset:39% auto auto 18%;width:10%;aspect-ratio:1;background:radial-gradient(circle at 66% 25%,#fff6c7 5%,#ff8120 14%,#e63a00 39%,#970f00 83%);border-radius:50%;box-shadow:1px 2px 2px #4a1409a1}
 #deskFood .caviar:not([data-left="4"]){background:none}
-#deskFood .caviar:not([data-left="4"]):before,#deskFood .caviar:not([data-left="0"]) .roe{content:"";position:absolute;inset:0;background:url(desk-items.png) 66.66667% 50% / 400% 300%;clip-path:inset(43% 0 0)}
+#deskFood .caviar:not([data-left="4"]):before,#deskFood .caviar:not([data-left="0"]) .roe{content:"";position:absolute;inset:0;background:url(desk-items.webp) 66.66667% 50% / 400% 300%;clip-path:inset(43% 0 0)}
 #deskFood .caviar .tin-base{left:11%;top:39%;width:77%;height:10%;border:1px solid #e8a74b}
 #deskFood .caviar[data-left="3"] .roe{clip-path:ellipse(31% 6% at 49% 42%)}
 #deskFood .caviar[data-left="2"] .roe{clip-path:ellipse(24% 4% at 46% 44%)}

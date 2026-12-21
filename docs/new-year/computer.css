@@ -213,7 +213,7 @@ body:has(#family[open]){overflow:hidden}
 }
 
 #family .giftIcon{
- display:block;width:58px;aspect-ratio:1;flex:none;background:url(parcels.png) 0 0/200% 200%;
+ display:block;width:58px;aspect-ratio:1;flex:none;background:url(parcels.webp) 0 0/200% 200%;
  filter:drop-shadow(1px 2px 2px #02163c99)
 }
 #family .desk .taskIcon{display:grid;place-items:center;width:58px;height:58px;flex:none}

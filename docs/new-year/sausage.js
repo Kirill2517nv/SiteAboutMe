@@ -6,7 +6,7 @@ const catChance=.30;
    const surface=button.closest('.spread,#room');
    const cat=document.createElement('div');
    cat.className='table-cat';
-   cat.innerHTML='<img alt="" src="table-cat.png">';
+   cat.innerHTML='<img alt="" src="table-cat.webp">';
    const b=button.getBoundingClientRect(),s=surface.getBoundingClientRect();
    const width=Math.min(s.width*.28,b.width*1.04);
    const x=b.left-s.left+b.width/2,y=b.top-s.top+b.height*.57;

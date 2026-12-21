@@ -1,6 +1,6 @@
 #rink{inset:0;margin:0;padding:0;width:100%;height:100dvh;max-height:none;max-width:none;overflow:auto;isolation:isolate;background:linear-gradient(#07143a,#244983 48%,#101f46);color:#fff6dd;border-radius:0;overscroll-behavior:none;user-select:none}
 #rink [hidden]{display:none}
-.winter-bg{position:fixed;inset:0;z-index:-1;background:linear-gradient(#06123344,#071c4d55),url(room-concept.png) 48% 3%/350% auto;filter:blur(5px) brightness(.65);transform:scale(1.04)}
+.winter-bg{position:fixed;inset:0;z-index:-1;background:linear-gradient(#06123344,#071c4d55),url(room-concept.webp) 48% 3%/350% auto;filter:blur(5px) brightness(.65);transform:scale(1.04)}
 .rink-layout{width:min(96%,1200px);min-height:100%;margin:auto;display:flex;gap:clamp(16px,4vw,64px);justify-content:center;align-items:center;padding:18px 0}
 .ice-info{background:linear-gradient(130deg,#1b3054fa,#0b172ff5);width:335px;padding:20px;border:4px solid #885028;outline:2px solid #492f23;box-shadow:inset 0 0 0 2px #e8be79,0 12px 30px #02091977}
 #rink small{color:#ffd685}

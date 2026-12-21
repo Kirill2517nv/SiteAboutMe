@@ -6,12 +6,12 @@
 <link rel="stylesheet" href="room.css">
 <link rel="stylesheet" href="cinema.css">
 <link rel="stylesheet" href="tree.css">
-<link rel="preload" as="image" href="room-concept.png">
+<link rel="preload" as="image" href="room-concept.webp">
 <link rel="stylesheet" href="ski.css">
 <link rel="stylesheet" href="ice.css">
 <link rel="stylesheet" href="sled.css">
 <link rel="stylesheet" href="supper.css">
-<link rel="preload" as="image" href="table-cat.png">
+<link rel="preload" as="image" href="table-cat.webp">
 <link rel="stylesheet" href="candy.css">
 <link rel="stylesheet" href="journal.css">
 <link rel="stylesheet" href="../../static/vendor/codemirror-5.65.18/codemirror.css">
@@ -138,12 +138,12 @@ const roomStore = {
   setItem(key, value) { if(previewStorage) previewStorage.set(key,value); else { localStorage.setItem(this.prefix + key, value); if (window.scheduleRoomStats) window.scheduleRoomStats(key); } }
 };
 </script>
-<script src="room-stats.js"></script>
-<script src="memes.js"></script>
-<script src="sled.js"></script>
-<script src="ice.js"></script>
-<script src="ski.js"></script>
-<script src="tree.js"></script>
+<script defer src="room-stats.js"></script>
+<script defer src="memes.js"></script>
+<script defer src="sled.js"></script>
+<script defer src="ice.js"></script>
+<script defer src="ski.js"></script>
+<script defer src="tree.js"></script>
 <dialog id="supper" aria-label="Новогодний стол"></dialog>
 <dialog id="sweet" aria-labelledby="sweetTitle">
  <div class="sweet-stage" aria-hidden="true"></div>
@@ -156,18 +156,18 @@ const roomStore = {
   <button type="button" id="sweetClose">Обратно к столу</button>
  </section>
 </dialog>
-<script src="candy.js"></script>
-<script src="olivier.js"></script>
-<script src="compote.js"></script>
-<script src="timed-dish.js"></script>
-<script src="pineapple.js"></script>
-<script src="cake.js"></script>
-<script src="sausage.js"></script>
-<script src="herring.js"></script>
-<script src="aspic.js"></script>
-<script src="caviar.js"></script>
-<script src="mandarin.js"></script>
-<script src="supper.js"></script>
+<script defer src="candy.js"></script>
+<script defer src="olivier.js"></script>
+<script defer src="compote.js"></script>
+<script defer src="timed-dish.js"></script>
+<script defer src="pineapple.js"></script>
+<script defer src="cake.js"></script>
+<script defer src="sausage.js"></script>
+<script defer src="herring.js"></script>
+<script defer src="aspic.js"></script>
+<script defer src="caviar.js"></script>
+<script defer src="mandarin.js"></script>
+<script defer src="supper.js"></script>
 <dialog id="cinema" aria-label="Киноквиз">
  <div class="tv-case">
   <div class="bezel"><section class="crt" tabindex="-1" aria-live="polite"></section></div>
@@ -181,29 +181,29 @@ const roomStore = {
  </div>
  <div class="tv-debug"><span>Отладка</span><button data-tv="preview-guide">Все фильмы</button><button data-tv="advert">Показать рекламу</button><label>Выбрать ролики<input type="file" accept="video/*" multiple></label><span class="clip-count"></span></div>
 </dialog>
-<script src="tv-films.js"></script>
-<script src="tv-extra.js"></script>
-<script src="tv-ads.js"></script>
-<script src="cinema.js"></script>
+<script defer src="tv-films.js"></script>
+<script defer src="tv-extra.js"></script>
+<script defer src="tv-ads.js"></script>
+<script defer src="cinema.js"></script>
 <dialog id="family" aria-label="Семейный компьютер"></dialog>
-<script src="pc-art.js"></script>
-<script src="pc-games.js"></script>
-<script src="pc-map.js"></script>
-<!-- demo-start --><script src="school/tasks-data.js"></script><!-- demo-end -->
-<script src="../../static/vendor/codemirror-5.65.18/codemirror.js"></script>
-<script src="../../static/vendor/codemirror-5.65.18/mode/python/python.js"></script>
-<script src="../../static/vendor/codemirror-5.65.18/addon/edit/closebrackets.js"></script>
-<script src="../../static/vendor/codemirror-5.65.18/addon/edit/matchbrackets.js"></script>
-<script src="../../static/js/code-run.js"></script>
-<script src="../../static/vendor/codemirror-5.65.18/mode/clike/clike.js"></script>
-<script src="answer-fields.js"></script>
-<script src="pc-python.js"></script>
-<script src="rewards.js"></script>
-<script src="pc-tasks.js"></script>
-<script src="computer.js"></script>
+<script defer src="pc-art.js"></script>
+<script defer src="pc-games.js"></script>
+<script defer src="pc-map.js"></script>
+<!-- demo-start --><script defer src="school/tasks-data.js"></script><!-- demo-end -->
+<script defer src="../../static/vendor/codemirror-5.65.18/codemirror.js"></script>
+<script defer src="../../static/vendor/codemirror-5.65.18/mode/python/python.js"></script>
+<script defer src="../../static/vendor/codemirror-5.65.18/addon/edit/closebrackets.js"></script>
+<script defer src="../../static/vendor/codemirror-5.65.18/addon/edit/matchbrackets.js"></script>
+<script defer src="../../static/js/code-run.js"></script>
+<script defer src="../../static/vendor/codemirror-5.65.18/mode/clike/clike.js"></script>
+<script defer src="answer-fields.js"></script>
+<script defer src="pc-python.js"></script>
+<script defer src="rewards.js"></script>
+<script defer src="pc-tasks.js"></script>
+<script defer src="computer.js"></script>
 <dialog id="memoryNote" aria-labelledby="memoryTitle">
  <div class="squareView">
-  <img class="squareScene" loading="lazy" src="square.png" alt="Заснеженная площадь. На скамейке у площади яблоко и бумажный голубь. Прохожие спешат мимо.">
+  <img class="squareScene" loading="lazy" src="square.webp" alt="Заснеженная площадь. На скамейке у площади яблоко и бумажный голубь. Прохожие спешат мимо.">
   <svg id="skyShow" viewBox="0 0 450 128" role="img" aria-label="Миру Мир!">
    <defs>
     <linearGradient id="nightSky" x2="0" y2="1">
@@ -279,17 +279,17 @@ const roomStore = {
   <div id="answerArea"></div>
  </section>
 </dialog>
-<script src="../../static/js/marker.js"></script>
-<script src="paper.js"></script>
-<script src="intro-tasks.js"></script>
+<script defer src="../../static/js/marker.js"></script>
+<script defer src="paper.js"></script>
+<script defer src="intro-tasks.js"></script>
 <dialog id="unbox" aria-label="Распаковка подарка">
   <div class="burst"></div>
   <div class="package"><div class="bottom"></div><div class="lid"></div></div>
   <div class="flyingPC"></div>
   <button>Пропустить</button>
 </dialog>
-<script src="unbox.js"></script>
-<script src="intro.js"></script>
-<script src="square.js"></script>
-<script src="room.js"></script>
+<script defer src="unbox.js"></script>
+<script defer src="intro.js"></script>
+<script defer src="square.js"></script>
+<script defer src="room.js"></script>
 </html>

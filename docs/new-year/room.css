@@ -10,7 +10,7 @@ button:hover,button:focus-visible{box-shadow:inset 0 0 0 2px #e59236}
 button:focus-visible,summary:focus-visible{outline:3px solid #52bacf}
 button:disabled{opacity:.55;cursor:default}
 .gold{background:#ffcf79;color:#231c17;border-color:transparent}
-#room,.layer{background:url(desk-clear.png) top center/100% auto no-repeat}
+#room,.layer{background:url(desk-clear.webp) top center/100% auto no-repeat}
 #room{position:relative;aspect-ratio:3;overflow:hidden;border-radius:14px;box-shadow:0 10px 28px #0005}
 .layer{inset:0;position:absolute;background-position:bottom;pointer-events:none}
 #tree{clip-path:polygon(0 0,17% 0,17% 64%,13% 88%,0 88%)}
@@ -26,7 +26,7 @@ nav button,#next,#jumps button{background:none;border:none;color:#ffda95;padding
 .bar{border:1px solid #455673;border-radius:14px;padding:12px 22px;background:#1a2944}
 .gear{position:absolute;z-index:1;padding:0;min-height:0;background:transparent;border:0;border-radius:0}
 .gear svg{display:block;width:100%;height:100%;overflow:visible}
-.winter-gear{position:absolute;left:34.6%;bottom:9%;width:14.9%;aspect-ratio:2/3;background:url(winter-gear.png) center/contain no-repeat;filter:drop-shadow(3px 4px 3px #160900a8);pointer-events:none}
+.winter-gear{position:absolute;left:34.6%;bottom:9%;width:14.9%;aspect-ratio:2/3;background:url(winter-gear.webp) center/contain no-repeat;filter:drop-shadow(3px 4px 3px #160900a8);pointer-events:none}
 .skis{left:35%;bottom:13%;width:5.7%;height:66%;transform:skewX(-6deg)}
 .sled{left:39%;bottom:11%;width:10.8%;height:23%}
 .calendar{left:86.25%;top:14.4%;width:5.7%;height:8%;transform:rotate(-6deg)}
@@ -62,11 +62,11 @@ body.student{overflow:hidden;background:#090f1b}
 }
 .student #room::before,.student #room::after{
     content:"";position:absolute;inset:max(-6.48cqw, -1 * var(--edge)) 0;
-    background:center/cover no-repeat url(room-wide.png);z-index:-1;pointer-events:none
+    background:center/cover no-repeat url(room-wide.webp);z-index:-1;pointer-events:none
 }
 .student #room::before{z-index:-2}
 .student #room::after{
-    background-image:url(room-walls.png);
+    background-image:url(room-walls.webp);
     mask-image:linear-gradient(black 69%,transparent 76%)
 }
 .student #tv{
@@ -103,7 +103,7 @@ dialog button{background:#fffbec;border-color:#baa888}
 dialog h2{font-size:34px}
 .dark{background:#193753;color:white}
 .actions{display:flex;flex-wrap:wrap;gap:8px}
-.zoom{height:200px;background:url(room-concept.png) no-repeat;background-size:cover;border-radius:10px;margin-top:12px}
+.zoom{height:200px;background:url(room-concept.webp) no-repeat;background-size:cover;border-radius:10px;margin-top:12px}
 @media(max-width:720px){
 main{width:94%;padding-top:14px}body{font-size:14px}small{font-size:11px;letter-spacing:1px}
 header button{max-width:122px;padding:7px}
@@ -173,7 +173,7 @@ dialog{padding:12px;max-width:97%}dialog h2{font-size:26px}
 .squareView{position:relative;aspect-ratio:4/5;align-self:start}
 .squareScene{display:block;width:100%}
 #squareFriends{position:absolute;inset:0;overflow:hidden;pointer-events:none}
-#squareFriends i{position:absolute;aspect-ratio:1;background:url(square-students.png) no-repeat;
+#squareFriends i{position:absolute;aspect-ratio:1;background:url(square-students.webp) no-repeat;
  background-size:400% 400%;transform:translate(-50%,-97%);filter:drop-shadow(1px 2px 1px #33284455)}
 #squareCount{font:600 14px/1.35 system-ui;color:#714527}
 #squareFriends.ready{animation:meet .8s .5s backwards}

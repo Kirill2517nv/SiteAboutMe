@@ -320,7 +320,7 @@ def room(request, asset=None):
         if asset.casefold() == 'prize-preview.js' and not (aplus and request.user.is_superuser):
             raise Http404
         path = ROOM / asset
-        if path.parent != ROOM or path.suffix not in {'.js', '.css', '.png', '.jpg', '.svg'} or not path.is_file():
+        if path.parent != ROOM or path.suffix not in {'.js', '.css', '.png', '.jpg', '.webp', '.svg'} or not path.is_file():
             raise Http404
         response = FileResponse(path.open('rb'))
         # A return trip for every gift reuses the same illustrations and scripts.
