@@ -184,13 +184,13 @@
 #unbox .package{z-index:2}
 #unbox .burst{width:160vmax;background:radial-gradient(circle,#ffdb78a8, #231021a3 17%,#09091ad9 50%)}
 #unbox .flyingPC{width:min(80vw,70dvh);aspect-ratio:5/3}
-.package>div{position:absolute;inset:0;background:url(parcels.webp) var(--wrap-pos,0 0)/200% 200% no-repeat}
-.package{--cut:46%;--mid:56%;--edge:40%;--seam:48%}
-.package[data-wrap="1"]{--cut:34%;--mid:45%;--edge:35%;--seam:48%}
-.package[data-wrap="2"]{--cut:49%;--mid:63%;--edge:47%;--seam:32%}
-.package[data-wrap="3"]{--cut:42%;--mid:54%;--edge:42%;--seam:48%}
-.package .lid{clip-path:polygon(0 0,100% 0,100% var(--edge),var(--seam) var(--mid),0 var(--cut))}
-.package .bottom{clip-path:polygon(0 var(--cut),var(--seam) var(--mid),100% var(--edge),100% 100%,0 100%)}
+#unbox .package>div{position:absolute;inset:0;background:url(parcels.webp) var(--wrap-pos,0 0)/200% 200% no-repeat}
+#unbox .package{--cut:46%;--mid:56%;--edge:40%;--seam:48%}
+#unbox .package[data-wrap="1"]{--cut:34%;--mid:45%;--edge:35%;--seam:48%}
+#unbox .package[data-wrap="2"]{--cut:49%;--mid:63%;--edge:47%;--seam:32%}
+#unbox .package[data-wrap="3"]{--cut:42%;--mid:54%;--edge:42%;--seam:48%}
+#unbox .package .lid{clip-path:polygon(0 0,100% 0,100% var(--edge),var(--seam) var(--mid),0 var(--cut))}
+#unbox .package .bottom{clip-path:polygon(0 var(--cut),var(--seam) var(--mid),100% var(--edge),100% 100%,0 100%)}
 #unbox .spark{position:absolute;left:50%;top:50%;color:#ffe897;text-shadow:0 0 10px orange;line-height:1}
 @media(prefers-reduced-motion:reduce){#unbox{display:none}}
 .roomDisc{
