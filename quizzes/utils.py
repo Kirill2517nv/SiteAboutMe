@@ -252,8 +252,14 @@ def _parse_metrics(stderr_text):
 
 def _docker_error(e, prefix="Ошибка Docker"):
     error_msg = str(e)
-    if "CreateFile" in error_msg or "Не удается найти указанный файл" in error_msg:
-        return "Ошибка: Docker не запущен. Пожалуйста, запустите Docker Desktop и попробуйте снова."
+    # docker-py оборачивает pywintypes.error в DockerException вместе с кодом Win32.
+    pipe = re.search(r"""\((\d+),\s*['"]CreateFile['"]""", error_msg)
+    if pipe:
+        if pipe[1] == '5':
+            return "У обработчика программ нет доступа к Docker. Сообщите преподавателю."
+        if pipe[1] == '2':
+            return "Канал Docker недоступен. Проверьте, запущен ли Docker Desktop."
+        return "Не удалось подключиться к Docker. Повторите запуск чуть позже."
     if "Connection refused" in error_msg or "connection" in error_msg.lower():
         return "Ошибка: Не удается подключиться к Docker. Убедитесь, что Docker Desktop запущен."
     return f"{prefix}: {error_msg}"

@@ -76,7 +76,6 @@
 | **Alpine.js** | Интерактивность на клиенте |
 | **CodeMirror 5** | Редактор кода в задачах |
 | **MathJax** | Рендеринг формул LaTeX |
-| **Slidev** | Презентации к урокам |
 | **Docker** | Песочница для выполнения кода |
 | **WhiteNoise** | Раздача статических файлов |
 
@@ -106,8 +105,9 @@ venv\Scripts\activate     # Windows
 pip install -r requirements.txt
 
 # Зависимости и сборка фронтенда
-npm install
+npm ci
 npm run tw:build
+npm test
 
 # Переменные окружения: создать файл .env в корне
 # SECRET_KEY, DEBUG, DB_NAME, DB_USER, DB_PASSWORD, DB_HOST, DB_PORT,
@@ -193,7 +193,7 @@ python manage.py load_quiz fixtures/my_quiz.json
 python manage.py load_ege fixtures/bank-1.json
 ```
 
-Формат описан в `docs/ege-bank-format.md`.
+Формат описан в `docs/content/ege/ege-bank-format.md`.
 
 ## Команды управления
 
@@ -232,7 +232,6 @@ python manage.py ege_pools --dump fixtures/ege-pools.json    # снимок пу
 ├── config/             # Настройки Django (settings, urls, wsgi, asgi, celery)
 ├── accounts/           # Авторизация, профили, учебные группы, выпускники
 ├── pages/              # Главная страница и «Обо мне»
-├── lessons/            # Разделы, уроки, вложения, Slidev-презентации
 ├── textbook/           # Учебник: статьи, теория ЕГЭ, практикум, спецкурс
 ├── quizzes/            # Тесты, вопросы, проверка кода, тренажёр ЕГЭ, WebSocket
 ├── spetskurs/          # Курс численного моделирования на C++ (задачи и WASM)

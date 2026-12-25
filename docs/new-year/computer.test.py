@@ -3,6 +3,7 @@ from pathlib import Path
 from playwright.sync_api import sync_playwright
 
 url = Path(__file__).with_name('index.html').resolve().as_uri()
+screenshots = Path(__file__).resolve().parents[2] / '.run_tmp' / 'new-year'
 
 
 def check(browser, width):
@@ -16,7 +17,8 @@ def check(browser, width):
         el = page.locator(f'#family [data-pc="{action}"]:visible').first
         el.tap() if width==390 else el.click()
     def shot(name):
-        page.screenshot(path=str(Path(__file__).with_name(f'pc-{name}-{width}.png')))
+        screenshots.mkdir(parents=True, exist_ok=True)
+        page.screenshot(path=str(screenshots / f'pc-{name}-{width}.png'))
     def saved():
         return page.evaluate('JSON.parse(localStorage["family-pc-v1"])')
     def game(action):

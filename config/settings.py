@@ -204,14 +204,21 @@ CHANNEL_LAYERS = {
 }
 
 # Logging configuration
+LOG_DIR = BASE_DIR / 'logs'
+LOG_DIR.mkdir(mode=0o750, exist_ok=True)
+
 LOGGING = {
     'version': 1,
     'disable_existing_loggers': False,
     'handlers': {
         'file': {
             'level': 'ERROR',
-            'class': 'logging.FileHandler',
-            'filename': BASE_DIR / 'django_errors.log',
+            # Gunicorn, Daphne and Celery share this file and the rotation lock.
+            'class': 'concurrent_log_handler.ConcurrentRotatingFileHandler',
+            'filename': LOG_DIR / 'django_errors.log',
+            'encoding': 'utf-8',
+            'maxBytes': 5 * 1024 * 1024,
+            'backupCount': 5,
         },
         'console': {
             'level': 'ERROR',

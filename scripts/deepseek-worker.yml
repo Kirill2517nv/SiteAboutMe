@@ -1,0 +1,17 @@
+# Ограничения только для воркера Site. Личный профиль dsh остаётся без изменений.
+- id: tool-web
+  disabled: true
+- id: tool-subagent
+  disabled: true
+- id: tool-subagent-fork
+  disabled: true
+- id: tool-subagent-control
+  disabled: true
+- id: tool-agent-team
+  disabled: true
+- id: tool-workflow
+  disabled: true
+- id: tool-skill
+  disabled: true
+- id: upstream-skills
+  disabled: true

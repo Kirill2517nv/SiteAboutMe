@@ -1,367 +1,98 @@
 # Выполнение кода
 
-Async pipeline: клиент → Django → Celery → Docker → WebSocket → клиент.
+У кнопок «Запустить» и «Отправить на проверку» разные последствия. Отдельный сценарий возникает, когда ученик сдаёт ответ ЕГЭ и вместе с ним сохраняет программу. Сначала определите, какой результат ожидает клиент.
 
-!!! note "Тренажёр ЕГЭ оценивает ответ, а не вывод"
-    В тренажёре ЕГЭ этот путь используется только для двух вещей: «Запустить»
-    (`run_code_task`, без записи в базу) и фоновый прогон **снимка**
-    (`CodeSubmission` с непустым `answer`). Задачу там оценивает ответ в поле
-    или таблице (`ege_scoring.check_answer`), а не вывод программы. Обычная
-    отправка ниже – практикум учебника и прочие квизы, где задача
-    засчитывается по тестам.
+| Сценарий | Что отправляется | Что определяет балл |
+|---|---|---|
+| Пробный запуск | Программа, язык и собственный ввод ученика | Балл не выставляется. Клиент получает вывод, ошибки и метрики. |
+| Проверка программы | Программа для проверки на тестах вопроса | Результаты тестов. При сдаче самостоятельной программа берётся из черновика. |
+| Снимок в тренажёре ЕГЭ | Введённый ответ и сопровождающий его код | Балл определяется ответом из поля. Проверка снимка нужна для галереи и метрик. |
 
----
-
-## Общая архитектура
-
-```mermaid
-flowchart LR
-    subgraph Frontend
-        JS[quiz-async.js\nQuizCodeChecker]
-    end
-
-    subgraph Django
-        VIEW[submit_code_view]
-        CONSUMER[QuizConsumer\nWebSocket]
-    end
-
-    subgraph Celery
-        TASK[check_code_task]
-    end
-
-    subgraph Docker
-        CONTAINER[python:3.11-slim\nsandbox]
-    end
-
-    JS -->|"POST /submit/"| VIEW
-    VIEW -->|"CodeSubmission\nstatus=pending"| DB[(Database)]
-    VIEW -->|"task.delay()"| TASK
-    TASK -->|"run_code_in_docker()"| CONTAINER
-    CONTAINER -->|"stdout/stderr\nmetrics"| TASK
-    TASK -->|"Обновить\nCodeSubmission"| DB
-    TASK -->|"channel_layer\ngroup_send()"| CONSUMER
-    CONSUMER -->|"WS message"| JS
-```
-
----
-
-## Отправка кода (Frontend → Backend)
+## Как проходят задания
 
 ```mermaid
 sequenceDiagram
-    participant U as Ученик
-    participant JS as QuizCodeChecker
-    participant API as submit_code_view
-    participant DB as Database
-    participant C as Celery
-
-    U->>JS: Нажать "Проверить"
-    JS->>JS: Проверить нет ли pending
-    JS->>API: POST /quizzes/5/question/3/submit/\n{code: "..."}
-
-    API->>DB: Дедлайн блока и доступ\n(у публичного теста назначение не спрашивают)
-    API->>DB: Проверить pending submissions
-    alt Уже есть pending
-        API-->>JS: 409 Conflict
-    end
-    API->>DB: Создать CodeSubmission(status=pending)
-    API->>C: check_code_task.delay(id)
-    API-->>JS: 200 {submission_id, status: "pending"}
-    JS->>JS: Добавить в pendingSubmissions
-    JS->>U: UI: "Проверяется..."
-```
-
----
-
-## Docker Sandbox
-
-### Ресурсные лимиты
-
-| Параметр | Значение | Описание |
-|----------|----------|----------|
-| `CONTAINER_TIMEOUT` | 120 сек | Максимальное время жизни контейнера |
-| `CONTAINER_MEM_LIMIT` | 128 MB | Лимит оперативной памяти (cgroup) |
-| `CONTAINER_CPU_QUOTA` | 100000 | 100% одного ядра CPU (cgroup) |
-| `CONTAINER_PIDS_LIMIT` | 64 | Потолок числа процессов: `os.fork()` в цикле выедает таблицу процессов сервера, а не контейнера |
-| `CONTAINER_FSIZE_LIMIT` | 64 МБ | Потолок на один файл, который пишет решение (`RLIMIT_FSIZE` в раннере) |
-| `OUTPUT_MAX_BYTES` | 64 KB | Максимальный размер stdout |
-| Network | Отключена | `network_disabled`: не выкачать и не выложить наружу, `pip` тоже не работает |
-
-Ограничения прав собраны в `CONTAINER_SECURITY`:
-
-| Ключ | Значение | Зачем |
-|------|----------|-------|
-| `user` | `nobody` | Запись только в свой каталог, не в `/etc` и не в корень |
-| `cap_drop` | `ALL` | Ни одной capability, даже из дефолтного набора Docker |
-| `security_opt` | `no-new-privileges` | setuid-бинарь не поднимет права обратно |
-| `network_disabled` | `True` | Сети нет |
-
-Рабочий каталог – `/tmp` (`CONTAINER_WORKDIR`), а не `/app`: каталог из `working_dir` принадлежит root с правами 755, и от `nobody` в нём не создать файл – задачи «запиши результат в файл» перестали бы решаться. У `/tmp` в образе права 1777.
-
-Внутри песочницы ученику позволено всё, что позволено Python: создать файл, прочитать его, запустить процесс. Значение имеет не запрет действий, а их потолок – запрещать `execve` бессмысленно, `solution.py` и так исполняется целиком.
-
-### Процесс выполнения
-
-```mermaid
-flowchart TD
-    START[run_code_in_docker] --> PING{docker.ping}
-    PING -->|Ошибка| ERR_DOCKER[Ошибка: Docker не запущен]
-    PING -->|OK| CREATE["Создать контейнер\npython:3.11-slim\nworking_dir=/tmp, command: sleep 150"]
-    CREATE --> TAR[Подготовить tar-архив]
-
-    TAR --> FILES["solution.py – код ученика\nrunner.py – обёртка с метриками\nstdin.txt – входные данные\n+ extra_files (если есть)"]
-    FILES --> UPLOAD[put_archive /tmp/]
-    UPLOAD --> EXEC["exec_run:\nsh -c 'python runner.py &lt; stdin.txt'"]
-
-    EXEC --> EXIT{exit_code?}
-    EXIT -->|0| PARSE_OK[Парсинг stdout + метрики\nиз stderr]
-    EXIT -->|137| TIMEOUT[Превышен лимит\nвремени или памяти]
-    EXIT -->|другой| ERROR[Ошибка выполнения\n+ stderr]
-
-    PARSE_OK --> TRUNC{stdout > 64KB?}
-    TRUNC -->|Да| CUT[Обрезать + пометка]
-    TRUNC -->|Нет| RETURN[Вернуть результат]
-    CUT --> RETURN
-
-    RETURN --> CLEANUP[container.remove\nforce=True]
-    TIMEOUT --> CLEANUP
-    ERROR --> CLEANUP
-```
-
-### Runner Script (runner.py)
-
-Обёртка, которая выполняет код ученика и собирает метрики:
-
-```
-1. Игнорировать SIGXFSZ и поставить RLIMIT_FSIZE – потолок на файл, который пишет решение
-2. Прочитать stdin (файл `stdin.txt`, поданный на вход шеллом) и подменить его на StringIO
-3. Запомнить пиковую память интерпретатора до запуска решения
-4. Перехватить stdout → StringIO
-5. exec(solution.py, {'__name__': '__main__'})
-6. Вывести stdout ученика в настоящий stdout
-7. stderr: __CPU_TIME_MS__:45.123
-8. stderr: __MEMORY_KB__:8192
-```
-
-Метрики:
-- **CPU time** – `time.process_time()` (только CPU, не wall-clock)
-- **Memory** – `resource.getrusage(RUSAGE_SELF).ru_maxrss` минус пик интерпретатора до запуска решения (пиковое RSS, Linux, КБ)
-
-Потолок `RLIMIT_FSIZE` стоит на один файл: тысяча файлов по чуть-чуть его обойдёт, суммарную квоту дал бы только `storage_opt` на xfs/pquota, которого на обычном overlay2 нет. `SIGXFSZ` глушится намеренно – без этого процесс умирал бы молча, а так ученик видит привычную ошибку «File too large».
-
----
-
-## Celery Task Pipeline
-
-```mermaid
-sequenceDiagram
-    participant C as check_code_task
-    participant DB as Database
-    participant D as Docker
-    participant WS as channel_layer
-
-    C->>DB: Получить CodeSubmission + Question
-    C->>DB: status = 'running'
-    C->>WS: send('running')
-
-    loop Каждый TestCase
-        C->>D: run_code_in_docker(code, input)
-        D-->>C: output, error, cpu_time, memory
-        C->>C: outputs_match(output,\n test_case.output_data)
-        alt error из run_code_in_docker
-            C->>C: all_tests_passed = False, score = 0
-            Note over C: break из цикла
-        else Вывод не совпал с эталоном
-            C->>C: all_tests_passed = False
-            Note over C: break, кроме заданий 26–27
-        end
-        C->>C: cpu_time / memory = максимум\nсреди прошедших тестов
-    end
-
-    C->>DB: Обновить CodeSubmission\nis_correct, score, status, metrics
-    C->>C: update_user_answer_from_submission
-    C->>DB: Обновить UserAnswer + UserResult.score
-    C->>C: update_exam_progress_from_submission
-    C->>DB: Обновить ExamTaskProgress\nattempts, is_solved, score, best metrics
-    C->>C: update_practice_item_from_submission
-    C->>DB: Записать исход в открытую\nсессию тренировки (PracticeItem)
-    C->>WS: send('completed')
-```
-
-Задача на код выполняется в очереди `code_execution` – маршрут задан в `task_routes` (`config/celery.py`), поэтому проверку кода можно развести с остальными задачами по разным воркерам.
-
-### Зачёт задачи
-
-Задача засчитана, только если прошли **все** тест-кейсы: тест-кейсы – это разные входы одной задачи, а не варианты записи одного ответа. Первый же провал прекращает проверку и попадает в `error_log` (плюс к нему – вывод ученика и входные данные, но не эталон).
-
-Исключение – задания 26 и 27 (`ege_scoring.is_partial_task`): неверный ответ там ещё может стоить 1 балла, поэтому прогоняются все тесты, а баллом становится **худший** из них (`grade()`). Решённой такая задача считается только при полном балле (`score >= question.points`) – частичный балл остаётся в работе над ошибками, а в статистику идёт половиной верного ответа.
-
-Метрики берутся по худшему из прошедших тестов (`max` по времени и по памяти), а не по одному удачному запуску: иначе решение выглядело бы лучше, чем есть. Если задача не засчитана, метрики не сохраняются вовсе (`cpu_time_ms` и `memory_kb` остаются пустыми).
-
-### Режим снимка
-
-Снимок – это `CodeSubmission` с непустым `answer`, созданный
-`tasks.create_snapshot` из тренажёра ЕГЭ. Задачу там уже оценил ответ
-(`ege_scoring.check_answer`), поэтому та же `check_code_task` работает иначе:
-
-- тесты запускаются ради времени, памяти и ответа «программа отработала без
-  ошибки», но вывод с эталоном **не** сравнивается: решение задания 2 честно
-  печатает таблицу истинности;
-- `is_correct` = ответ верный **и** все тесты завершились без ошибки и
-  таймаута;
-- `score` всегда `None` – балл у снимка живёт в `PracticeItem`, `UserAnswer` и
-  `ExamTaskProgress`, а не в отправке;
-- исход задачи снимок не меняет: `update_user_answer_from_submission` и
-  `update_practice_item_from_submission` для него сразу выходят, а
-  `update_exam_progress_from_submission` берёт только рекорды
-  (`best_cpu_time_ms` / `best_memory_kb` и код).
-
-Снимки питают «Решения других», «Похожие решения» и `best_code_metrics`.
-Пустой код снимка не создаёт – ответ без кода законен; тот же код, язык и ответ
-подряд второй раз не сохраняется.
-
-### Обновление результатов
-
-После проверки кода Celery task обновляет связанные записи. Для снимка первые
-две функции сразу выходят, третья берёт только рекорды – исход задачи записал
-ответ.
-
-**update_user_answer_from_submission:**
-1. Найти `UserAnswer` связанный с `CodeSubmission`
-2. Обновить `is_correct`, `score`, `error_log`, `code_answer`
-3. Пересчитать `UserResult.score` под `select_for_update` – тест мог быть закрыт, пока проверка ещё шла:
-   - Standard: count distinct correct questions
-   - Exam: сумма баллов; там, где балл частичный (26 и 27), берётся `answer.score`, иначе `question.points` за верный ответ
-4. Для самопроверки учебника – `update_article_mastery`: пройденная самопроверка помечает статью «освоено»
-
-**update_exam_progress_from_submission** (выходит сразу, если `quiz_type != 'exam'`):
-1. Найти/создать `ExamTaskProgress`
-2. Пока задача не решена – `attempts_to_solve += 1`. После решения счётчик замирает: он показывает, с какой попытки задача взята, а не сколько раз ученик потом переписывал решение
-3. Частичный балл (26 и 27) – держится лучший: неудачная вторая попытка не должна отнимать уже заработанное
-4. Обновить `is_solved`, `first_solved_at`
-5. Обновить лучшие метрики (меньше = лучше), если лучше предыдущих:
-   - `best_cpu_time_ms` + `best_cpu_code`
-   - `best_memory_kb` + `best_memory_code`
-
-**update_practice_item_from_submission:**
-Записывает исход в **незавершённую** сессию тренировки ученика с этой задачей: `attempts += 1`, дальше `is_correct` и `score`. Провал сюда тоже попадает – по последнему исходу собирается работа над ошибками. Закрытую задачу (`PracticeItem.is_locked`) повторная отправка не меняет: счётчик попыток и отказ от задачи должны остаться такими, как были. В сессии `kind='retry'` записывается только успех – неудачный эксперимент не переводит уже решённую задачу в нерешённые.
-
----
-
-## WebSocket обновления
-
-### QuizConsumer
-
-| Событие | Payload | Когда |
-|---------|---------|-------|
-| `submission_update` | `{submission_id, question_id, status, is_correct, error_log, event_type, cpu_time_ms, memory_kb}` | При изменении статуса |
-| `active_submissions` | `{submissions: [{id, question_id, status}]}` | При connect + в ответ на `{"action": "get_status"}` |
-
-**Группа:** `user_{user_id}_quiz_{quiz_id}` – изоляция на уровне пользователь+тест.
-
-### Reconnection & Fallback
-
-```mermaid
-flowchart TD
-    WS[WebSocket подключение] --> OPEN{Успешно?}
-    OPEN -->|Да| LISTEN[Слушать события]
-    OPEN -->|Нет| RETRY{Попытка < 5?}
-    RETRY -->|Да| BACKOFF["Ждать 1s, 2s, 4s, 8s, 16s"]
-    BACKOFF --> WS
-    RETRY -->|Нет| POLLING[Fallback: polling\nкаждые 2 секунды]
-    POLLING --> POLL_EP["GET /submission/id/status/"]
-
-    LISTEN --> CLOSE{WS закрыт?}
-    CLOSE -->|Да| RETRY
-```
-
----
-
-## Запустить (run_code_task)
-
-«Запустить» под редактором в тренажёре ЕГЭ – прогон кода без оценки. Задачу
-оценивает ответ, поэтому черновой запуск не должен попадать ни в статистику,
-ни в галерею, ни в рекорды.
-
-```mermaid
-sequenceDiagram
-    participant B as Браузер
-    participant V as run_code_view / run_stop_view
+    participant U as Браузер
+    participant D as Django
     participant R as Redis
-    participant C as run_code_task
-    participant D as Docker
-    participant S as run_status_view
-
-    B->>V: POST /quizzes/question/<id>/run/\n{code, language, stdin}
-    V->>R: SET code-run:<user_id> NX EX 90
-    alt замок занят
-        V-->>B: 409
+    participant C as Celery
+    participant X as Docker
+    participant P as PostgreSQL
+    participant W as Daphne
+    alt Пробный запуск
+        U->>D: Код и stdin
+        D->>R: Занять запуск и поставить run_code_task
+        D-->>U: Подписанный токен
+        R->>C: Задание из code_execution
+        C->>X: Выполнить на вводе ученика
+        X-->>C: Вывод, ошибка и метрики
+        C->>R: Сохранить результат и снять свой замок
+        U->>D: Опрос по токену
+        D->>R: Получить результат Celery
+        D-->>U: Состояние и вывод
+    else Проверка программы
+        U->>D: Сдать решение
+        D->>P: Сохранить CodeSubmission
+        D->>R: Поставить check_code_task
+        R->>C: Идентификатор отправки
+        C->>X: Проверить на тестах
+        X-->>C: Результаты
+        C->>P: Записать итог проверки
+        C->>R: Отправить событие Channels
+        R-->>W: Событие для группы ученика
+        W-->>U: Обновление по WebSocket
     end
-    V->>C: apply_async(task_id=run_id)
-    V-->>B: {token}
-    loop раз в секунду, до 120 опросов
-        B->>S: GET /quizzes/run/<token>/
-        S->>R: AsyncResult(run_id)
-        S-->>B: {status: "running"} или\n{status: "done", output, error, cpu_time_ms, memory_kb}
-    end
-    B->>V: POST /quizzes/run/<token>/stop/
-    V->>D: docker kill по метке submission=run-<run_id>
 ```
 
-- `run_code_view` принимает только `question_type='code'` из квизов
-  `quiz_type in ('exam', 'bank', 'check')`; у среза нужен открытый вопрос
-  (`check_question_open`), иначе – `quiz.is_public`. `stdin` обрезается до
-  10 000 символов.
-- Один запуск на ученика за раз: замок в Redis (`code-run:<user_id>`, `SET NX`,
-  90 секунд) снимает сама задача; второй запуск получает 409. Redis или очередь
-  недоступны – 503.
-- Токен – `django.core.signing` (salt `code-run`) со списком `[run_id, user_id]`,
-  живёт час: чужой запуск по нему не прочитать и не остановить.
-- `run_code_task` (очередь `code_execution`) использует ту же песочницу и файлы
-  задачи, но с `stdin` ученика. Результат лежит в result backend Celery
-  (Redis), **в базу ничего не пишется** – `CodeSubmission` не создаётся.
-- «Остановить» убивает контейнеры с меткой `submission=run-<run_id>`; задача
-  завершается с ошибкой «Проверка остановлена…» (`STOPPED_MESSAGE`), и её
-  забирает тот же опрос статуса.
+Обе задачи направляются в очередь `code_execution` через `config/celery.py`. Расписание обслуживания очереди и хранилище результатов настраиваются отдельно. Веб-процесс принимает запрос, а Docker должен быть доступен машине, на которой работает воркер.
 
----
+## Пробный запуск
 
-## Очистка зависших задач
+Обычная точка входа – `run_code_view`. Для среза проверяется доступность вопроса. В самостоятельной ученик может выполнить программу, пока попытка принимает ответы. Зимняя комната вызывает общую функцию `queue_code_run` через `accounts.winter.room_run`. Она проверяет доступ к банку и отклоняет задания для бумажного листка.
 
-`cleanup_stale_submissions()` – периодическая задача Celery Beat (раз в 30 минут, `beat_schedule` в `config/celery.py`). Два срока, потому что снимок никто не ждёт на экране:
+1. Сервер проверяет JSON и непустой код. В Redis он пытается занять ключ ученика с идентификатором запуска. Пока ключ занят, повторный запрос получает 409. У ключа есть срок жизни 90 секунд.
+2. Браузер получает подписанный токен, связанный с учеником и запуском. Проверка токена допускает возраст до часа. Статус запрашивается по HTTP.
+3. Воркер добавляет файлы задания и запускает программу с переданным вводом. При завершении он сверяет идентификатор перед освобождением ключа. Вывод хранится в хранилище результатов Celery. Запись `CodeSubmission` для такого запуска не создаётся.
 
-1. Обычные отправки (`answer IS NULL`) со статусом `pending`/`running` старше 10 минут
-2. Снимки (`answer IS NOT NULL`) со статусом `pending`/`running` старше `SNAPSHOT_STALE_AFTER` = 24 часа
-3. Установить `status='error'`, `error_log='Превышено время ожидания'`
-4. Обновить связанные `UserAnswer`
-5. Отправить WS-уведомление
+Срок ключа в Redis ограничивает блокировку повторного запуска. Он не задаёт время выполнения программы. При недоступности Redis или очереди обработчик может вернуть 503.
 
-Сутки у снимков – потому что после экзамена класса их в очереди тысячи: 10 минут там обычная очередь, а не зависание. Закрытый снимок потерян для «Решений других» и рекордов – `check_code_task` берёт только `pending`.
+## Проверка на тестах
 
-!!! warning "Почему задачи зависают"
-    - Docker контейнер завершился по OOM, но Celery не получил результат
-    - Celery worker перезапустился во время выполнения
-    - Сетевая ошибка между Celery и Redis
+Отправка проходит через `pending` и `running` к итоговому статусу. Условное обновление в `check_code_task` переводит в работу только ожидающую запись. Повторная доставка уже взятой задачи не запускает её заново.
 
----
+- Для стандартной проверки вывод сравнивается с эталоном через `outputs_match`. Первая неудача прекращает обычную проверку.
+- Для задач с частичным оцениванием несовпадение вывода не прерывает цикл. В зачёт идёт худший балл за тест. Ошибка исполнения прерывает проверку и обнуляет балл.
+- Полностью верное решение получает `success`. Для него сохраняются максимальные значения процессорного времени и памяти среди пройденных тестов. Неверная попытка получает `failed`. Исключение при обработке может перевести отправку в `error`.
 
-## Решения на C++
+После сохранения результата воркер обновляет связанные ответы, прогресс варианта и элементы тренировки, если они есть. Когда [самостоятельная работа](classwork.md) сдана до окончания проверки, балл может измениться уже на странице результата.
 
-Язык выбирает ученик переключателем над редактором (`CodeSubmission.language`, по умолчанию `python`). Для C++ проверка идёт в два этапа:
+## Снимок программы в ЕГЭ
 
-```mermaid
-flowchart LR
-    SUB[CodeSubmission language=cpp] --> COMP["compile_code()\nконтейнер site-sandbox-cpp, 512m\ng++ -std=c++17 -O2, timeout 20 с"]
-    COMP -->|ошибка| FAIL["error_log = «Ошибка компиляции» + вывод g++"]
-    COMP -->|a.out| RUN["run_code_in_docker(a.out, …, 'cpp')\nна каждый тест: тот же образ, 128m\nRUNNER_CPP меряет ребёнка (RUSAGE_CHILDREN)"]
-```
+`create_snapshot` пропускает пустой код. Если у последней отправки совпадают код, язык и ответ, функция возвращает её без новой задачи. В учебном режиме снимок создаётся при проверке ответа, в экзаменационном код досылается при завершении.
 
-- Компиляция – **один раз на отправку**, бинарник забирается `get_archive` и кладётся в контейнер каждого теста (с правами 755).
-- Ограничения те же `CONTAINER_SECURITY`, что у Python, – и на компиляции тоже: исходник ученика недоверенный (`#include "/dev/zero"`, `#include "/etc/shadow"`).
-- Коды смерти от сигнала переводятся в текст (`SIGNAL_MESSAGES`): 139 – segfault, 136 – деление на ноль, 134 – abort.
+Снимок выполняется на тестовых входах. Для успешного статуса требуется выполнение без ошибок и верный ответ ученика. В этой ветке вывод программы не сравнивается с эталоном как в обычной проверке. Поле `CodeSubmission.score` остаётся пустым. Балл за ответ хранится в `PracticeItem` или `UserAnswer`.
 
-Образ собирается вручную на dev и на проде:
+## Python и C++ в Docker
 
-```bash
-docker build -t site-sandbox-cpp docker/sandbox-cpp
-```
+Образы и параметры задаёт `quizzes/utils.py`. Входные данные, программа и вложения передаются файлами. Рабочий каталог – `/tmp`. В настройках контейнера отключена сеть, задан непривилегированный пользователь и ограничено число процессов.
+
+| Этап | Реализация |
+|---|---|
+| Подготовка Python | Исходный код передаётся в среду исполнения на базе `python:3.11-slim`. |
+| Компиляция C++ | `compile_code` использует `site-sandbox-cpp` и `g++` в режиме C++17. На компиляцию отведено 20 секунд и 512 МиБ памяти. Полученный файл используется повторно на тестах этой отправки. |
+| Исполнение | `run_code_in_docker` создаёт контейнер на отдельный запуск. Лимит памяти – 128 МиБ, квота CPU соответствует одному ядру, срок жизни контейнера – 120 секунд. |
+
+## Если результат не появился
+
+| Наблюдение | Что проверить |
+|---|---|
+| Есть токен, но нет строки отправки | Это пробный запуск. Проверяйте HTTP-опрос и результат `run_code_task`. |
+| Статус долго остаётся `pending` | Проверьте очередь `code_execution`, запущенный воркер и его доступ к брокеру. |
+| В базе уже есть результат, страница ещё ждёт | Проверьте [соединение WebSocket](../frontend/websocket.md) и запрос статуса по HTTP. После переподключения клиент запрашивает состояние ожидающих проверок. |
+| Код принят, но балл не изменился | Уточните, не был ли это снимок. Для обычной проверки проверьте связь отправки с ответом ученика. |
+
+При остановке ожидающей проверки сервер помечает её как неудачную и обновляет связанные записи. Для выполняющейся программы вызывается `stop_submission`. Остановка пробного запуска использует отдельный идентификатор и не выставляет оценку.
+
+Каждые 30 минут Celery Beat ставит задачу `cleanup_stale_submissions`. Она отмечает как `error` оставшиеся в очереди или исполнении обычные отправки старше 10 минут и снимки старше суток. Возраст считается от создания записи, поэтому это порог отбора при очередной проверке, а не точный момент остановки.
+
+[HTTP-запросы проверки и запуска](../api/quizzes.md) · [Зимняя комната](../api/accounts.md) · [Архитектура очереди](../architecture/overview.md)

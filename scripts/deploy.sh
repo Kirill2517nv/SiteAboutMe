@@ -10,7 +10,7 @@ LAPTOP="ssh -o BatchMode=yes -p 2222 -o HostKeyAlias=[192.168.1.199]:2222 admin@
 
 # После failover основной стал ноутбук – эта схема выкатки к нему не подходит.
 if $LAPTOP 'test -e /home/admin/site/.failover'; then
-  echo "Ноутбук в режиме аварии (.failover) – выкатка отменена, см. docs/two-servers.md"
+  echo "Ноутбук в режиме аварии (.failover) – выкатка отменена, см. docs/infra/failover.md"
   exit 1
 fi
 

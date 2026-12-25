@@ -1,117 +1,65 @@
-# Архитектура – Обзор
+# Архитектура сайта
 
-## Общая схема
+Сайт работает как один проект Django. [Приложения](apps.md) используют общую базу PostgreSQL. Обычные запросы обслуживает Django через Gunicorn, WebSocket-соединения держит Daphne, а программы учеников запускает отдельный воркер Celery.
+
+## Как запрос попадает на сервер
 
 ```mermaid
-graph TB
-    subgraph Client["Клиент (Браузер)"]
-        BROWSER[Tailwind + Alpine.js\nCodeMirror + WebSocket]
-    end
-
-    subgraph Nginx["Nginx (Reverse Proxy)"]
-        HTTP_PROXY[HTTP → Gunicorn]
-        WS_PROXY[WS → Daphne]
-        STATIC_SERVE[Static / Media]
-    end
-
-    subgraph Django["Django (config/)"]
-        WSGI[WSGI\nGunicorn]
-        ASGI[ASGI\nDaphne + Channels]
-    end
-
-    subgraph Apps["Приложения"]
-        PAG[pages\nКонтентные страницы]
-        ACC[accounts\nПрофили, классы]
-        QUI[quizzes\nТесты, тренажёр ЕГЭ]
-        TXT[textbook\nУчебник, теория, прогресс]
-        SPK[spetskurs\nЗадачи курса, WASM]
-        GAM[games\nСвоя игра]
-    end
-
-    subgraph Async["Async Pipeline"]
-        CELERY[Celery Worker]
-        DOCKER[Docker Sandbox\npython:3.11-slim]
-    end
-
-    subgraph Storage["Хранилище"]
-        PG[(PostgreSQL)]
-        REDIS[(Redis)]
-        MEDIA[(Media Files)]
-    end
-
-    BROWSER --> Nginx
-    HTTP_PROXY --> WSGI
-    WS_PROXY --> ASGI
-
-    WSGI --> Apps
-    ASGI --> QUI
-
-    Apps --> PG
-    Apps --> MEDIA
-    QUI --> CELERY
-    CELERY --> DOCKER
-    CELERY --> REDIS
-    ASGI --> REDIS
+graph TD
+    Client["Браузер"] -->|HTTPS и WSS| Gateway["Ноутбук · Nginx и TLS"]
+    Gateway -->|Tailscale| Proxy["lbm-srv · Nginx"]
+    Proxy -->|HTTP| Web["Gunicorn · Django WSGI"]
+    Proxy -->|/ws/| WS["Daphne · Django Channels"]
+    Proxy -->|/static/| Static["staticfiles/"]
+    Proxy -->|/media/| Media["media/"]
+    Web --> DB[(PostgreSQL)]
+    WS --> DB
+    DB -->|Репликация| Replica["Ноутбук · резервная БД"]
 ```
 
-Все шесть приложений перечислены в `INSTALLED_APPS` (`config/settings.py`): `pages`, `accounts`, `quizzes`, `spetskurs`, `games`, `textbook` – в этом порядке они и подключены. Маршруты верхнего уровня собирает `config/urls.py`; у каждого приложения свой `urls.py`, а у тренажёра ЕГЭ – отдельный `quizzes/urls_ege.py` на префиксе `/ege/`.
+В штатном режиме ноутбук принимает внешние соединения и передаёт запросы на основной сервер. На `lbm-srv` Nginx выбирает обработчик по пути. Правила находятся в `deploy/nginx-gateway.conf` и `deploy/nginx-lbm-srv.conf`.
 
----
+- **Страницы и HTTP API.** Точка входа – `config/wsgi.py`. Django находит обработчик через `config/urls.py`. Обработчик проверяет доступ, читает или изменяет данные через ORM и возвращает HTML, JSON либо файл.
+- **WebSocket.** В `config/asgi.py` Channels проверяет источник соединения и подключает авторизацию. Маршрут из `quizzes/routing.py` ведёт к `QuizConsumer`. При подключении он отправляет ученику сведения о незавершённых проверках.
+- **Файлы.** Команда `collectstatic` собирает ресурсы из `static/` и приложений в `staticfiles/`. Загруженные файлы хранятся в `media/`. Для вложений с проверкой доступа предусмотрены отдельные обработчики Django, например `question_file_download_view` в `quizzes/views.py`.
 
-## Слои приложения
+На ноутбуке хранится реплика PostgreSQL. Файлы из `media/` копируются отдельно. Переключение сайта на резервную машину выполняют вручную. См. [схему серверов](../infra/overview.md) и [порядок переключения](../infra/failover.md).
 
-| Слой | Технология | Файлы |
-|------|-----------|-------|
-| **Presentation** | Django Templates + Alpine.js + Tailwind | `templates/`, `static/` |
-| **Routing** | Django URLs + Channels routing | `config/urls.py`, `*/urls.py`, `quizzes/urls_ege.py`, `quizzes/routing.py` |
-| **Business Logic** | Django Views (FBV/CBV) + сервисы | `*/views.py`, `quizzes/views_practice.py`, `textbook/services.py` |
-| **Domain Logic** | правила без HTTP, вызываются вью и командами | `quizzes/ege_practice.py`, `ege_stats.py`, `ege_scoring.py`, `ege_constants.py` |
-| **Data Access** | Django ORM + Models | `*/models.py` |
-| **Async Tasks** | Celery + Docker | `quizzes/tasks.py`, `quizzes/utils.py` |
-| **Real-time** | Django Channels (WebSocket) | `quizzes/consumers.py`, `quizzes/routing.py` |
-| **Storage** | PostgreSQL + Redis + Filesystem | `.env`, `media/` |
+## Как проверяется код ученика
 
----
-
-## Потоки данных
-
-### Синхронный (HTTP)
-
-```
-Браузер → Nginx → Gunicorn → Django View → ORM → PostgreSQL
-                                         → Template → HTML → Браузер
-```
-
-Этим путём идёт и тренажёр ЕГЭ: отбор задач считает `ege_practice`, вью пишут `PracticeSession`/`PracticeItem`, а аналитику для страниц собирает `ege_stats`.
-
-### Асинхронный (Code Execution)
-
-```
-Браузер → HTTP POST → Django View → CodeSubmission (DB)
-                                  → Celery task.delay()
-       Celery Worker → Docker container → stdout/stderr
-                     → Update DB → channel_layer.group_send()
-       Daphne → QuizConsumer → WebSocket → Браузер (UI update)
+```mermaid
+sequenceDiagram
+    participant B as Браузер
+    participant D as Django
+    participant P as PostgreSQL
+    participant R as Redis
+    participant C as Воркер Celery
+    participant X as Docker
+    participant W as Daphne и Channels
+    B->>D: Отправить решение
+    D->>P: Сохранить CodeSubmission
+    D->>R: Поставить проверку в очередь code_execution
+    R->>C: Передать задание
+    C->>X: Выполнить программу на тестах
+    X-->>C: Вывод и результат выполнения
+    C->>P: Сохранить результат проверки
+    C->>R: Отправить событие через слой каналов
+    R->>W: Событие для пользователя и теста
+    W-->>B: Обновить статус по WebSocket
 ```
 
----
+Redis выполняет две разные задачи на этой схеме. Через брокер Celery воркер получает задание, а через слой каналов Django Channels браузер узнаёт об изменении статуса. Сохранённый результат можно запросить по HTTP через `submission_status_view`, даже если уведомление не дошло.
 
-## Ключевые паттерны
+В самостоятельной работе `quizzes/classwork.py` ставит проверку в очередь через `transaction.on_commit`. Так воркер получает идентификатор отправки после того, как PostgreSQL зафиксировал её в базе.
 
-### ArticleBlock
+Кнопка **«Запустить»** отправляет программу в ту же очередь, но вызывает `run_code_task` вместо `check_code_task`. Ученик задаёт входные данные и получает вывод по подписанному токену. Оценка за такой запуск не выставляется.
 
-`ArticleBlock` (textbook) – блок другого рода: типизированный (`text`, `code`, `image`, `video`, `formula`, `widget`) и без стилевых полей. Типографику статьи задаёт вёрстка, а не поля блока, поэтому одна и та же модель обслуживает уроки, теорию ЕГЭ и спецкурс, а собирается из seed-команд.
+## Где менять поведение
 
-### Assignment Cascade
-
-Доступ к тесту определяется каскадом: индивидуальное назначение → групповое назначение → публичный доступ → superuser. Каждый уровень может переопределять `start_date`, `end_date`, `max_attempts`.
-
-### Graceful Degradation
-
-WebSocket-каналы имеют HTTP-polling fallback:
-
-- `QuizCodeChecker`: polling каждые 2 сек при потере WS
-
-### Docker Sandbox
-
-Пользовательский код выполняется в изолированном Docker-контейнере без сети, с лимитами CPU/RAM. Контейнер работает от `nobody`, сброшены все capabilities (`cap_drop: ALL`) и запрещён подъём прав (`no-new-privileges`), `pids_limit` закрывает форк-бомбу. Метрики производительности собираются через `resource.getrusage()`.
+| Задача | Где искать |
+|---|---|
+| Поменять очередь или расписание фоновых задач | `config/celery.py`. Celery Beat по расписанию ставит в очередь очистку зависших отправок и пересчёт сложности задач ЕГЭ. |
+| Проверить настройки брокера, хранилища результатов Celery и каналов | `config/settings.py`, параметры `CELERY_*` и `CHANNEL_LAYERS` |
+| Изменить проверку ответа или обновление результата | `quizzes/tasks.py` и [описание проверки кода](../flows/code-execution.md) |
+| Изменить запуск программы в контейнере | `quizzes/utils.py`. Для Python используется образ `python:3.11-slim`, для C++ – `site-sandbox-cpp` из `docker/sandbox-cpp/Dockerfile`. |
+| Разобраться с доставкой статуса в браузер | `quizzes/consumers.py` и [обработка WebSocket](../frontend/websocket.md) |

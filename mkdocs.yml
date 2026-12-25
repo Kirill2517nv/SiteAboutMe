@@ -47,45 +47,78 @@ markdown_extensions:
   - toc:
       permalink: true
 
+hooks:
+  - scripts/mkdocs_gallery.py
+
+exclude_docs: |
+  /new-year/
+  /theme-lab/swamp-theme-plan.md
+  /theme-lab/ideas-themes-and-easter-eggs.md
+
 nav:
   - "Обзор": index.md
   - "Архитектура":
     - "Обзор": architecture/overview.md
     - "Приложения": architecture/apps.md
+  - "Архитектурные решения":
+    - "Реестр": adr/index.md
+    - "0001. Баллы за самопроверки": adr/0001-final-assessment-credit.md
+    - "0002. Локальный профиль гостя": adr/0002-local-profile.md
+  - "Разработка":
+    - "Оформление и новые материалы": development/design-and-content-workflow.md
+    - "Локальный профиль гостя (Запланировано)": development/local-profile.md
+  - "Инструкции агентам":
+    - "Словарь и архитектурные решения": agents/domain.md
+    - "Задачи в TASKS.md": agents/issue-tracker.md
+    - "Метки задач": agents/triage-labels.md
   - "База данных":
     - "ER-диаграммы": database/er-diagram.md
     - "Модели": database/models.md
   - "API и маршруты":
     - "Обзор": api/overview.md
-    - "Accounts": api/accounts.md
-    - "Pages": api/pages.md
-    - "Quizzes": api/quizzes.md
-    - "EGE": api/ege.md
-    - "Textbook": api/textbook.md
-    - "Spetskurs": api/spetskurs.md
-    - "Games": api/games.md
-  - "Бизнес-логика":
-    - "Quiz Flow": flows/quiz-flow.md
+    - "Страницы сайта": api/pages.md
+    - "Учётная запись и зимняя комната": api/accounts.md
+    - "Оформление": api/themes.md
+    - "Тесты, проверка кода и решения": api/quizzes.md
+    - "Самостоятельные работы и зачёт": api/classwork.md
+    - "Тренажёр ЕГЭ": api/ege.md
+    - "Учебник": api/textbook.md
+    - "Спецкурс": api/spetskurs.md
+    - "Своя игра": api/games.md
+  - "Сценарии работы":
+    - "Регистрация, класс и профиль": flows/accounts.md
+    - "Чтение и оценка за блок": flows/textbook.md
+    - "Тесты и практикумы": flows/quiz-flow.md
+    - "Самостоятельные работы и зачёт": flows/classwork.md
+    - "Тренажёр ЕГЭ": flows/ege-trainer.md
+    - "План и повторение": flows/ege-plan.md
     - "Выполнение кода": flows/code-execution.md
-    - "EGE Тренажёр": flows/ege-trainer.md
-    - "Формат банка задач ЕГЭ": ege-bank-format.md
-    - "Выкатка банка задач ЕГЭ": ege-bank-deploy.md
-    - "Бриф: теория ЕГЭ": ege-theory-brief.md
+  - "Материалы ЕГЭ":
+    - "Формат банка задач ЕГЭ": content/ege/ege-bank-format.md
+    - "Перенос банка задач ЕГЭ": content/ege/ege-bank-deploy.md
+    - "Как писать теорию ЕГЭ": content/ege/ege-theory-brief.md
   - "Учебник":
-    - "Структура курса": textbook-structure.md
-    - "Бриф: урок": textbook-lesson-brief.md
-    - "Ревизия блока": textbook-block-revision.md
+    - "Структура курса": content/textbook/textbook-structure.md
+    - "Как подготовить урок": content/textbook/textbook-lesson-brief.md
+    - "Ревизия блока": content/textbook/textbook-block-revision.md
   - "Спецкурс":
-    - "Выкладка симуляций": spetskurs-deploy.md
+    - "Сборка и публикация симуляций": content/spetskurs/spetskurs-deploy.md
+  - "Игры":
+    - "Доступ к архиву и восстановление раздела": content/games/games-archive.md
   - "Фронтенд":
     - "Обзор": frontend/overview.md
-    - "WebSocket": frontend/websocket.md
-    - "Alpine.js": frontend/alpine.md
+    - "Alpine.js и состояние страницы": frontend/alpine.md
+    - "WebSocket и HTTP-опросы": frontend/websocket.md
+    - "Стили и типографика": frontend/styling.md
+    - "Темы и оформление A+": frontend/themes.md
+    - "Виджеты и редактор кода": frontend/widgets.md
   - "Инфраструктура":
-    - "Два сервера": two-servers.md
-    - "Сервер": infra/server.md
-    - "Деплой": infra/deployment.md
-    - "Сервисы": infra/services.md
+    - "Серверы и сеть": infra/overview.md
+    - "Службы Site": infra/services.md
+    - "Выпуск и откат версии": infra/deployment.md
+    - "Резервные копии": infra/backups.md
+    - "Аварийное переключение": infra/failover.md
+    - "Диагностика и журналы": infra/monitoring.md
 
 plugins:
   - search

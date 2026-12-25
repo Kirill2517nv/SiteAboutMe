@@ -2,7 +2,7 @@
 # Авария: lbm-srv недоступен – сайт поднимается на ноутбуке.
 # Запуск на ноутбуке: sudo bash /home/admin/site/scripts/failover.sh
 # После promote реплики больше нет: возврат на lbm-srv и пересборка реплики –
-# отдельная процедура, docs/two-servers.md.
+# отдельная процедура, docs/infra/failover.md.
 set -euo pipefail
 SITE=/home/admin/site
 LBM=100.65.27.51
@@ -28,4 +28,4 @@ systemctl enable --now site daphne celery celerybeat
 ln -sfn ../sites-available/site-local /etc/nginx/sites-enabled/site
 nginx -t && systemctl reload nginx
 
-echo "Сайт работает на ноутбуке. Возврат на lbm-srv – docs/two-servers.md"
+echo "Сайт работает на ноутбуке. Возврат на lbm-srv – docs/infra/failover.md"

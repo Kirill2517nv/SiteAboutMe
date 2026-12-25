@@ -1,6 +1,6 @@
 """Основы C++ для спецкурса – раздел /spetskurs/basics/.
 
-Скелет – docs/textbook-lesson-brief.md. Отступления осознанные:
+Скелет – docs/content/textbook/textbook-lesson-brief.md. Отступления осознанные:
 
 * статьи создаются здесь же, а не берутся готовыми через
   Article.objects.get(slug=...). Для трека 'material' заготовки делает

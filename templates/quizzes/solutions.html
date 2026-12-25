@@ -101,7 +101,7 @@
     {% else %}
 
     {% if mine %}
-    {# Данные превью – JSON в <script>, а не в атрибуте: имя и разбор пишет ученик (js_json, см. CLAUDE.md) #}
+    {# Данные превью – JSON в <script>, а не в атрибуте: имя и разбор пишет ученик (js_json, см. AGENTS.md) #}
     <script type="application/json" id="preview-data">{{ preview_json|safe }}</script>
     <form method="post" action="{% url 'quizzes:my_solution' question.id %}" enctype="multipart/form-data"
           x-data="solutionForm('preview-data')"

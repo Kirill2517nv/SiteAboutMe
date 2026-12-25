@@ -1,180 +1,65 @@
-# Деплой
+# Выпуск и откат версии
 
-!!! info "Два сервера"
-    Основной сервер – lbm-srv, ноутбук – шлюз и запасной. Общая схема и авария
-    описаны в **[«Два сервера»](../two-servers.md)**.
+В штатном режиме сайт работает на `lbm-srv`. Ноутбук принимает внешний трафик и держит реплику. Скрипт `scripts/deploy.sh` обновляет машины последовательно. Каждый шаг уже выполненной части остаётся в силе, если следующая команда завершилась с ошибкой.
 
-## Процесс деплоя
+## Перед выпуском
 
-Если релиз публикует новый или изменённый текст, до выкатки пройдите [редакторскую проверку](../textbook-block-revision.md#редакторская-проверка-перед-публикацией) на финальной версии материала.
+1. Уточните ветку и ревизию выпуска. Убедитесь, что нужный коммит доступен в удалённой ветке, которую отслеживают обе машины. Скрипт вызывает `git pull --ff-only` в текущих ветках. Локальные изменения разработчика он не передаёт.
+2. Проверьте [роли серверов и состояние реплики](monitoring.md#replication). Убедитесь, что SSH до ноутбука работает, ссылка Nginx ведёт на шлюз, а флага `/home/admin/site/.failover` нет. Если роль не установлена, остановите выпуск. Не полагайтесь на одну проверку флага: ошибка SSH в условии скрипта тоже может выглядеть как отсутствие файла.
+3. Запишите текущий коммит на каждом узле. Проверьте [последнюю резервную копию](backups.md) и обратимость миграций. Для изменений с потерей данных заранее подготовьте проверенный способ восстановления.
+4. На локальной машине запустите проверки проекта. Для изменённых текстов пройдите раздел «Редакторская проверка перед публикацией» в [инструкции по ревизии блока](../content/textbook/textbook-block-revision.md#редакторская-проверка-перед-публикацией).
 
-Выкатка идёт с dev из Git Bash одной командой: `scripts/deploy.sh` заходит по
-SSH на оба сервера. lbm-srv получает полный деплой, ноутбук – только код и
-статику.
-
-```mermaid
-flowchart TD
-    DEV[Разработка\nWindows] -->|"bash scripts/deploy.sh"| LBM[lbm-srv\nосновной]
-    DEV -->|"bash scripts/deploy.sh"| LAPTOP[ноутбук\nшлюз и запасной]
-
-    LBM --> L_PULL[git pull]
-    L_PULL --> L_PIP[pip install]
-    L_PIP --> L_MIG[migrate]
-    L_MIG --> L_STATIC[collectstatic]
-    L_STATIC --> L_DOCKER[docker build site-sandbox-cpp]
-    L_DOCKER --> L_RESTART["restart siteschool-web\nsiteschool-daphne\nsiteschool-celery\nsiteschool-celerybeat"]
-
-    LAPTOP --> S_PULL[git pull]
-    S_PULL --> S_PIP[pip install]
-    S_PIP --> S_STATIC[collectstatic]
-    S_STATIC --> S_DOCKER[docker build site-sandbox-cpp]
+```bash
+git status --short
+git log -1 --oneline
+python manage.py check
+python manage.py makemigrations --check --dry-run
+python manage.py migrate --plan
+python manage.py test config.test_database_docs config.test_api_docs
 ```
 
-## Запуск
+Проверки миграций выполняйте на базе с известным состоянием. Для изменённых приложений добавьте их тесты. Перед выпуском новых классов Tailwind выполните `npm ci`, `npm run tw:build` и проверьте итоговый CSS. Для зимней комнаты используйте [отдельный сборщик](../frontend/themes.md#room). Убедитесь, что нужные результаты сборки включены в релиз.
+
+## Какие файлы передаются отдельно {#private-files}
+
+| Материалы | Порядок подготовки |
+|---|---|
+| Банк задач ЕГЭ | Сначала вложения, затем импорт. При согласованной замене разметки перенесите пулы по [инструкции банка](../content/ege/ege-bank-deploy.md). |
+| Симуляции C++ и архив исходников | Установите готовые HTML, JS, WASM и архив до сборки статики. См. [выкладку спецкурса](../content/spetskurs/spetskurs-deploy.md). |
+| Зимняя комната | Сверьте состав приватных материалов по локальному файлу `docs/new-year/release.md`. В сборку MkDocs он не входит. Проверьте наличие банка, вводных заданий, вложений и медиа на обеих машинах. Не рассчитывайте на сохранность старого ZIP. |
+| Данные учебника и тестов | Выполните только запланированные команды наполнения или импорта на текущем основном узле. Миграции сами не запускают все команды наполнения. |
+
+Файлы в `media/` подтягиваются на ноутбук по расписанию. Это не покрывает приватные файлы в `docs/new-year/` и исходные файлы в `static/`. Не открывайте каталог `docs/` целиком через Nginx.
+
+## Штатная выкладка
+
+После согласования выпуска запустите из корня рабочей копии через Git Bash:
 
 ```bash
 bash scripts/deploy.sh
 ```
 
-Скрипт отказывается работать, если на ноутбуке стоит флаг
-`/home/admin/site/.failover`: в этом режиме основной сервер – ноутбук, и эта
-схема выкатки к нему не подходит.
+| Этап | lbm-srv | Ноутбук |
+|---|---|---|
+| Код | `git pull --ff-only` | Та же команда после успешного обновления основного узла |
+| Python | `venv/bin/pip install -q -r requirements.txt` | Та же установка |
+| Схема БД | `venv/bin/python manage.py migrate --noinput` | Приходит физической репликацией |
+| Статика | `collectstatic --noinput` | Такая же сборка |
+| Docker | Сборка `site-sandbox-cpp` из `docker/sandbox-cpp` | Такая же сборка |
+| Процессы | Перезапуск четырёх служб `siteschool-*` | Резервные службы остаются выключенными |
 
-### Что делает скрипт на lbm-srv
+Скрипт не обновляет системные файлы Nginx и systemd, не собирает Tailwind и не проверяет совпадение версий Docker. При изменении конфигурации сравните файлы из `deploy/` с [действующими настройками](services.md) и согласуйте установку отдельно.
 
-```bash
-cd ~/siteSchool
-git pull --ff-only
-venv/bin/pip install -q -r requirements.txt
-venv/bin/python manage.py migrate --noinput
-venv/bin/python manage.py collectstatic --noinput
-docker build -q -t site-sandbox-cpp docker/sandbox-cpp
-sudo systemctl restart siteschool-web siteschool-daphne siteschool-celery siteschool-celerybeat
-```
+## После запуска
 
-### Что делает скрипт на ноутбуке
+Сверьте обе ревизии с коммитом выпуска. Проверьте службы, журналы, состояние репликации и получение статики по [инструкции диагностики](monitoring.md). В рамках приёмки проверьте вход, страницу статьи и отправку контрольных программ Python и C++ с получением результата по WebSocket. Тестовую отправку выполняйте с предназначенной для этого учётной записью.
 
-```bash
-cd ~/site
-git pull --ff-only
-venv/bin/pip install -q -r requirements.txt
-venv/bin/python manage.py collectstatic --noinput
-docker build -q -t site-sandbox-cpp docker/sandbox-cpp
-```
-
-`migrate` на ноутбуке не выполняется: схема приходит репликой, запись в реплику
-невозможна. Сервисы сайта не перезапускаются – в обычном режиме они выключены.
-
-## Пересборка Tailwind CSS
-
-Если в коммите менялись HTML-шаблоны или `tailwind.config.js`, CSS
-пересобирается локально до деплоя и коммитится в репозиторий. На серверах
-дополнительных действий не требуется – `static/css/tailwind.css` уже актуален.
-
-```bash
-npm run tw:build
-```
-
-!!! info "Node.js"
-    Требуется Node.js с установленными зависимостями (`npm install`). Tailwind v3.4+ установлен в `devDependencies`.
-
-## Верификация
-
-```bash
-# Сервисы lbm-srv
-ssh lih@lbm-srv 'systemctl status siteschool-web siteschool-daphne siteschool-celery siteschool-celerybeat nginx redis-server postgresql@16-siteschool --no-pager'
-
-# Ошибки после выкладки
-ssh lih@lbm-srv 'journalctl -u siteschool-web --since "5 minutes ago"'
-ssh lih@lbm-srv 'journalctl -u siteschool-daphne --since "5 minutes ago"'
-ssh lih@lbm-srv 'journalctl -u siteschool-celery --since "5 minutes ago"'
-
-# Redis
-ssh lih@lbm-srv 'redis-cli ping'   # → PONG
-```
-
-Проверка реплики после выкладки с миграциями – в
-[«Два сервера»](../two-servers.md#проверка-реплики).
-
-!!! tip "Nginx"
-    Nginx перезапускать обычно не нужно – конфигурация меняется редко. При изменении конфига: `sudo nginx -t && sudo systemctl reload nginx`.
-
-## Выкладка данных и медиа
-
-Код и схема БД едут `deploy.sh`. Данные и медиа выкладываются отдельно, и
-порядок внутри них важен – медиа строго до загрузчиков, пулы после банков:
-
-- **[Банк ЕГЭ](../ege-bank-deploy.md)** – `media/ege/bank-*`, затем `load_ege`,
-  `seed_ege_tasks` и `ege_pools`;
-- **[Симуляции спецкурса](../spetskurs-deploy.md)** – собранные `.wasm` и архив
-  исходников, выпуск разборов через `publish_spetskurs`.
-
-Оба артефакта в git не хранятся: в `.gitignore` стоят `media/`, `fixtures/*`,
-собранные `static/spetskurs/wasm/*.{html,js,wasm}` и архив
-`static/spetskurs/*.zip`. Переносят их вручную, на **оба** сервера: lbm-srv
-отдаёт их ученикам, ноутбук должен быть готов к аварии. Медиа на ноутбук,
-кроме того, каждые 10 минут подтягивает крон пользователя admin с lbm-srv.
+Если обновление остановилось на ноутбуке, сначала выясните, какая версия уже обслуживает пользователей. Не объявляйте резерв готовым до выравнивания кода, данных и необходимых файлов.
 
 ## Откат
 
-При проблемах после деплоя:
+- Если схема совместима с прежним кодом, подготовьте обратный коммит в ветке выпуска и проведите его обычным путём. Так обе машины останутся на отслеживаемой ветке.
+- Если для возврата нужно менять схему, остановите приём записей на время согласованных работ. Проверьте план обратных миграций, зависимости и влияние на новые данные в изолированной копии. Не применяйте обратную миграцию к физической реплике.
+- Если нужен возврат данных из дампа, зафиксируйте допустимую потерю записей после снимка. Сначала выполните [контрольное восстановление](backups.md#restore). Сохраните текущую базу отдельно до замены.
 
-```bash
-# 1. Откат кода на lbm-srv
-ssh lih@lbm-srv
-cd /home/lih/siteSchool
-git log --oneline -5          # найти предыдущий коммит
-git checkout <commit-hash>    # откатиться
-
-# 2. Откат миграции (если применена)
-venv/bin/python manage.py migrate <app_name> <previous_migration>
-
-# 3. Перезапуск
-sudo systemctl restart siteschool-web siteschool-daphne siteschool-celery siteschool-celerybeat
-```
-
-Ноутбук откатывается так же, но без `migrate` и без перезапуска сервисов.
-
-## Импорт тестов
-
-Для загрузки новых тестов из JSON-фикстур:
-
-```bash
-python manage.py load_quiz fixtures/my_quiz.json
-```
-
-Шаблон формата: `fixtures/quiz_template.json`. Поддерживает все 3 типа вопросов: `choice`, `text`, `code`.
-
-Банки ЕГЭ грузятся отдельной командой – `python manage.py load_ege fixtures/bank-05.json`; её место в общем порядке выкладки описано в [выкладке банка ЕГЭ](../ege-bank-deploy.md).
-
-## SSL-сертификат
-
-Сертификат Let's Encrypt стоит на ноутбуке, в nginx шлюза. Certbot обновляет
-его автоматически. Проверка:
-
-```bash
-ssh admin@192.168.1.199 -p 2222
-sudo certbot renew --dry-run
-```
-
-## Окружение (.env)
-
-На lbm-srv секреты хранятся в `/home/lih/siteSchool/.env`:
-
-| Переменная | Описание |
-|------------|----------|
-| `SECRET_KEY` | Django secret key |
-| `DEBUG` | `False` на production (значение сравнивается со строкой `'True'`) |
-| `DB_NAME`, `DB_USER`, `DB_PASSWORD`, `DB_HOST`, `DB_PORT` | Подключение к PostgreSQL: кластер `16/siteschool`, порт 5433 |
-| `CELERY_BROKER_URL`, `CELERY_RESULT_BACKEND` | Redis для Celery, база 1 |
-| `CHANNELS_REDIS_URL` | Redis для Channels, база 2 |
-| `YANDEX_METRIKA_ID` | Номер счётчика Яндекс.Метрики. Задаётся только на production: пусто – счётчик не выводится |
-
-На ноутбуке свой `.env` в `/home/admin/site/.env`: `DB_NAME=siteschool`,
-`DB_USER=siteschool`, пароль тот же, что на lbm-srv, `DB_HOST=localhost`,
-`DB_PORT=5432` – это своя реплика. Роли приходят репликой.
-
-`ALLOWED_HOSTS` из `.env` не читается – список хостов задан прямо в `config/settings.py`.
-
-!!! danger "Безопасность"
-    `.env` файл **не** коммитится в Git. Содержит приватные ключи и credentials.
+После отката повторите проверки версии, схемы, статики, служб и репликации. При отказе целого узла используйте [аварийный порядок](failover.md).

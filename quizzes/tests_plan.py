@@ -370,8 +370,10 @@ class PlanDbTests(TestCase):
             User.objects.create_user(name, password='x', last_name=name)
         self.client.force_login(self.teacher)
         html = self.client.get('/ege/plans/?group=all').content.decode()
-        self.assertLess(html.index('Абрамов'), html.index('Ёлкин'))
-        self.assertLess(html.index('Ёлкин'), html.index('Яковлев'))
+        # В шапке есть отдельный переключатель учеников со своим порядком.
+        table = html.split('<tbody', 1)[1].split('</tbody>', 1)[0]
+        self.assertLess(table.index('Абрамов'), table.index('Ёлкин'))
+        self.assertLess(table.index('Ёлкин'), table.index('Яковлев'))
 
     def test_plans_page_access(self):
         self.client.force_login(self.user)

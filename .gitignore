@@ -26,10 +26,13 @@ fixtures/*
 # Media & static (collected)
 media/
 # Private winter release files (answers, downloads and media)
-/docs/new-year/school/tasks-data.js
+/docs/new-year/school/
 /docs/new-year/intro-tasks.js
 /docs/new-year/tasks-100/
-/docs/new-year/ads/*.mp4
+/docs/new-year/tasks-preview/
+/docs/new-year/ads/
+/docs/new-year/tv-packs/
+/docs/new-year/tv-template/
 /docs/new-year/*.zip
 /.winter-release/
 staticfiles/
@@ -49,7 +52,6 @@ GuiLibrary/
 
 # Node
 node_modules/
-package-lock.json
 
 # OS
 .DS_Store
@@ -64,11 +66,12 @@ nul
 *.swo
 *~
 
-# Claude Code
+# Локальные настройки клиентов MCP
 .claude/
 .mcp.json
 
 # Logs
+/logs/
 *.log
 
 # Celery
@@ -102,20 +105,16 @@ tools/
 conference/
 
 # Материалы с ответами и черновики идей (не публиковать)
-docs/svoya-igra-10.md
-docs/svoya-igra-10-draft.md
-docs/ideas-themes-and-easter-eggs.md
+games/materials/svoya-igra-10.md
+docs/theme-lab/ideas-themes-and-easter-eggs.md
 
 # Локальные конфиги, скиллы и памятки агентов
 .agents/
 .codex/
-AGENTS.md
 anthropic-skills-guide.md
 
-# Локальные dev-, демо- и исследовательские скрипты
+# Локальные dev- и исследовательские скрипты
 scripts/dev-up.ps1
-scripts/seed_classwork7_demo.py
-scripts/seed_solutions_demo.py
 scripts/ai_agent.py
 scripts/ai_ege_benchmark.py
 scripts/ai_providers.py

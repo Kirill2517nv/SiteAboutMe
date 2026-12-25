@@ -1,1131 +1,815 @@
-# Модели
+# Модели Django
 
-Детальное описание всех **38 моделей** проекта с диаграммами классов и пояснениями
-(плюс стандартная `User` из Django).
+Справочник сгруппирован по задачам сайта. В заголовке каждой карточки указан идентификатор Django вида `приложение.Модель`. Он различает, например, вопросы тренажёра и вопросы «Своей игры». Учётные записи относятся к стандартной модели `auth.User`. Приложение `themes` хранит выбор темы в профиле пользователя.
 
----
+[Диаграммы связей](er-diagram.md) показывают, какие записи зависят друг от друга и что произойдёт при удалении. За распределением логики между приложениями обращайтесь к [карте приложений](../architecture/apps.md).
 
-## accounts – Пользователи
+**Как читать поля.** Тип указан один раз для всей строки. Число в скобках после типа задаёт максимальную длину. Метка `PK` обозначает первичный ключ, `UNIQUE` – уникальность, `NULL` – допустимость пустого значения в базе. Уникальность пары распространяется на сочетание полей. Обязательность ввода в форме может отличаться от ограничения базы.
 
-```mermaid
-classDiagram
-    class User {
-        <<Django built-in>>
-        +int id
-        +str username
-        +str email
-        +str password
-        +bool is_staff
-        +bool is_active
-    }
+## Классы, профили и уведомления
 
-    class Profile {
-        +int id
-        +User user [OneToOne]
-        +StudentGroup group [FK, nullable]
-        +bool is_ege
-        +ImageField avatar
-        +str alumni_place
-        +text alumni_about
-        +is_alumni() bool
-        +__str__() str
-    }
+### accounts.StudentGroup
 
-    class StudentGroup {
-        +int id
-        +str name
-        +int graduation_year
-        +ImageField graduation_photo
-        +text graduation_note
-        +is_archived() bool
-        +__str__() str
-    }
+Класс объединяет учеников и задаёт общие условия обучения. Год выпуска переводит класс в архив. Срок действия кода вступления хранится отдельно от самого кода.
 
-    User "1" -- "1" Profile : has
-    StudentGroup "1" -- "*" Profile : contains
+<!-- fields -->
+
+- BigAuto – `id` (PK)
+- Char(50) – `name`
+- PositiveSmallInteger – `graduation_year` (NULL)
+- File(100) – `graduation_photo`
+- Text – `graduation_note`
+- Boolean – `no_textbook_deadlines`, `in_stats`, `is_ege_class`
+- Char(8) – `join_code`
+- DateTime – `join_code_until` (NULL)
+
+<!-- /fields -->
+
+### accounts.Profile
+
+Профиль дополняет учётную запись Django. Класс может отсутствовать. У тестового ученика `test_student_for` указывает на владельца этой учётной записи. Здесь же хранится выбор оформления.
+
+<!-- fields -->
+
+- BigAuto – `id` (PK)
+- OneToOne → auth.User – `user` (UNIQUE), `test_student_for` (UNIQUE, NULL)
+- ForeignKey → accounts.StudentGroup – `group` (NULL)
+- Boolean – `is_ege`
+- Char(32) – `theme_pack`
+- File(100) – `avatar`
+- Char(200) – `alumni_place`
+- Text – `alumni_about`
+- Char(5) – `solution_name_visibility`
+- JSON – `easter_eggs`
+- PositiveInteger – `za_warudo_uses`
+- DateTime – `za_warudo_used_at` (NULL)
+
+<!-- /fields -->
+
+### accounts.Notification
+
+Уведомление о решении учителя по разбору задачи или предложенной правке. Пока `read_at` пусто, уведомление входит в счётчик непрочитанных.
+
+<!-- fields -->
+
+- BigAuto – `id` (PK)
+- ForeignKey → auth.User – `user`
+- Char(20) – `kind`, `status`
+- Char(300) – `text`, `url`
+- DateTime – `created_at`, `read_at` (NULL)
+
+<!-- /fields -->
+
+## Зимняя комната
+
+### accounts.WinterRoomStats
+
+Накопленная статистика одного браузера для конкретного пользователя. По устройствам хранятся счётчики и решённые задания без текста программ и ответов.
+
+<!-- fields -->
+
+- BigAuto – `id` (PK)
+- ForeignKey → auth.User – `user`
+- UUID(32) – `device`
+- JSON – `counters`, `solved`
+- DateTime – `updated_at`
+- `winter_stats_user_device` – `UNIQUE (user, device)`
+
+<!-- /fields -->
+
+### accounts.WinterFinisher
+
+Фиксирует финиш участника квеста. Первичным ключом служит ссылка на пользователя, поэтому повторный финиш не создаёт второго места на площади.
+
+<!-- fields -->
+
+- OneToOne → auth.User – `user` (PK)
+- DateTime – `finished_at`
+
+<!-- /fields -->
+
+### accounts.WinterCollection
+
+Коллекция наград участника. Выданные награды, ожидающие открытия подарки и состояние предпросмотра хранятся раздельно.
+
+<!-- fields -->
+
+- BigAuto – `id` (PK)
+- OneToOne → auth.User – `user` (UNIQUE)
+- JSON – `earned`, `preview`, `choices`, `pending`
+- Boolean – `plain`
+- PositiveSmallInteger – `room_preview`
+
+<!-- /fields -->
+
+## Страница автора
+
+### pages.AuthorProfile
+
+Основной текст страницы «Обо мне», портрет и контакты. Для показа используется активная запись.
+
+<!-- fields -->
+
+- BigAuto – `id` (PK)
+- Char(200) – `full_name`, `telegram_url`, `vk_url`
+- Char(300) – `role`
+- Text – `bio`, `research_interests`
+- File(100) – `portrait` (NULL)
+- Char(254) – `email`
+- Boolean – `is_active`
+
+<!-- /fields -->
+
+### pages.AuthorPhoto
+
+Фотография галереи с подписью и альтернативным текстом. Порядок и видимость можно менять независимо от профиля автора.
+
+<!-- fields -->
+
+- BigAuto – `id` (PK)
+- File(100) – `image`
+- Char(200) – `caption`, `alt_text`
+- PositiveSmallInteger – `order`
+- Boolean – `is_visible`
+
+<!-- /fields -->
+
+### pages.AuthorVideo
+
+Видеозапись для страницы автора. Хранит файл ролика и постер.
+
+<!-- fields -->
+
+- BigAuto – `id` (PK)
+- Char(200) – `title`
+- Text – `description`
+- File(100) – `video_file`, `poster` (NULL)
+- PositiveSmallInteger – `order`
+- Boolean – `is_visible`
+
+<!-- /fields -->
+
+### pages.AuthorEvent
+
+Событие в хронологии автора. Для продолжающегося события предусмотрен флаг `is_current`.
+
+<!-- fields -->
+
+- BigAuto – `id` (PK)
+- Char(20) – `event_type`
+- PositiveSmallInteger – `year`, `month` (NULL), `order`
+- Boolean – `is_current`, `is_visible`
+- Char(300) – `title`, `subtitle`
+- Text – `description`
+- Char(200) – `doi_or_url`
+
+<!-- /fields -->
+
+## Работы и назначения
+
+### quizzes.Quiz
+
+Настройки работы и общий набор вопросов. Ссылка `section` связывает самостоятельную с блоком. Условия записи на пробник задают `signup_text` и `signup_group`.
+
+<!-- fields -->
+
+- BigAuto – `id` (PK)
+- Char(200) – `title`
+- Text – `description`, `signup_text`
+- PositiveInteger – `max_attempts`
+- Char(10) – `quiz_type`, `exam_mode`
+- Boolean – `is_public`, `is_self_check`, `classwork_brainrot`, `za_warudo_allowed`
+- Slug(100) – `slug` (UNIQUE, NULL)
+- DateTime – `start_date` (NULL), `end_date` (NULL)
+- PositiveSmallInteger – `check_minutes` (NULL), `classwork_size` (NULL), `classwork_manual_points`
+- ForeignKey → textbook.Section – `section` (NULL)
+- JSON – `classwork_final`
+- ForeignKey → accounts.StudentGroup – `signup_group` (NULL)
+
+<!-- /fields -->
+
+### quizzes.QuizAssignment
+
+Назначение работы классу или ученику. Окно доступа и лимит попыток могут отличаться от общих настроек. Схема допускает NULL у обоих адресатов, поэтому по одному внешнему ключу нельзя определить все назначения ученика.
+
+<!-- fields -->
+
+- BigAuto – `id` (PK)
+- ForeignKey → quizzes.Quiz – `quiz`
+- ForeignKey → accounts.StudentGroup – `group` (NULL)
+- ForeignKey → auth.User – `user` (NULL)
+- DateTime – `start_date` (NULL), `end_date` (NULL)
+- PositiveInteger – `max_attempts` (NULL)
+
+<!-- /fields -->
+
+### quizzes.MockExamSignup
+
+Ответ ученика на приглашение пройти пробник. При изменении решения обновляется существующая запись для этого варианта.
+
+<!-- fields -->
+
+- BigAuto – `id` (PK)
+- ForeignKey → quizzes.Quiz – `quiz`
+- ForeignKey → auth.User – `user`
+- Char(3) – `answer`
+- DateTime – `updated_at`
+- UNIQUE `(quiz, user)`
+
+<!-- /fields -->
+
+## Задачи и материалы
+
+### quizzes.Question
+
+Задача принадлежит одному тесту. Номер ЕГЭ, тема и признаки резервов участвуют в отборе. Для банка важен внешний идентификатор, для оценивания – стоимость задачи и допустимые ответы.
+
+<!-- fields -->
+
+- BigAuto – `id` (PK)
+- ForeignKey → quizzes.Quiz – `quiz`
+- Char(200) – `title`, `correct_text_answer` (NULL), `topic`, `source_url`
+- Text – `text`, `hint`
+- Char(10) – `question_type`
+- PositiveInteger – `ege_number` (NULL), `points`
+- PositiveSmallInteger – `difficulty`, `group_order`
+- Float – `solve_rate` (NULL)
+- Char(64) – `external_id`, `group_id`
+- Boolean – `classroom_only`, `exam_only`
+- JSON – `alternative_answers` (NULL)
+
+<!-- /fields -->
+
+### quizzes.QuestionImage
+
+Иллюстрация в условии. Порядок определяет, как сопоставить изображения с местами их вставки.
+
+<!-- fields -->
+
+- BigAuto – `id` (PK)
+- ForeignKey → quizzes.Question – `question`
+- File(100) – `image`
+- Char(200) – `alt_text`
+- PositiveInteger – `order`
+
+<!-- /fields -->
+
+### quizzes.QuestionFile
+
+Вложение задачи с описанием. В поле файла хранится путь в файловом хранилище. При переносе базы сами файлы нужно копировать отдельно.
+
+<!-- fields -->
+
+- BigAuto – `id` (PK)
+- ForeignKey → quizzes.Question – `question`
+- File(100) – `file`
+- Char(200) – `description`
+- PositiveInteger – `order`
+
+<!-- /fields -->
+
+### quizzes.TestCase
+
+Входные данные и ожидаемый вывод для проверки программы. Одну программу могут проверять на нескольких наборах данных.
+
+<!-- fields -->
+
+- BigAuto – `id` (PK)
+- ForeignKey → quizzes.Question – `question`
+- Text – `input_data`, `output_data`
+
+<!-- /fields -->
+
+### quizzes.Choice
+
+Один вариант ответа на вопрос с выбором. Признак правильности относится к конкретному варианту.
+
+<!-- fields -->
+
+- BigAuto – `id` (PK)
+- ForeignKey → quizzes.Question – `question`
+- Char(200) – `text`
+- Boolean – `is_correct`
+
+<!-- /fields -->
+
+## Попытки и оценивание
+
+### quizzes.ClassworkAttempt
+
+Текущее состояние самостоятельной работы. Хранит личный набор задач, срок сдачи, черновики, события и баллы за самопроверки. После сдачи `result` связывает попытку с итогом. См. [правила итогового зачёта](../adr/0001-final-assessment-credit.md).
+
+<!-- fields -->
+
+- BigAuto – `id` (PK)
+- ForeignKey → auth.User – `user`
+- ForeignKey → quizzes.Quiz – `quiz`
+- DateTime – `started_at`, `deadline`, `finished_at` (NULL), `frozen_at` (NULL)
+- JSON – `questions`, `answers`, `languages`, `events`
+- PositiveSmallInteger – `self_check_points`, `grade` (NULL)
+- OneToOne → quizzes.UserResult – `result` (UNIQUE, NULL)
+- UNIQUE `(user, quiz)`
+
+<!-- /fields -->
+
+### quizzes.UserResult
+
+Итог одной попытки пройти работу. Хранит суммарный балл и длительность. Ответы по отдельным задачам находятся в `UserAnswer`.
+
+<!-- fields -->
+
+- BigAuto – `id` (PK)
+- ForeignKey → auth.User – `user`
+- ForeignKey → quizzes.Quiz – `quiz`
+- Integer – `score`
+- DateTime – `date_completed`
+- Duration – `duration` (NULL)
+
+<!-- /fields -->
+
+### quizzes.UserAnswer
+
+Ответ на конкретный вопрос в составе результата. Автоматический балл отделён от `teacher_points`. Для работы с листком NULL означает, что учитель ещё не проверил решение, а ноль означает проверку без дополнительных баллов.
+
+<!-- fields -->
+
+- BigAuto – `id` (PK)
+- ForeignKey → quizzes.UserResult – `user_result`
+- ForeignKey → quizzes.Question – `question`
+- ForeignKey → quizzes.Choice – `selected_choice` (NULL)
+- Char(500) – `text_answer` (NULL)
+- Text – `code_answer` (NULL), `error_log` (NULL)
+- Boolean – `is_correct`
+- PositiveSmallInteger – `score` (NULL), `teacher_points` (NULL)
+- ForeignKey → quizzes.CodeSubmission – `submission` (NULL)
+
+<!-- /fields -->
+
+### quizzes.CodeSubmission
+
+Отправка программы на проверку. Содержит код, язык, состояние задачи Celery, результат и измеренные затраты ресурсов. Пробный запуск с собственным вводом проходит через `run_code_task` без такой записи.
+
+<!-- fields -->
+
+- BigAuto – `id` (PK)
+- ForeignKey → auth.User – `user`
+- ForeignKey → quizzes.Question – `question`
+- ForeignKey → quizzes.Quiz – `quiz`
+- Text – `code`, `answer` (NULL), `error_log` (NULL)
+- Char(10) – `language`
+- Char(20) – `status`
+- Boolean – `is_correct` (NULL)
+- PositiveSmallInteger – `score` (NULL)
+- Char(255) – `celery_task_id` (NULL)
+- DateTime – `created_at`, `completed_at` (NULL)
+- Float – `cpu_time_ms` (NULL)
+- Integer – `memory_kb` (NULL)
+
+<!-- /fields -->
+
+## Тренажёр ЕГЭ
+
+### quizzes.ExamTaskProgress
+
+Накопленные результаты ученика по вопросу в конкретном тесте. Отдельно учитываются время решения, попытки и лучшие показатели исполнения программы.
+
+<!-- fields -->
+
+- BigAuto – `id` (PK)
+- ForeignKey → auth.User – `user`
+- ForeignKey → quizzes.Quiz – `quiz`
+- ForeignKey → quizzes.Question – `question`
+- PositiveInteger – `time_spent_seconds`, `attempts_to_solve`
+- Boolean – `is_solved`
+- PositiveSmallInteger – `score` (NULL)
+- DateTime – `first_solved_at` (NULL)
+- Float – `best_cpu_time_ms` (NULL)
+- Text – `best_cpu_code`, `best_memory_code`
+- Integer – `best_memory_kb` (NULL)
+- UNIQUE `(user, quiz, question)`
+
+<!-- /fields -->
+
+### quizzes.PracticeSession
+
+Сеанс тренажёра. Вид и режим определяют сценарий занятия. Ссылка `check_quiz` связывает сеанс с назначенным срезом.
+
+<!-- fields -->
+
+- BigAuto – `id` (PK)
+- ForeignKey → auth.User – `user`
+- Char(10) – `kind`, `mode`
+- PositiveSmallInteger – `ege_number` (NULL), `difficulty` (NULL)
+- ForeignKey → quizzes.Quiz – `check_quiz` (NULL)
+- DateTime – `created_at`, `finished_at` (NULL)
+- PositiveInteger – `frozen_seconds`
+
+<!-- /fields -->
+
+### quizzes.PracticeItem
+
+Одна задача внутри сеанса. Хранит ответ, попытки, потраченное время и признаки отказа или переноса. Один вопрос нельзя включить в сеанс дважды.
+
+<!-- fields -->
+
+- BigAuto – `id` (PK)
+- ForeignKey → quizzes.PracticeSession – `session`
+- ForeignKey → quizzes.Question – `question`
+- PositiveSmallInteger – `order`, `score` (NULL), `attempts`
+- Char(500) – `text_answer`
+- ForeignKey → quizzes.CodeSubmission – `submission` (NULL)
+- Boolean – `is_correct` (NULL), `gave_up`, `carried`
+- PositiveInteger – `seconds`
+- DateTime – `answered_at` (NULL)
+- UNIQUE `(session, question)`
+
+<!-- /fields -->
+
+### quizzes.EgePlan
+
+Выбранные цели, срок подготовки и исходный график. Выполнение плана и отставание рассчитывает `quizzes/ege_plan.py` по решениям ученика.
+
+<!-- fields -->
+
+- BigAuto – `id` (PK)
+- OneToOne → auth.User – `user` (UNIQUE)
+- Date – `deadline`, `started`
+- PositiveSmallInteger – `per_task`
+- Char(10) – `preset`
+- JSON – `order`, `baseline`
+- DateTime – `created_at`, `updated_at`
+
+<!-- /fields -->
+
+## Разборы и подсказки
+
+### quizzes.SharedSolution
+
+Разбор задачи, опубликованный учеником. Поля с префиксом `draft_` позволяют проверять новую редакцию отдельно от уже опубликованного материала.
+
+<!-- fields -->
+
+- BigAuto – `id` (PK)
+- ForeignKey → auth.User – `user`
+- ForeignKey → quizzes.Question – `question`
+- Char(5) – `name_visibility`
+- Text – `comment`, `draft_comment`, `review_note`
+- File(100) – `file` (NULL), `image` (NULL), `draft_file` (NULL), `draft_image` (NULL)
+- Boolean – `hidden`, `notes_hidden`
+- Char(10) – `review_status`
+- DateTime – `submitted_at` (NULL), `created_at`
+- `unique_shared_solution` – `UNIQUE (user, question)`
+
+<!-- /fields -->
+
+### quizzes.SolutionLike
+
+Отметка ученика у чужого решения. Повторная отметка той же пары пользователя и решения исключена.
+
+<!-- fields -->
+
+- BigAuto – `id` (PK)
+- ForeignKey → auth.User – `user`
+- ForeignKey → quizzes.SharedSolution – `solution`
+- DateTime – `created_at`
+- `unique_solution_like_v2` – `UNIQUE (user, solution)`
+
+<!-- /fields -->
+
+### quizzes.HintChoice
+
+Решение ученика воспользоваться подсказкой. Время предложения и время принятия решения фиксируются отдельно.
+
+<!-- fields -->
+
+- BigAuto – `id` (PK)
+- ForeignKey → auth.User – `user`
+- ForeignKey → quizzes.Question – `question`
+- Boolean – `accepted`
+- DateTime – `offered_at`, `decided_at`
+- `unique_hint_choice` – `UNIQUE (user, question)`
+
+<!-- /fields -->
+
+## Блоки и статьи
+
+### textbook.Section
+
+Блок учебника с общим сроком прохождения, шкалой оценок и ссылкой на практикум. Практикум блока и самостоятельные работы задаются разными связями с `quizzes.Quiz`.
+
+<!-- fields -->
+
+- BigAuto – `id` (PK)
+- Char(200) – `title`
+- Slug(100) – `slug` (UNIQUE)
+- Text – `description`
+- File(100) – `thumbnail` (NULL)
+- PositiveInteger – `order`, `grade_5_from` (NULL), `grade_4_from` (NULL), `grade_3_from` (NULL)
+- Boolean – `is_published`, `hints_open`
+- ForeignKey → quizzes.Quiz – `practicum_quiz` (NULL)
+- DateTime – `deadline` (NULL)
+
+<!-- /fields -->
+
+### textbook.SectionExtension
+
+Личное продление срока по блоку. Для отображения действующего срока используйте `personal_deadlines` из `textbook/services.py`, где также учитываются настройки класса.
+
+<!-- fields -->
+
+- BigAuto – `id` (PK)
+- ForeignKey → auth.User – `user`
+- ForeignKey → textbook.Section – `section`
+- DateTime – `deadline`, `created_at`
+- Char(200) – `reason`
+- `unique_section_extension` – `UNIQUE (user, section)`
+
+<!-- /fields -->
+
+### textbook.EgeTask
+
+Номер задания ЕГЭ в каталоге теории и тренажёра. Определяет доступность работы в классе и размер выборки для экзамена. У задач банка номер записан в `quizzes.Question.ege_number` без внешнего ключа.
+
+<!-- fields -->
+
+- BigAuto – `id` (PK)
+- PositiveSmallInteger – `number` (UNIQUE), `exam_size` (NULL)
+- Char(200) – `title`
+- Char(300) – `short_description`
+- PositiveInteger – `order`
+- Boolean – `classroom_enabled`, `covered`, `next_lesson`
+
+<!-- /fields -->
+
+### textbook.Article
+
+Статья учебника, теории ЕГЭ или спецкурса. Направление хранится в `track`, а привязку задаёт одна из ссылок на блок, номер ЕГЭ или задачу спецкурса.
+
+<!-- fields -->
+
+- BigAuto – `id` (PK)
+- Char(10) – `track`
+- ForeignKey → textbook.Section – `section` (NULL)
+- ForeignKey → textbook.EgeTask – `ege_task` (NULL)
+- ForeignKey → spetskurs.CourseTask – `course_task` (NULL)
+- Slug(120) – `slug` (UNIQUE)
+- Char(200) – `title`
+- Text – `description`
+- File(100) – `thumbnail` (NULL)
+- PositiveInteger – `order`
+- Boolean – `is_published`
+- DateTime – `created_at`, `updated_at`
+
+<!-- /fields -->
+
+### textbook.ArticleBlock
+
+Фрагмент статьи с заданным порядком и правилами показа. Тип определяет, какие данные использует шаблон, например текст, изображение или параметры интерактивного виджета.
+
+<!-- fields -->
+
+- BigAuto – `id` (PK)
+- ForeignKey → textbook.Article – `article`
+- Char(20) – `block_type`, `code_language`
+- Char(200) – `title`, `video_url`
+- Text – `content`
+- File(100) – `image` (NULL)
+- Char(50) – `widget_key`
+- JSON – `widget_config` (NULL)
+- PositiveInteger – `order`
+- Char(10) – `visibility`
+
+<!-- /fields -->
+
+### textbook.ArticleQuiz
+
+Связь статьи с тестом самопроверки. Позволяет задать подпись и место теста в списке на странице.
+
+<!-- fields -->
+
+- BigAuto – `id` (PK)
+- ForeignKey → textbook.Article – `article`
+- ForeignKey → quizzes.Quiz – `quiz`
+- Char(100) – `label`
+- PositiveInteger – `order`
+- `unique_article_quiz` – `UNIQUE (article, quiz)`
+
+<!-- /fields -->
+
+## Чтение и обратная связь
+
+### textbook.ArticleProgress
+
+Состояние чтения статьи для ученика. Отдельно фиксируются первое открытие, прочтение, освоение и суммарное время.
+
+<!-- fields -->
+
+- BigAuto – `id` (PK)
+- ForeignKey → auth.User – `user`
+- ForeignKey → textbook.Article – `article`
+- Char(20) – `status`
+- PositiveInteger – `time_spent_seconds`
+- DateTime – `first_opened_at`, `read_at` (NULL), `mastered_at` (NULL), `updated_at`
+- `unique_user_article_progress` – `UNIQUE (user, article)`
+
+<!-- /fields -->
+
+### textbook.ArticleRating
+
+Оценка статьи от 1 до 5 с комментарием. Для каждой пары ученика и статьи хранится одна оценка, которую можно обновить.
+
+<!-- fields -->
+
+- BigAuto – `id` (PK)
+- ForeignKey → auth.User – `user`
+- ForeignKey → textbook.Article – `article`
+- PositiveSmallInteger – `stars`
+- Text(2000) – `comment`
+- DateTime – `updated_at`
+- `unique_user_article_rating` – `UNIQUE (user, article)`
+- `article_rating_stars_1_5` – `CHECK (AND: ('stars__gte', 1), ('stars__lte', 5))`
+
+<!-- /fields -->
+
+### textbook.Suggestion
+
+Предложение исправить блок статьи. Снимок `original` сохраняет исходный текст даже после изменения блока. Принятую правку учитель переносит в команду наполнения статьи.
+
+<!-- fields -->
+
+- BigAuto – `id` (PK)
+- ForeignKey → auth.User – `user`
+- ForeignKey → textbook.Article – `article`
+- ForeignKey → textbook.ArticleBlock – `block` (NULL)
+- Text(20000) – `original`, `proposed`
+- Text(2000) – `comment`, `reply`
+- File(100) – `image` (NULL)
+- Char(10) – `status`
+- DateTime – `created_at`
+
+<!-- /fields -->
+
+## Спецкурс
+
+### spetskurs.CourseTask
+
+Задача курса численного моделирования. Путь `html_path` задаётся относительно статики, размеры кадра управляют показом симуляции. Разбор связан с задачей через `textbook.Article`.
+
+<!-- fields -->
+
+- BigAuto – `id` (PK)
+- Slug(100) – `slug` (UNIQUE)
+- Char(200) – `title`, `code_url`
+- PositiveSmallInteger – `number` (NULL), `frame_width`, `frame_height`, `semester`
+- Text – `description`
+- File(100) – `thumbnail` (NULL)
+- Char(300) – `html_path`
+- PositiveInteger – `order`
+- Boolean – `is_published`
+
+<!-- /fields -->
+
+### spetskurs.ProjectTopic
+
+Тема проекта с описанием явления, этапами исследования и ожидаемым результатом. Заметки учителя хранятся отдельно от текста для ученика.
+
+<!-- fields -->
+
+- BigAuto – `id` (PK)
+- Slug(100) – `slug` (UNIQUE)
+- PositiveSmallInteger – `number`, `difficulty`
+- Char(200) – `title`
+- Char(20) – `group`
+- Char(300) – `teaser`
+- Text – `phenomenon`, `where`, `research`, `result`, `steps`, `teacher_notes`
+- Boolean – `is_published`
+
+<!-- /fields -->
+
+### spetskurs.ProjectImage
+
+Иллюстрация темы проекта. Вместе с файлом сохраняются подпись, автор, лицензия и ссылка на источник.
+
+<!-- fields -->
+
+- BigAuto – `id` (PK)
+- ForeignKey → spetskurs.ProjectTopic – `topic`
+- File(100) – `image`
+- Char(300) – `caption`
+- Char(200) – `author`, `source_url`
+- Char(60) – `license`
+- PositiveSmallInteger – `order`
+
+<!-- /fields -->
+
+## «Своя игра»
+
+### games.Category
+
+Тема с вопросами. Хранит автора, решение модератора и комментарий к этому решению.
+
+<!-- fields -->
+
+- BigAuto – `id` (PK)
+- Char(200) – `title`
+- Text – `description`, `moderator_comment`
+- ForeignKey → auth.User – `created_by` (NULL)
+- Char(20) – `status`
+- DateTime – `created_at`, `updated_at`
+
+<!-- /fields -->
+
+### games.Question
+
+Игровой вопрос с ценой, ответом, типом клетки и заметкой ведущего. У него нет связи с одноимённой моделью в `quizzes`.
+
+<!-- fields -->
+
+- BigAuto – `id` (PK)
+- ForeignKey → games.Category – `category`
+- Text – `text`, `answer`, `code`
+- Char(200) – `host_note`
+- Char(7) – `kind`
+- Integer – `points`
+- PositiveInteger – `order`
+
+<!-- /fields -->
+
+### games.QuestionMedia
+
+Вложение игрового вопроса. Признак `is_answer` определяет, относится ли материал к ответу.
+
+<!-- fields -->
+
+- BigAuto – `id` (PK)
+- ForeignKey → games.Question – `question`
+- Char(10) – `media_type`
+- File(100) – `file`
+- PositiveInteger – `order`
+- Boolean – `is_answer`
+
+<!-- /fields -->
+
+### games.GamePack
+
+Набор тем для игры. Порядок и распределение по раундам задаёт промежуточная модель `GamePackCategory`.
+
+<!-- fields -->
+
+- BigAuto – `id` (PK)
+- Char(200) – `title`
+- Text – `description`
+- ForeignKey → auth.User – `created_by` (NULL)
+- Boolean – `is_public`, `classroom`
+- DateTime – `created_at`, `updated_at`
+- ManyToMany → games.Category – `categories` через `games.GamePackCategory`
+
+<!-- /fields -->
+
+### games.GamePackCategory
+
+Включение темы в пакет с указанием раунда и позиции. Одну тему нельзя повторить в том же пакете даже в другом раунде.
+
+<!-- fields -->
+
+- BigAuto – `id` (PK)
+- ForeignKey → games.GamePack – `game_pack`
+- ForeignKey → games.Category – `category`
+- PositiveInteger – `order`
+- PositiveSmallInteger – `round_number`
+- UNIQUE `(game_pack, category)`
+
+<!-- /fields -->
+
+### games.GameSession
+
+Отдельная партия на основе пакета. Состояние игрового поля и участники хранятся в JSON. При архивировании раздела записи остаются в базе.
+
+<!-- fields -->
+
+- BigAuto – `id` (PK)
+- ForeignKey → games.GamePack – `game_pack`
+- ForeignKey → auth.User – `created_by` (NULL)
+- JSON – `board_state`, `players`
+- Boolean – `is_active`
+- UUID(32) – `room` (UNIQUE, NULL)
+- DateTime – `created_at`, `updated_at`
+
+<!-- /fields -->
+
+## Обновление справочника {#update}
+
+После изменения моделей запустите из корня проекта:
+
+```bash
+python -m scripts.check_database_docs
 ```
 
-### StudentGroup
+Команда сверяет состав моделей, поля, типы, длины, первичные ключи, допустимость NULL, уникальность, ограничения Meta и связи с реестром Django. Для новой модели добавьте в подходящий раздел заголовок третьего уровня вида `### accounts.Profile`, пояснение и два маркера на отдельных строках: `<!-- fields -->` и `<!-- /fields -->`. При переименовании или удалении модели поправьте её карточку вручную.
 
-Учебный класс. Используется для группового назначения тестов через `QuizAssignment`,
-для таблицы класса `/ege/class/` и для страницы выпускников `/alumni/`.
-
-| Поле | Тип | Описание |
-|------|-----|----------|
-| `name` | CharField(50) | Название группы (напр. "10А") |
-| `graduation_year` | PositiveSmallIntegerField | Год выпуска, nullable. Заполнено – класс уходит в архив выпускников и пропадает из активных списков |
-| `graduation_photo` | ImageField | Общее фото класса, `alumni/`, blank |
-| `graduation_note` | TextField | Слово учителя о классе, blank |
-
-**Свойство:** `is_archived` – проставлен `graduation_year`. Отдельного флага архива нет:
-выпускаются классами целиком, а год сразу даёт и заголовок, и группировку на `/alumni/`.
-
-### Profile
-
-Расширение стандартного `User`. Создаётся автоматически при регистрации.
-
-| Поле | Тип | Описание |
-|------|-----|----------|
-| `user` | OneToOneField(User) | Связь с пользователем, CASCADE, related_name=`profile` |
-| `group` | ForeignKey(StudentGroup) | Класс ученика, SET_NULL, nullable, related_name=`students` |
-| `is_ege` | BooleanField | Сдаёт ЕГЭ, default=False |
-| `avatar` | ImageField | Аватар, `avatars/`, blank |
-| `alumni_place` | CharField(200) | Вуз выпускника, blank |
-| `alumni_about` | TextField | О себе, blank |
-| `solution_name_visibility` | CharField(5) | Кто видит имя под решениями: `anon` (по умолчанию), `class`, `all` |
-
-**Свойство:** `is_alumni` – у ученика есть класс с проставленным годом выпуска.
-Карточку выпускника заполняет сам ученик; имя и аватар на `/alumni/` показываются
-у всех учеников класса с годом выпуска независимо от этих полей.
-
----
-
-## pages – Страница «Обо мне»
-
-```mermaid
-classDiagram
-    class AuthorProfile {
-        +int id
-        +str full_name
-        +str role
-        +text bio
-        +text research_interests
-        +ImageField portrait
-        +str email
-        +url telegram_url
-        +url vk_url
-        +bool is_active
-        +__str__() str
-    }
-
-    class AuthorPhoto {
-        +int id
-        +ImageField image
-        +str caption
-        +str alt_text
-        +int order
-        +bool is_visible
-    }
-
-    class AuthorVideo {
-        +int id
-        +str title
-        +text description
-        +FileField video_file
-        +ImageField poster
-        +int order
-        +bool is_visible
-    }
-
-    class AuthorEvent {
-        +int id
-        +str event_type
-        +int year
-        +bool is_current
-        +int month
-        +str title
-        +str subtitle
-        +text description
-        +url doi_or_url
-        +int order
-        +bool is_visible
-    }
+```bash
+python -m scripts.check_database_docs --write
+python manage.py test config.test_database_docs
 ```
 
-### AuthorProfile
-
-Профиль автора для страницы `/about/`. Отдельных связей нет.
-
-| Поле | Тип | Описание |
-|------|-----|----------|
-| `full_name` | CharField(200) | Полное имя |
-| `role` | CharField(300) | Должность / аффилиация |
-| `bio` | TextField | О себе, blank |
-| `research_interests` | TextField | Научные интересы, blank |
-| `portrait` | ImageField | Портрет (hero), `about/portrait/`, nullable |
-| `email` | EmailField | Email, blank |
-| `telegram_url` | URLField | Ссылка Telegram, blank |
-| `vk_url` | URLField | Ссылка ВКонтакте, blank |
-| `is_active` | BooleanField | Активен, default=True |
-
-### AuthorPhoto
-
-Фотография автора в галерее «Обо мне».
-
-| Поле | Тип | Описание |
-|------|-----|----------|
-| `image` | ImageField | Фото, `about/photos/` |
-| `caption` | CharField(200) | Подпись, blank |
-| `alt_text` | CharField(200) | Alt-текст, blank |
-| `order` | PositiveSmallIntegerField | Порядок, default=0 |
-| `is_visible` | BooleanField | Отображать, default=True |
-
-**Meta:** `ordering = ['order']`
-
-### AuthorVideo
-
-Видео автора. Грузится файлом, не ссылкой.
-
-| Поле | Тип | Описание |
-|------|-----|----------|
-| `title` | CharField(200) | Название |
-| `description` | TextField | Описание, blank |
-| `video_file` | FileField | Видеофайл (MP4), `about/videos/` |
-| `poster` | ImageField | Постер (превью), `about/video_posters/`, nullable |
-| `order` | PositiveSmallIntegerField | Порядок, default=0 |
-| `is_visible` | BooleanField | Отображать, default=True |
-
-**Meta:** `ordering = ['order']`
-
-### AuthorEvent
-
-Событие или публикация в хронологии «Обо мне».
-
-| Поле | Тип | Описание |
-|------|-----|----------|
-| `event_type` | CharField(20) | `education`, `publication`, `conference`, `award` |
-| `year` | PositiveSmallIntegerField | Год |
-| `is_current` | BooleanField | Показывать «настоящее время» вместо конечного года, default=False |
-| `month` | PositiveSmallIntegerField | Месяц (1–12), nullable |
-| `title` | CharField(300) | Заголовок |
-| `subtitle` | CharField(300) | Подзаголовок, blank |
-| `description` | TextField | Описание, blank |
-| `doi_or_url` | URLField | DOI / ссылка, blank |
-| `order` | PositiveSmallIntegerField | Порядок, default=0 |
-| `is_visible` | BooleanField | Отображать, default=True |
-
-**Meta:** `ordering = ['-year', 'order']`
-
----
-
-## quizzes – Тесты и тренажёр ЕГЭ
-
-Основной домен приложения – **16 моделей**.
-
-```mermaid
-classDiagram
-    class Quiz {
-        +int id
-        +str title
-        +str quiz_type "standard|exam|bank"
-        +str exam_mode "exam|practice"
-        +bool is_public
-        +bool is_self_check
-        +slug slug
-        +int max_attempts
-        +datetime start_date
-        +datetime end_date
-    }
-
-    class Question {
-        +int id
-        +Quiz quiz [FK]
-        +str title
-        +str question_type
-        +str correct_text_answer
-        +int ege_number
-        +str topic
-        +int points
-        +int difficulty
-        +float solve_rate
-        +str external_id
-        +url source_url
-        +str group_id
-        +int group_order
-        +bool classroom_only
-        +bool exam_only
-        +json alternative_answers
-        +text hint
-        +effective_difficulty() int
-        +check_text_answer(str) bool
-        +get_body() str
-    }
-
-    class PracticeSession {
-        +int id
-        +User user [FK]
-        +str kind "topic|mistakes|mixed|classroom|retry"
-        +str mode "study|exam"
-        +int ege_number
-        +int difficulty
-        +datetime created_at
-        +datetime finished_at
-        +deadline() datetime
-        +is_expired() bool
-    }
-
-    class PracticeItem {
-        +int id
-        +PracticeSession session [FK]
-        +Question question [FK]
-        +CodeSubmission submission [FK]
-        +int order
-        +str text_answer
-        +bool is_correct
-        +int score
-        +int attempts
-        +bool gave_up
-        +bool carried
-        +int seconds
-        +datetime answered_at
-        +is_locked() bool
-    }
-
-    class HintChoice {
-        +int id
-        +User user [FK]
-        +Question question [FK]
-        +bool accepted
-        +datetime offered_at
-        +datetime decided_at
-    }
-
-    class Choice {
-        +int id
-        +Question question [FK]
-        +str text
-        +bool is_correct
-    }
-
-    class TestCase {
-        +int id
-        +Question question [FK]
-        +text input_data
-        +text output_data
-    }
-
-    Quiz "1" -- "*" Question
-    Question "1" -- "*" Choice
-    Question "1" -- "*" TestCase
-    Question "1" -- "*" HintChoice
-```
-
-### Quiz
-
-Тест/экзамен с контролем доступа по времени. Одной моделью живут три вещи:
-обычный тест (`standard`), вариант ЕГЭ (`exam`) и тематическая подборка задач
-`bank`, импортированная с kompege. Банк целиком никто не решает – из него
-сессии тренировки берут задачи по `ege_number`; в списке вариантов он не
-появляется, там фильтр `quiz_type='exam'`.
-
-| Поле | Тип | Описание |
-|------|-----|----------|
-| `title` | CharField(200) | Название теста |
-| `description` | TextField | Описание, blank |
-| `max_attempts` | PositiveIntegerField | Лимит попыток, default=3 (0 – безлимитно) |
-| `quiz_type` | CharField(10) | `standard`, `exam` (ЕГЭ) или `bank` (банк задач ЕГЭ) |
-| `exam_mode` | CharField(10) | `exam` или `practice`, default=`practice`, blank |
-| `is_public` | BooleanField | Публичный доступ, default=False |
-| `is_self_check` | BooleanField | Тест-самопроверка статьи учебника: доступен через статью, скрыт из общего списка тестов, default=False |
-| `slug` | SlugField(100) | Slug для медиа-путей, unique, nullable |
-| `start_date` | DateTimeField | Начало доступа, nullable |
-| `end_date` | DateTimeField | Конец доступа, nullable |
-
-### Question
-
-Вопрос с тремя типами: выбор, текст, код. Для ЕГЭ несёт и разметку банка:
-номер задания, связки, пулы и подсказку.
-
-| Поле | Тип | Описание |
-|------|-----|----------|
-| `quiz` | ForeignKey(Quiz) | Тест, CASCADE |
-| `title` | CharField(200) | Заголовок вопроса, blank. Пусто – берётся первая строка текста |
-| `text` | TextField | Текст вопроса |
-| `question_type` | CharField(10) | `choice`, `text`, `code` |
-| `correct_text_answer` | CharField(200) | Правильный ответ для text-типа, nullable |
-| `ege_number` | PositiveIntegerField | Номер задания ЕГЭ, nullable |
-| `topic` | CharField(200) | Тема вопроса, blank |
-| `points` | PositiveIntegerField | Баллы, default=1 |
-| `difficulty` | PositiveSmallIntegerField | Сложность из импорта: 1 базовая, 2 повышенная, 3 высокая. Default=1 |
-| `solve_rate` | FloatField | Доля верных первых попыток, nullable. Пересчитывается автоматически, когда попыток достаточно |
-| `external_id` | CharField(64) | ID задачи на kompege.ru, blank, db_index. По нему `load_ege` обновляет задачу вместо создания дубля |
-| `source_url` | URLField | Ссылка на оригинал, blank |
-| `group_id` | CharField(64) | Связка задач, blank, db_index. Задачи с одинаковым значением выдаются только вместе и в одном порядке (задания 19–21) |
-| `group_order` | PositiveSmallIntegerField | Порядок внутри связки, default=0 |
-| `classroom_only` | BooleanField | Только для работы в классе, default=False, db_index. В обычные тренировки и экзамен не попадает |
-| `exam_only` | BooleanField | Только для экзамена, default=False, db_index. Резерв: экзамен проверяет знание темы, а не память о прорешанных задачах |
-| `alternative_answers` | JSONField | Список альтернативных правильных ответов, nullable |
-| `hint` | TextField | Подсказка в Markdown, blank. Открывается после трёх неудачных попыток, за три дня до дедлайна блока или рубильником `Section.hints_open` |
-
-**Properties / методы:**
-- `effective_difficulty()` – сложность с поправкой на факт: пока `solve_rate` пуст, верим разметке импорта, дальше – доле решивших с первого раза. Пороги `SOLVE_RATE_EASY = 0.7` и `SOLVE_RATE_MEDIUM = 0.4` живут в модели, потому что те же числа нужны SQL-выражению в `ege_practice.effective_difficulty_expr()`
-- `get_title()` – `title` или первая строка `text`
-- `get_body()` – тело вопроса без строки-заголовка, когда `title` пуст
-- `check_text_answer(answer)` – сравнение через `normalize_text_answer()` с учётом `alternative_answers`
-
-**Indexes:** `[ege_number, difficulty]` – основной запрос отбора задач для сессии.
-
-!!! tip "Нормализация текстовых ответов"
-    Функция `normalize_text_answer()` приводит ответ к нижнему регистру, убирает пробелы и ведущие нули – для корректного сравнения при проверке.
-
-### QuizAssignment
-
-Назначение теста группе или конкретному пользователю.
-
-| Поле | Тип | Описание |
-|------|-----|----------|
-| `quiz` | ForeignKey(Quiz) | Тест, CASCADE, related_name=`assignments` |
-| `group` | ForeignKey(StudentGroup) | Группа, CASCADE, nullable, related_name=`quiz_assignments` |
-| `user` | ForeignKey(User) | Пользователь, CASCADE, nullable, related_name=`quiz_assignments` |
-| `start_date` | DateTimeField | Начало доступа, nullable |
-| `end_date` | DateTimeField | Конец доступа, nullable |
-| `max_attempts` | PositiveIntegerField | Переопределяет `Quiz.max_attempts`, nullable |
-
-!!! info "Логика назначения"
-    Назначение может быть **групповым** (`group` заполнено) или **индивидуальным** (`user` заполнено). Поля `start_date`, `end_date` и `max_attempts` переопределяют аналогичные поля `Quiz` для данного назначения.
-
-### QuestionImage / QuestionFile
-
-Медиа-вложения к вопросу. Обе сортируются `['order', 'id']`.
-
-| Модель | Поля | Upload path |
-|--------|------|-------------|
-| **QuestionImage** | question (CASCADE, `images`), image, alt_text, order | `question_files/<slug>/` |
-| **QuestionFile** | question (CASCADE, `files`), file, description, order | `question_files/<slug>/` |
-
-Обе используют EGE-aware upload paths: если у quiz есть slug, файлы группируются
-в `question_files/<slug>/`. `QuestionFile.get_filename()` отдаёт имя файла без пути.
-
-### Choice
-
-Вариант ответа для `question_type = 'choice'`.
-
-| Поле | Тип | Описание |
-|------|-----|----------|
-| `question` | ForeignKey(Question) | Вопрос, CASCADE, related_name=`choices` |
-| `text` | CharField(200) | Текст варианта |
-| `is_correct` | BooleanField | Правильный ли вариант, default=False |
-
-**Meta:** `ordering = ['id']` – порядок вариантов равен порядку создания, иначе
-Postgres после пересоздания вопросов сидами отдавал бы их по-новому.
-
-### TestCase
-
-Тест-кейс для `question_type = 'code'`. Используется при автоматической проверке кода.
-
-| Поле | Тип | Описание |
-|------|-----|----------|
-| `question` | ForeignKey(Question) | Вопрос, CASCADE, related_name=`test_cases` |
-| `input_data` | TextField | Входные данные (stdin), blank |
-| `output_data` | TextField | Ожидаемый вывод (stdout) |
-
-### UserResult
-
-Результат прохождения теста пользователем.
-
-| Поле | Тип | Описание |
-|------|-----|----------|
-| `user` | ForeignKey(User) | Пользователь, CASCADE |
-| `quiz` | ForeignKey(Quiz) | Тест, CASCADE |
-| `score` | IntegerField | Набранные баллы |
-| `date_completed` | DateTimeField | auto_now_add |
-| `duration` | DurationField | Время прохождения, nullable |
-
-**Indexes:** `(user, quiz)`, `(quiz, date_completed)`
-
-### UserAnswer
-
-Ответ на конкретный вопрос.
-
-| Поле | Тип | Описание |
-|------|-----|----------|
-| `user_result` | ForeignKey(UserResult) | Результат, CASCADE, related_name=`answers` |
-| `question` | ForeignKey(Question) | Вопрос, CASCADE |
-| `selected_choice` | ForeignKey(Choice) | Выбранный вариант, CASCADE, nullable |
-| `text_answer` | CharField(500) | Текстовый ответ, nullable. У задачи с кодом варианта – ответ из поля, по которому она и оценена |
-| `code_answer` | TextField | Код ответа (снимка), nullable |
-| `error_log` | TextField | Лог ошибки, nullable |
-| `is_correct` | BooleanField | Правильный ли ответ, default=False |
-| `score` | PositiveSmallIntegerField | Частичный балл (задания 26 и 27), nullable |
-| `submission` | ForeignKey(CodeSubmission) | Связь с посылкой, SET_NULL, nullable |
-
-**Indexes:** `[user_result, is_correct]`, `[question, is_correct]`
-
-### CodeSubmission
-
-Посылка кода на проверку через Celery + Docker.
-
-| Поле | Тип | Описание |
-|------|-----|----------|
-| `user` | ForeignKey(User) | Автор, CASCADE |
-| `question` | ForeignKey(Question) | Вопрос, CASCADE |
-| `quiz` | ForeignKey(Quiz) | Тест, CASCADE |
-| `code` | TextField | Исходный код |
-| `language` | CharField(10) | `python` (по умолчанию) или `cpp` |
-| `answer` | TextField | Ответ ученика, nullable. Заполнен только у снимков тренажёра ЕГЭ; `None` – отправка проверена выводом на тестах (практикум учебника) |
-| `status` | CharField | `pending` → `running` → `success`/`failed`/`error` |
-| `is_correct` | BooleanField | Все тесты пройдены, nullable. У снимка – ответ верный **и** программа отработала без ошибки |
-| `score` | PositiveSmallIntegerField | Частичный балл (задания 26 и 27), nullable |
-| `error_log` | TextField | Лог ошибок, blank |
-| `celery_task_id` | CharField | ID задачи Celery, blank |
-| `created_at` | DateTimeField | auto_now_add |
-| `completed_at` | DateTimeField | Время завершения, nullable |
-| `cpu_time_ms` | FloatField | Время CPU в мс, nullable |
-| `memory_kb` | IntegerField | Использование памяти в КБ, nullable |
-
-**Снимок тренажёра ЕГЭ.** `tasks.create_snapshot` создаёт отправку с непустым
-`answer`: задачу там оценивает ответ, а прогон в песочнице нужен ради времени,
-памяти и ответа «программа отработала без ошибки». Вывод с эталоном **не**
-сравнивается, `score` у снимка всегда пуст – балл живёт в `PracticeItem`,
-`UserAnswer` и `ExamTaskProgress`. Исход задачи снимок не меняет:
-`update_user_answer_from_submission` и `update_practice_item_from_submission`
-для него сразу выходят, `update_exam_progress_from_submission` берёт только
-рекорды. Снимки питают «Решения других», «Похожие решения» и
-`best_code_metrics`. Пустой код снимка не даёт – ответ без кода законен.
-
-### ExamTaskProgress
-
-Прогресс ученика по задаче EGE-тренажёра. Хранит метрики производительности.
-
-| Поле | Тип | Описание |
-|------|-----|----------|
-| `user` | ForeignKey(User) | Ученик, CASCADE |
-| `quiz` | ForeignKey(Quiz) | EGE-тест, CASCADE |
-| `question` | ForeignKey(Question) | Задача, CASCADE |
-| `time_spent_seconds` | PositiveIntegerField | Общее время, default=0 |
-| `attempts_to_solve` | PositiveIntegerField | Количество попыток, default=0 |
-| `is_solved` | BooleanField | Решена ли задача, default=False |
-| `score` | PositiveSmallIntegerField | Частичный балл (задания 26 и 27), nullable |
-| `first_solved_at` | DateTimeField | Первое решение, nullable |
-| `best_cpu_time_ms` | FloatField | Лучшее время CPU, nullable |
-| `best_cpu_code` | TextField | Код лучшего по CPU, blank |
-| `best_memory_kb` | IntegerField | Лучшее использование памяти, nullable |
-| `best_memory_code` | TextField | Код лучшего по памяти, blank |
-
-**Constraint:** `unique_together = [user, quiz, question]`
-
-### PracticeSession
-
-Сессия тренировки ЕГЭ – короткая пачка задач, отобранная под одну цель.
-Единственный журнал тренажёра: из `PracticeItem` считается вся аналитика
-(точность по заданию, среднее время, динамика по неделям, пул ошибок).
-
-| Поле | Тип | Описание |
-|------|-----|----------|
-| `user` | ForeignKey(User) | Ученик, CASCADE, related_name=`practice_sessions` |
-| `kind` | CharField | `topic` / `mistakes` / `mixed` / `classroom` / `retry` – правило отбора задач |
-| `mode` | CharField | `study` (в UI «Тренировка») / `exam` |
-| `ege_number` | PositiveSmallIntegerField | Номер задания, пусто у смешанной сессии и работы над ошибками |
-| `difficulty` | PositiveSmallIntegerField | Сложность отбора, пусто – любая |
-| `created_at` | DateTimeField | auto_now_add |
-| `finished_at` | DateTimeField | Завершена, nullable |
-
-**Свойства:** `deadline` = `created_at + EXAM_MINUTES` (только у `mode='exam'`),
-`is_expired` – время вышло, а сессия открыта. Просроченный экзамен закрывается
-сервером моментом дедлайна, а не «сейчас».
-
-**Index:** `[user, -created_at]`
-
-### PracticeItem
-
-Одна задача внутри сессии – и запись о попытке.
-
-| Поле | Тип | Описание |
-|------|-----|----------|
-| `session` | ForeignKey(PracticeSession) | CASCADE, related_name=`items` |
-| `question` | ForeignKey(Question) | CASCADE, related_name=`practice_items` |
-| `order` | PositiveSmallIntegerField | Порядок в сессии |
-| `text_answer` | CharField(500) | Ответ ученика, blank. У задачи с кодом – ответ из поля (оценивается он, а не вывод программы), код лежит в `submission` |
-| `submission` | ForeignKey(CodeSubmission) | Отправка кода, SET_NULL, nullable |
-| `is_correct` | BooleanField | nullable – пусто, пока ученик не отвечал |
-| `score` | PositiveSmallIntegerField | Частичный балл (задания 26 и 27), nullable |
-| `attempts` | PositiveSmallIntegerField | Сколько раз нажата «Проверить», default=0 |
-| `gave_up` | BooleanField | Открыл ответ, не решив – считается нерешённой |
-| `carried` | BooleanField | Ответ перенесён из прошлой сессии (связка 19–21); в статистику не идёт |
-| `seconds` | PositiveIntegerField | Время на задачу |
-| `answered_at` | DateTimeField | Момент ответа, nullable |
-
-**Свойство:** `is_locked` – задача решена или ответ открыт; повторная отправка
-отклоняется (409). В сессии `kind='retry'` замка нет.
-
-**Constraint:** `unique_together = [session, question]`
-**Indexes:** `[session, order]`, `[question, is_correct]`, `[answered_at]`
-
-### SharedSolution
-
-Решение автора в «Решениях других» – одна запись на пару (автор, задача). Сам код
-здесь не хранится: он берётся из `CodeSubmission` (или `UserAnswer` синхронного
-практикума) – последняя верная отправка и рекорды. Запись создаётся лениво, когда
-галерея впервые показывает автора.
-
-| Поле | Тип | Описание |
-|------|-----|----------|
-| `user` | ForeignKey(User) | Автор, CASCADE, related_name=`shared_solutions` |
-| `question` | ForeignKey(Question) | Задача, CASCADE, related_name=`shared_solutions` |
-| `name_visibility` | CharField(5) | Подпись: `''` – как в профиле, иначе `anon`, `class`, `all` |
-| `comment` | TextField | Разбор, blank |
-| `file` | FileField | Файл решения, blank, null |
-| `image` | ImageField | Изображение решения, blank, null |
-| `hidden` | BooleanField | Решение скрыто учителем |
-| `notes_hidden` | BooleanField | Разбор скрыт учителем, код виден |
-| `created_at` | DateTimeField | auto_now_add |
-
-**Свойства:** `quiz` – вариант задачи (для `upload_to`), `has_notes` – есть ли
-разбор, `get_filename` – имя файла.
-
-**Constraint:** `UniqueConstraint(fields=['user', 'question'], name='unique_shared_solution')`
-
-### SolutionLike
-
-Лайк решения другого ученика. Висит на `SharedSolution`, а не на отправке:
-переписав код, ученик не теряет набранные лайки.
-
-| Поле | Тип | Описание |
-|------|-----|----------|
-| `user` | ForeignKey(User) | Кто лайкнул, CASCADE, related_name=`solution_likes` |
-| `solution` | ForeignKey(SharedSolution) | Решение, CASCADE, related_name=`likes` |
-| `created_at` | DateTimeField | auto_now_add |
-
-**Constraint:** `UniqueConstraint(fields=['user', 'solution'], name='unique_solution_like_v2')`
-
-### HintChoice
-
-Что ученик выбрал, когда ему предложили подсказку: взял или отказался. Ученику
-запись нигде не показывается и на баллы не влияет – она нужна учителю в
-статистике теста.
-
-| Поле | Тип | Описание |
-|------|-----|----------|
-| `user` | ForeignKey(User) | Ученик, CASCADE, related_name=`hint_choices` |
-| `question` | ForeignKey(Question) | Задача, CASCADE, related_name=`hint_choices` |
-| `accepted` | BooleanField | Взял подсказку, default=False |
-| `offered_at` | DateTimeField | auto_now_add |
-| `decided_at` | DateTimeField | auto_now |
-
-**Constraint:** `UniqueConstraint(fields=['user', 'question'], name='unique_hint_choice')`
-
----
-
-## Вспомогательные функции
-
-В `quizzes/models.py` определены helper-функции:
-
-| Функция | Описание |
-|---------|----------|
-| `normalize_text_answer(answer)` | strip + lowercase + убрать ведущие нули |
-| `_ege_slug(quiz)` | slug квиза, если это вариант ЕГЭ, иначе `None` |
-| `question_image_upload_path` | `ege/{slug}/images/` для варианта, иначе `question_images/` |
-| `question_file_upload_path` | `ege/{slug}/files/` для варианта, иначе `question_files/` |
-| `solution_file_upload_path` | `ege/{slug}/solutions/u{user_id}/` для варианта, иначе `solutions/` |
-| `solution_image_upload_path` | `ege/{slug}/solutions/u{user_id}/images/` для варианта, иначе `solutions/images/` |
-
-Все четыре upload-path функции идут через `_ege_slug()`: у обычного теста slug
-пустой, у варианта ЕГЭ файлы раскладываются по его каталогу.
-
----
-
-## textbook – Учебник
-
-Домен учебника: тематические блоки, статьи трёх треков, теория ЕГЭ и прогресс
-чтения. Одна модель `Article` обслуживает все три трека, различаясь полем `track`.
-
-```mermaid
-classDiagram
-    class Section {
-        +int id
-        +str title
-        +slug slug
-        +text description
-        +ImageField thumbnail
-        +int order
-        +bool is_published
-        +Quiz practicum_quiz [FK, nullable]
-        +datetime deadline
-        +bool hints_open
-        +int grade_5_from
-        +int grade_4_from
-        +int grade_3_from
-        +grade_for(solved) int
-        +grade_scale(solved) list
-        +is_closed() bool
-    }
-
-    class SectionExtension {
-        +int id
-        +User user [FK]
-        +Section section [FK]
-        +datetime deadline
-        +str reason
-        +datetime created_at
-    }
-
-    class EgeTask {
-        +int id
-        +int number [unique]
-        +str title
-        +str short_description
-        +int order
-        +bool classroom_enabled
-        +int exam_size
-    }
-
-    class Article {
-        +int id
-        +str track "material|ege|spetskurs"
-        +Section section [FK, nullable]
-        +EgeTask ege_task [FK, nullable]
-        +CourseTask course_task [FK, nullable]
-        +slug slug
-        +str title
-        +text description
-        +ImageField thumbnail
-        +int order
-        +bool is_published
-        +datetime created_at
-        +datetime updated_at
-        +get_absolute_url() str
-    }
-
-    class ArticleBlock {
-        +int id
-        +Article article [FK]
-        +str block_type
-        +str title
-        +text content
-        +str code_language
-        +ImageField image
-        +url video_url
-        +str widget_key
-        +json widget_config
-        +int order
-        +str visibility
-        +is_solution() bool
-    }
-
-    class ArticleQuiz {
-        +int id
-        +Article article [FK]
-        +Quiz quiz [FK]
-        +str label
-        +int order
-    }
-
-    class ArticleProgress {
-        +int id
-        +User user [FK]
-        +Article article [FK]
-        +str status
-        +int time_spent_seconds
-        +datetime first_opened_at
-        +datetime read_at
-        +datetime mastered_at
-        +datetime updated_at
-    }
-
-    Section "1" -- "*" Article : material
-    Section "1" -- "*" SectionExtension : extensions
-    EgeTask "1" -- "*" Article : ege
-    Article "1" -- "*" ArticleBlock : blocks
-    Article "1" -- "*" ArticleQuiz : self_check_quizzes
-    Article "1" -- "*" ArticleProgress : progress
-```
-
-### Section
-
-Тематический блок учебного материала (21 блок плана).
-
-| Поле | Тип | Описание |
-|------|-----|----------|
-| `title` | CharField(200) | Название блока |
-| `slug` | SlugField(100) | URL-идентификатор, unique |
-| `description` | TextField | Краткое описание, blank |
-| `thumbnail` | ImageField | Превью, `textbook/sections/`, nullable |
-| `order` | PositiveIntegerField | Порядок, default=0 |
-| `is_published` | BooleanField | Опубликовано, default=False |
-| `practicum_quiz` | ForeignKey(quizzes.Quiz) | Практикум блока, SET_NULL, nullable, related_name=`+`. Определяет, пройден ли блок |
-| `deadline` | DateTimeField | Дедлайн блока, nullable. После него задачи и самопроверки переходят в режим просмотра |
-| `hints_open` | BooleanField | Аварийный рубильник: подсказки ко всем задачам блока предлагаются сразу, default=False |
-| `grade_5_from` / `grade_4_from` / `grade_3_from` | PositiveIntegerField | Пороги оценки – число решённых задач практикума, nullable |
-
-**Свойства и методы:**
-- `grade_for(solved_tasks)` – оценка за блок по числу решённых задач, `None` если пороги не заданы
-- `grade_scale(solved_tasks)` – пороги с отметкой достигнутых и остатком задач до каждой
-- `is_closed` – прошёл ли общий дедлайн блока, без личных продлений. Для конкретного
-  ученика спрашивать надо `textbook.services.section_is_closed`
-
-**Meta:** `ordering = ['order', 'title']`
-
-### SectionExtension
-
-Личное продление дедлайна блока: болел, олимпиада, пришёл среди года.
-
-| Поле | Тип | Описание |
-|------|-----|----------|
-| `user` | ForeignKey(User) | Ученик, CASCADE, related_name=`section_extensions` |
-| `section` | ForeignKey(Section) | Блок учебника, CASCADE, related_name=`extensions` |
-| `deadline` | DateTimeField | Личный дедлайн. Работает, даже когда общий уже прошёл |
-| `reason` | CharField(200) | Причина для себя, blank. Ученику не показывается |
-| `created_at` | DateTimeField | auto_now_add |
-
-**Constraint:** `UniqueConstraint(fields=['user', 'section'], name='unique_section_extension')` –
-один срок на пару «ученик + блок», иначе два ответа на вопрос «когда закрывается».
-
-**Meta:** `ordering = ['-deadline']`
-
-### EgeTask
-
-Справочник заданий ЕГЭ (1–27): якорь вкладки теории и настройки тренажёра.
-
-| Поле | Тип | Описание |
-|------|-----|----------|
-| `number` | PositiveSmallIntegerField | Номер задания ЕГЭ, unique |
-| `title` | CharField(200) | Название задания |
-| `short_description` | CharField(300) | Краткое описание, blank |
-| `order` | PositiveIntegerField | Порядок, default=0 |
-| `classroom_enabled` | BooleanField | Показывать задачи для урока, default=False. Пока выключено, кнопка ученикам не видна |
-| `exam_size` | PositiveSmallIntegerField | Сколько задач давать в режиме «Экзамен», nullable. Пусто – по нормативу времени |
-
-**Meta:** `ordering = ['number']`
-
-### Article
-
-Статья учебника – общая модель для трёх вкладок, различаются полем `track`.
-Каждая статья привязана к своему якорю: `section` у учебного материала,
-`ege_task` у теории ЕГЭ, `course_task` у спецкурса.
-
-| Поле | Тип | Описание |
-|------|-----|----------|
-| `track` | CharField(10) | `material`, `ege` или `spetskurs`, default=`material` |
-| `section` | ForeignKey(Section) | Блок учебного материала, SET_NULL, nullable, related_name=`articles` |
-| `ege_task` | ForeignKey(EgeTask) | Задание ЕГЭ, SET_NULL, nullable, related_name=`articles` |
-| `course_task` | ForeignKey(spetskurs.CourseTask) | Задача спецкурса, SET_NULL, nullable, related_name=`articles`. Ссылка строкой – иначе `textbook` и `spetskurs` импортировали бы друг друга по кругу |
-| `slug` | SlugField(120) | URL-идентификатор, unique |
-| `title` | CharField(200) | Заголовок статьи |
-| `description` | TextField | Краткое описание, blank |
-| `thumbnail` | ImageField | Превью, `textbook/articles/`, nullable |
-| `order` | PositiveIntegerField | Порядок, default=0 |
-| `is_published` | BooleanField | Опубликовано, default=False |
-| `created_at` | DateTimeField | auto_now_add |
-| `updated_at` | DateTimeField | auto_now |
-
-**Meta:** `ordering = ['order', 'title']`, index `[track, is_published]`.
-
-### ArticleBlock
-
-Семантический блок содержимого статьи – то, что показывается слайдом в режиме
-показа с проектора.
-
-| Поле | Тип | Описание |
-|------|-----|----------|
-| `article` | ForeignKey(Article) | Статья, CASCADE, related_name=`blocks` |
-| `block_type` | CharField(20) | `text`, `code`, `image`, `video`, `formula`, `widget` |
-| `title` | CharField(200) | Заголовок, blank |
-| `content` | TextField | Markdown, код, LaTeX или подпись – по типу блока, blank |
-| `code_language` | CharField(20) | `python`, `cpp`, `c`, `bash`, `sql`, default=`python` |
-| `image` | ImageField | Изображение, `textbook/articles/{slug}/`, nullable |
-| `video_url` | URLField | YouTube, Vimeo или прямая ссылка, blank |
-| `widget_key` | CharField(50) | Ключ виджета в реестре (`static/js/textbook-widgets.js`), blank |
-| `widget_config` | JSONField | Параметры виджета, nullable |
-| `order` | PositiveIntegerField | Порядок, default=0 |
-| `visibility` | CharField(10) | `all`, `teacher` или `students`, default=`all`. Отдельная ось, а не тип блока: разбор бывает и формулой, и кодом |
-
-**Свойство:** `is_solution` – блок-разбор (`visibility != 'all'`).
-
-**Meta:** `ordering = ['order']`
-
-### ArticleQuiz
-
-Связь статьи с тестом самопроверки. Переиспользует `quizzes.Quiz`.
-
-| Поле | Тип | Описание |
-|------|-----|----------|
-| `article` | ForeignKey(Article) | Статья, CASCADE, related_name=`self_check_quizzes` |
-| `quiz` | ForeignKey(quizzes.Quiz) | Тест самопроверки, CASCADE, related_name=`+` |
-| `label` | CharField(100) | Подпись (напр. «Разминка»), blank |
-| `order` | PositiveIntegerField | Порядок, default=0 |
-
-**Constraint:** `UniqueConstraint(fields=['article', 'quiz'], name='unique_article_quiz')`
-**Meta:** `ordering = ['order']`
-
-### ArticleProgress
-
-Прогресс ученика по статье.
-
-| Поле | Тип | Описание |
-|------|-----|----------|
-| `user` | ForeignKey(User) | Ученик, CASCADE, related_name=`textbook_progress` |
-| `article` | ForeignKey(Article) | Статья, CASCADE, related_name=`progress` |
-| `status` | CharField(20) | `not_started`, `reading`, `read`, `mastered`. Default=`reading` |
-| `time_spent_seconds` | PositiveIntegerField | Суммарное время с открытой и активной вкладкой, default=0 |
-| `first_opened_at` | DateTimeField | auto_now_add |
-| `read_at` | DateTimeField | Прочитано (долистано), nullable |
-| `mastered_at` | DateTimeField | Освоено (самопроверка), nullable |
-| `updated_at` | DateTimeField | auto_now |
-
-**Constraint:** `UniqueConstraint(fields=['user', 'article'], name='unique_user_article_progress')`
-**Indexes:** `[user, article]`, `[article, status]`
-
----
-
-## spetskurs – Курс численной физики
-
-Одна модель. `TheoryPage` и `TheoryBlock` удалены в 0.5.0: это была урезанная
-копия `textbook.Article` / `ArticleBlock`, из которой учебник когда-то и вырос.
-Теория спецкурса теперь живёт на моделях учебника, и ей достались типографика,
-MathJax, прогресс чтения и показ с проектора.
-
-```mermaid
-classDiagram
-    class CourseTask {
-        +int id
-        +str slug [unique]
-        +str title
-        +int number
-        +str description
-        +ImageField thumbnail
-        +str html_path
-        +int frame_width
-        +int frame_height
-        +str code_url
-        +int semester
-        +int order
-        +bool is_published
-        +get_absolute_url() str
-        +frame_ratio str
-    }
-
-    class Article {
-        +str track
-        +CourseTask course_task [FK, nullable]
-    }
-
-    CourseTask "1" -- "*" Article : articles
-```
-
-### CourseTask
-
-Задача спецкурса – единица курса. Связывает четыре вещи, которые раньше жили
-порознь: физику (статьи учебника), исходник `main.cpp`, WASM-симуляцию и
-задания. Бывшая `Simulation`, означавшая только третий пункт.
-
-| Поле | Тип | Описание |
-|------|-----|----------|
-| `slug` | SlugField(100) | URL-идентификатор, unique |
-| `title` | CharField(200) | Название задачи |
-| `number` | PositiveSmallIntegerField | Номер («Задача 2»), nullable – пусто, номер не выводится |
-| `description` | TextField | Описание, blank |
-| `thumbnail` | ImageField | Превью, `spetskurs/tasks/`, nullable. Пусто – карточка рисует чертёж явления (`_task_cover.html`) |
-| `html_path` | CharField(300) | Путь к HTML симуляции в `static/`, например `spetskurs/wasm/Task_2.html` |
-| `frame_width` / `frame_height` | PositiveSmallIntegerField | Пропорция кадра, default 16 / 10. У каждой задачи своя: `Task_2` вертикальная (850x1200), `Task_3` – 1200x800, и общая пропорция сплющила бы половину |
-| `code_url` | URLField | Ссылка на `main.cpp` на GitHub, blank |
-| `semester` | PositiveSmallIntegerField | 1 (общие задачи) или 2 (проекты) |
-| `order` | PositiveIntegerField | Порядок сортировки, default=0 |
-| `is_published` | BooleanField | Опубликована, default=False |
-
-`frame_ratio` собирается из двух чисел, а не хранится строкой: строка из
-админки попала бы в атрибут `style` как есть.
-
-Скомпилированные `.js`, `.wasm` и `.html` лежат в `static/spetskurs/wasm/` и
-выкладываются на сервер вручную, не через git – см.
-[Выкладка симуляций](../spetskurs-deploy.md).
-
-### Статьи задачи
-
-Теория – обычные `textbook.Article` с `track='spetskurs'`. FK `course_task`
-делит их надвое:
-
-| `course_task` | Что это | Где показывается |
-|---------------|---------|------------------|
-| заполнен | Разбор конкретной задачи | Карточка задачи, `/spetskurs/task/<slug>/` |
-| пусто | «Основы C++» – язык в объёме, нужном чтобы прочитать свой `main.cpp` | `/spetskurs/basics/` |
-
-Разборы выпускаются по одной статье, когда вычитаны: пока `is_published=False`,
-все страницы задачи говорят «Разбор готовится», а симуляция работает. Порядок
-выпуска – в [Выкладке симуляций](../spetskurs-deploy.md).
-
-### ProjectTopic
-
-Тема проекта второго семестра – карточка на `/spetskurs/projects/`. Текст
-пишет `seed_spetskurs_projects` из `spetskurs/project_topics_data.py`.
-
-| Поле | Тип | Описание |
-|------|-----|----------|
-| `slug` | SlugField(100) | URL-идентификатор, unique |
-| `number` | PositiveSmallIntegerField | Номер темы, по нему сортировка |
-| `title` | CharField(200) | Название |
-| `group` | CharField(20) | Раздел: `coulomb`, `stat`, `grid`, `dynamics`. Порядок разделов на странице – порядок `GROUP_CHOICES` |
-| `difficulty` | PositiveSmallIntegerField | 2 (★★) или 3 (★★★), default=2 |
-| `teaser` | CharField(300) | Зацепка для карточки |
-| `phenomenon`, `where`, `research`, `result` | TextField | Что за явление, где встречается, что исследовать, что получится (Markdown) |
-| `steps` | TextField | Этапы работы (Markdown) |
-| `teacher_notes` | TextField | Заметки учителя (Markdown), blank. Выводятся только суперпользователю – под `{% if %}`, не стилями |
-| `is_published` | BooleanField | default=True; сид ставит его только при создании, снятая тема не возвращается |
-
-### ProjectImage
-
-Иллюстрация темы (FK `topic` → `ProjectTopic`, CASCADE, related_name=`images`).
-Файлы – с Wikimedia Commons, поэтому `license` и `source_url` обязательны:
-подпись под картинкой – условие лицензии CC BY.
-
-| Поле | Тип | Описание |
-|------|-----|----------|
-| `image` | ImageField | `spetskurs/projects/` |
-| `caption` | CharField(300) | Подпись |
-| `author` | CharField(200) | Автор, blank |
-| `license` | CharField(60) | Лицензия |
-| `source_url` | URLField | Страница файла на Commons |
-| `order` | PositiveSmallIntegerField | Порядок; первая картинка – обложка карточки |
-
----
-
-## games – «Своя игра»
-
-Классная игра: ученики предлагают темы и вопросы, учитель их модерирует и
-собирает игровой пакет, партия хранится как JSON-состояние доски.
-
-```mermaid
-classDiagram
-    class Category {
-        +int id
-        +str title
-        +text description
-        +User created_by [FK, nullable]
-        +str status "pending|approved|rejected"
-        +text moderator_comment
-        +datetime created_at
-        +datetime updated_at
-    }
-
-    class Question {
-        +int id
-        +Category category [FK]
-        +text text
-        +text answer
-        +int points
-        +int order
-    }
-
-    class QuestionMedia {
-        +int id
-        +Question question [FK]
-        +str media_type "image|audio|video"
-        +FileField file
-        +int order
-        +bool is_answer
-    }
-
-    class GamePack {
-        +int id
-        +str title
-        +text description
-        +User created_by [FK, nullable]
-        +bool is_public
-        +M2M categories
-        +datetime created_at
-        +datetime updated_at
-    }
-
-    class GamePackCategory {
-        +int id
-        +GamePack game_pack [FK]
-        +Category category [FK]
-        +int order
-    }
-
-    class GameSession {
-        +int id
-        +GamePack game_pack [FK]
-        +User created_by [FK, nullable]
-        +json board_state
-        +json players
-        +bool is_active
-        +datetime created_at
-        +datetime updated_at
-    }
-
-    Category "1" -- "*" Question : questions
-    Question "1" -- "*" QuestionMedia : media_files
-    GamePack "1" -- "*" GamePackCategory : pack_categories
-    Category "1" -- "*" GamePackCategory : in_packs
-    GamePack "1" -- "*" GameSession : sessions
-```
-
-### Category
-
-Тема игры. Предложена учеником, модерируется учителем.
-
-| Поле | Тип | Описание |
-|------|-----|----------|
-| `title` | CharField(200) | Название темы |
-| `description` | TextField | Описание, blank |
-| `created_by` | ForeignKey(User) | Автор, SET_NULL, nullable, related_name=`created_si_categories` |
-| `status` | CharField(20) | `pending`, `approved`, `rejected`. Default=`pending` |
-| `moderator_comment` | TextField | Комментарий модератора, blank |
-| `created_at` | DateTimeField | auto_now_add |
-| `updated_at` | DateTimeField | auto_now |
-
-**Meta:** `ordering = ['-created_at']`, indexes `[status]`, `[created_by, status]`.
-
-### Question
-
-Вопрос темы со своей ценой.
-
-| Поле | Тип | Описание |
-|------|-----|----------|
-| `category` | ForeignKey(Category) | Тема, CASCADE, related_name=`questions` |
-| `text` | TextField | Текст вопроса |
-| `answer` | TextField | Ответ |
-| `points` | IntegerField | Стоимость, default=100 |
-| `order` | PositiveIntegerField | Порядок, default=0 |
-
-**Meta:** `ordering = ['order', 'id']`
-
-### QuestionMedia
-
-Медиафайл вопроса: картинка в условии, аудио или видео, в том числе медиа к ответу.
-
-| Поле | Тип | Описание |
-|------|-----|----------|
-| `question` | ForeignKey(Question) | Вопрос, CASCADE, related_name=`media_files` |
-| `media_type` | CharField(10) | `image`, `audio`, `video` |
-| `file` | FileField | Файл, `games/svoya-igra/uploads/` |
-| `order` | PositiveIntegerField | Порядок, default=0 |
-| `is_answer` | BooleanField | Медиа к ответу, default=False |
-
-**Meta:** `ordering = ['is_answer', 'media_type', 'order']`
-
-### GamePack
-
-Игровой пакет – собранный набор тем для одной партии.
-
-| Поле | Тип | Описание |
-|------|-----|----------|
-| `title` | CharField(200) | Название пакета |
-| `description` | TextField | Описание, blank |
-| `created_by` | ForeignKey(User) | Автор, SET_NULL, nullable, related_name=`created_si_packs` |
-| `is_public` | BooleanField | Публичный, default=False |
-| `categories` | ManyToManyField(Category) | Темы пакета, через `GamePackCategory` |
-| `created_at` | DateTimeField | auto_now_add |
-| `updated_at` | DateTimeField | auto_now |
-
-**Meta:** `ordering = ['-created_at']`
-
-### GamePackCategory
-
-Промежуточная модель пакета: тема и её место на доске.
-
-| Поле | Тип | Описание |
-|------|-----|----------|
-| `game_pack` | ForeignKey(GamePack) | Пакет, CASCADE, related_name=`pack_categories` |
-| `category` | ForeignKey(Category) | Тема, CASCADE, related_name=`in_packs` |
-| `order` | PositiveIntegerField | Порядок, default=0 |
-
-**Constraint:** `unique_together = [game_pack, category]`
-**Meta:** `ordering = ['order']`
-
-### GameSession
-
-Партия: доска и игроки как JSON, а не отдельными таблицами.
-
-| Поле | Тип | Описание |
-|------|-----|----------|
-| `game_pack` | ForeignKey(GamePack) | Пакет, CASCADE, related_name=`sessions` |
-| `created_by` | ForeignKey(User) | Игрок, SET_NULL, nullable, related_name=`si_sessions` |
-| `board_state` | JSONField | Состояние доски, default=dict |
-| `players` | JSONField | Игроки, default=list |
-| `is_active` | BooleanField | Активна, default=True |
-| `created_at` | DateTimeField | auto_now_add |
-| `updated_at` | DateTimeField | auto_now |
-
-**Meta:** `ordering = ['-created_at']`, indexes `[created_by, is_active]`, `[game_pack, is_active]`.
-Скрипт доски – `static/js/svoya-igra-board.js`.
+Проверьте изменения в Git. Команда заменяет содержимое между маркерами полей и диаграмм. Она не проверяет смысл пояснений, значения по умолчанию, код обработчиков или применение миграций к конкретной базе данных.

@@ -4208,34 +4208,27 @@ class CheckWorkTests(TestCase):
         self.assertEqual(ege_practice.open_checks(self.pupil), [])
 
     def test_check_file_only_for_who_got_the_task(self):
-        import shutil
         import tempfile
         from django.core.files.uploadedfile import SimpleUploadedFile
 
-        media = tempfile.mkdtemp()
-        try:
-            with override_settings(MEDIA_ROOT=media):
-                qf = QuestionFile.objects.create(
-                    question=self.fresh[2], file=SimpleUploadedFile('data7.txt', b'1 2 3'))
-                url = f'/quizzes/question-file/{qf.pk}/download/'
+        with tempfile.TemporaryDirectory() as media, override_settings(MEDIA_ROOT=media):
+            qf = QuestionFile.objects.create(
+                question=self.fresh[2], file=SimpleUploadedFile('data7.txt', b'1 2 3'))
+            url = f'/quizzes/question-file/{qf.pk}/download/'
 
-                def status():
-                    response = self.client.get(url)
-                    # FileResponse держит файл открытым; response.close() не
-                    # годится – он шлёт request_finished и рвёт соединение базы.
-                    if getattr(response, 'file_to_stream', None):
-                        response.file_to_stream.close()
-                    return response.status_code
+            def status():
+                response = self.client.get(url)
+                if response.status_code == 200:
+                    self.assertEqual(b''.join(response.streaming_content), b'1 2 3')
+                return response.status_code
 
-                self.client.force_login(self.outsider)
-                self.assertEqual(status(), 404)
-                self._start(self.pupil)  # №7 в пачке один – достаётся точно
-                self.assertEqual(status(), 200)
-                self._release()
-                self.client.force_login(self.outsider)
-                self.assertEqual(status(), 200)
-        finally:
-            shutil.rmtree(media, ignore_errors=True)
+            self.client.force_login(self.outsider)
+            self.assertEqual(status(), 404)
+            self._start(self.pupil)  # №7 в пачке один – достаётся точно
+            self.assertEqual(status(), 200)
+            self._release()
+            self.client.force_login(self.outsider)
+            self.assertEqual(status(), 200)
 
     def test_assign_form_garbage_is_not_500(self):
         self.client.force_login(self.teacher)
@@ -4331,7 +4324,7 @@ class KompegeImagesTests(TestCase):
         source = ('<p>Программа работы исполнителя:<br /><img src="data:image/gif;base64,'
                   f'{self.GIF}" /></p><p>После выполнения программы ответ.</p>')
         api = mock.Mock(**{'json.return_value': {'text': source}})
-        with override_settings(MEDIA_ROOT=tempfile.mkdtemp()), \
+        with tempfile.TemporaryDirectory() as media, override_settings(MEDIA_ROOT=media), \
                 mock.patch('quizzes.management.commands.kompege_images.requests.get', return_value=api):
             call_command('kompege_images', '12', stdout=mock.Mock())
             call_command('kompege_images', '12', stdout=mock.Mock())  # повтор ничего не дублирует

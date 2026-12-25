@@ -1,171 +1,40 @@
-# API и маршруты – Обзор
+# Маршруты сайта
 
-Проект – **6 приложений**, **68 HTTP endpoint'ов** и **1 WebSocket-маршрут**
-(сверх этого – `/admin/`, 8 стандартных auth-маршрутов Django и раздача media
-в режиме `DEBUG`). `quizzes` монтируется дважды: обычные тесты на `/quizzes/`,
-тренажёр ЕГЭ – на `/ege/` (`quizzes/urls_ege.py`).
+Начните с префикса URL. В `config/urls.py` порядок важен: собственная форма входа зарегистрирована раньше стандартного маршрута Django с тем же адресом. Главная, страница автора, выпускники и карта сайта подключены напрямую.
 
----
+## Разделы
 
-## Корневая маршрутизация (config/urls.py)
+| Префикс | Справочник | Обработчики |
+|---|---|---|
+| `/`, `/about/`, `/pages/`, `/sitemap.xml` | [Страницы сайта](pages.md) | `pages/views.py`, `pages/sitemaps.py` |
+| `/accounts/`, `/alumni/` | [Профиль, классы и зимняя комната](accounts.md) | `accounts/views.py`, `accounts/winter.py`, `accounts/winter_stats.py` |
+| `/themes/` | [Оформление](themes.md) | `themes/views.py` |
+| `/quizzes/` | [Тесты, проверка кода и решения](quizzes.md) | `quizzes/views.py`, `views_solutions.py`, `views_similarity.py` |
+| `/classwork/` | [Самостоятельные работы и зачёт](classwork.md) | `quizzes/views_classwork.py` |
+| `/ege/` | [Тренажёр, срезы и варианты ЕГЭ](ege.md) | `quizzes/views.py`, `views_practice.py`, `views_plan.py`, `views_similarity.py` |
+| `/textbook/` | [Учебник](textbook.md) | `textbook/views.py`, `textbook/views_feedback.py` |
+| `/spetskurs/` | [Спецкурс](spetskurs.md) | `spetskurs/views.py` |
+| `/games/` | [«Своя игра»](games.md) | `games/views.py`, `games/views_classroom.py` |
 
-```mermaid
-graph LR
-    ROOT["/"] --> HOME["home_page_view"]
-    ABOUT["/about/"] --> ABOUT_V["about_page_view"]
-    ALUMNI["/alumni/"] --> ALUMNI_V["AlumniView"]
-    ADMIN["/admin/"] --> DJANGO["Django Admin"]
-    AUTH["/accounts/"] --> AUTH_V["django.contrib.auth"]
-    ACC["/accounts/"] --> ACC_V["accounts.urls"]
-    QUIZ["/quizzes/"] --> QUIZ_V["quizzes.urls"]
-    EGE["/ege/"] --> EGE_V["quizzes.urls_ege"]
-    PAGES["/pages/"] --> PAGES_V["pages.urls"]
-    SPETS["/spetskurs/"] --> SPETS_V["spetskurs.urls"]
-    GAMES["/games/"] --> GAMES_V["games.urls"]
-    TB["/textbook/"] --> TB_V["textbook.urls"]
-```
+## Условные обозначения
 
-| Префикс | Include | App Name |
-|----------|---------|----------|
-| `/` | `pages.views.home_page_view` | home |
-| `/about/` | `pages.views.about_page_view` | about |
-| `/alumni/` | `accounts.views.AlumniView` | alumni |
-| `/admin/` | `admin.site.urls` | – |
-| `/accounts/` | `django.contrib.auth.urls` | – |
-| `/accounts/` | `accounts.urls` | accounts |
-| `/quizzes/` | `quizzes.urls` | quizzes |
-| `/ege/` | `quizzes.urls_ege` | ege |
-| `/pages/` | `pages.urls` | pages |
-| `/spetskurs/` | `spetskurs.urls` | spetskurs |
-| `/games/` | `games.urls` | games |
-| `/textbook/` | `textbook.urls` | textbook |
+Пути приведены в синтаксисе Django. Например, для `<int:quiz_id>` подставьте числовой идентификатор работы. Сохраняйте завершающую косую черту там, где она указана. Параметры после `?` относятся к строке запроса. В таблицах перечислены основные сценарии клиента, а не все методы, которые технически примет обработчик.
 
----
+- **Гость** может открыть страницу без входа. Содержимое зависит от пользователя.
+- **Вход** означает действующую сессию Django. **Владелец** работает со своей записью. Доступ к конкретному объекту проверяется отдельно.
+- **Учитель** в таблицах означает `is_superuser`. Условие `is_staff` обозначено отдельно. В [архиве игр](games.md) сначала срабатывает проверка всего раздела.
+- Для POST передавайте CSRF-токен скрытым полем `csrfmiddlewaretoken` или заголовком `X-CSRFToken`. Для файлов используйте `multipart/form-data`, для JSON – `application/json`. Обычные формы отправляются как поля POST.
+- Защищённая страница может перенаправить на вход. Проверяйте тип ответа перед разбором JSON. При отказе в доступе возможны 403 или 404, при недопустимом состоянии попытки – 409.
 
-## Сводная таблица endpoints
+## Общие маршруты
 
-### Публичные (без авторизации)
+| Метод | Путь | Доступ | Параметры и результат |
+|---|---|---|---|
+| GET | `/admin/` | Сотрудник с правами | Вход в админку Django. Доступные операции зависят от разрешений на модели. |
+| WS | `/ws/quiz/<quiz_id>/` | Вход | Подключение к `QuizConsumer` по числовому идентификатору теста. При подключении приходят активные проверки, затем обновления статуса. |
 
-| Метод | URL | Приложение | Описание |
-|-------|-----|------------|----------|
-| GET | `/` | pages | Карта курса с прогрессом |
-| GET | `/about/` | pages | О проекте |
-| GET | `/pages/changelog/` | pages | История версий из `CHANGELOG.md` |
-| GET/POST | `/accounts/join/` | accounts | Регистрация в классе по коду |
-| GET | `/ege/` | ege | Хаб тренажёра (гостю – демо-прогресс) |
-| GET | `/ege/task/<number>/` | ege | Карточка задания |
-| GET | `/textbook/` | textbook | Главная учебника |
-| GET | `/textbook/article/<slug>/` | textbook | Статья |
-| GET | `/spetskurs/` | spetskurs | Лендинг спецкурса |
-| GET | `/spetskurs/tasks/` | spetskurs | Список задач |
-| GET | `/spetskurs/task/<slug>/` | spetskurs | Страница задачи |
-| GET | `/spetskurs/basics/` | spetskurs | Основы C++ |
-| GET | `/spetskurs/projects/` | spetskurs | Темы проектов |
-| GET | `/spetskurs/projects/<slug>/` | spetskurs | Тема проекта |
-| GET | `/games/` | games | Лендинг игр |
-| GET | `/games/svoya-igra/` | games | Список паков |
-| GET | `/games/svoya-igra/pack/<id>/` | games | Детали пака |
+WebSocket зарегистрирован в `quizzes/routing.py` и подключён через `config/asgi.py`. Сообщение `{"action":"get_status"}` запрашивает список активных проверок повторно. Обновление `submission_update` содержит идентификаторы отправки и вопроса, статус, признак правильности и текст ошибки. Подробности в [описании WebSocket](../frontend/websocket.md). Раздача файлов и передача запросов через Nginx разобраны в [обзоре архитектуры](../architecture/overview.md).
 
-### Авторизованные (login_required)
+## Проверка справочника
 
-| Метод | URL | Приложение | Описание |
-|-------|-----|------------|----------|
-| GET/POST | `/accounts/profile/` | accounts | Свой профиль (аватар, карточка выпускника) |
-| GET/POST | `/accounts/profile/<user_id>/` | accounts | Профиль ученика (только superuser) |
-| GET/POST | `/quizzes/<id>/` | quizzes | Прохождение теста |
-| GET | `/quizzes/question-file/<id>/download/` | quizzes | Скачать файл вопроса |
-| POST | `/quizzes/<id>/question/<id>/submit/` | quizzes | Отправить код |
-| GET | `/quizzes/submission/<id>/status/` | quizzes | Статус проверки кода |
-| POST | `/quizzes/submission/<id>/stop/` | quizzes | «Остановить» проверку своей отправки |
-| POST | `/quizzes/<id>/finish/` | quizzes | Завершить тест |
-| GET/POST | `/quizzes/question/<id>/hint/` | quizzes | Подсказка к задаче |
-| POST | `/quizzes/question/<id>/check/` | quizzes | Вердикт по текстовому ответу |
-| GET | `/ege/<id>/` | ege | Детали варианта |
-| GET | `/ege/<id>/results/` | ege | Сводная таблица результатов |
-| POST | `/ege/<id>/check/` | ege | Проверить ответ (практика) |
-| POST | `/ege/<id>/finish/` | ege | Завершить вариант |
-| GET | `/ege/<id>/result/` | ege | Результат варианта |
-| POST | `/ege/<id>/save-time/` | ege | Сохранить время задачи |
-| POST | `/ege/<id>/signup/` | ege | Ответ на запись в пробник («буду / не смогу») |
-| POST | `/ege/<id>/mock/` | ege | Настройка пробника: дата, класс-ключ, объявление (superuser) |
-| GET | `/ege/<id>/task/<num>/solution/<user_id>/` | ege | Старый адрес решения – редирект в галерею задачи |
-| GET | `/quizzes/question/<id>/solutions/` | quizzes | «Решения других» – галерея задачи |
-| POST | `/quizzes/question/<id>/solutions/mine/` | quizzes | Своё решение: подпись, разбор, файл, картинка |
-| POST | `/quizzes/solution/<id>/like/` | quizzes | Лайк решения |
-| POST | `/quizzes/solution/<id>/moderate/` | quizzes | Скрыть решение или разбор (superuser) |
-| POST | `/ege/task/<number>/classroom/` | ege | Рубильник «Задачи для урока» (superuser) |
-| GET | `/ege/task/<number>/solved/` | ege | Решённые задачи задания |
-| GET/POST | `/ege/task/<number>/bank/` | ege | Банк задач задания (superuser) |
-| POST | `/ege/practice/start/` | ege | Старт сессии тренировки |
-| POST | `/ege/practice/retry/<question_id>/` | ege | Переписать решение |
-| GET | `/ege/practice/<pk>/` | ege | Страница сессии |
-| POST | `/ege/practice/<pk>/answer/` | ege | Ответ на задачу |
-| POST | `/ege/practice/<pk>/reveal/` | ege | «Показать ответ» |
-| POST | `/ege/practice/<pk>/time/` | ege | Досылка времени |
-| POST | `/ege/practice/<pk>/finish/` | ege | Завершение сессии |
-| GET | `/ege/practice/<pk>/result/` | ege | Разбор сессии |
-| POST | `/textbook/article/<slug>/read/` | textbook | Отметить статью прочитанной |
-| POST | `/textbook/article/<slug>/time/` | textbook | Учёт времени чтения |
-| POST | `/textbook/block/<pk>/visibility/` | textbook | Рубильник разбора (superuser) |
-| GET | `/games/svoya-igra/pack/<id>/play/` | games | Игровое поле |
-| POST | `/games/svoya-igra/session/<id>/update/` | games | Сохранить состояние доски |
-| GET/POST | `/games/svoya-igra/create/` | games | Предложить тему |
-| GET | `/games/svoya-igra/my/` | games | Мои заявки |
-| POST | `/games/svoya-igra/question/<id>/edit/` | games | Править вопрос |
-| POST | `/games/svoya-igra/media/<id>/delete/` | games | Удалить медиа |
-| GET/POST | `/games/svoya-igra/my/<id>/edit/` | games | Править отклонённую тему |
-
-### Staff-only
-
-| Метод | URL | Приложение | Проверка |
-|-------|-----|------------|----------|
-| GET | `/alumni/` | accounts | `is_superuser` (`UserPassesTestMixin`) |
-| GET | `/quizzes/<id>/stats/` | quizzes | `is_superuser` |
-| GET | `/quizzes/<id>/similar/` | quizzes | `is_superuser` |
-| GET | `/quizzes/<id>/stats/<user_id>/` | quizzes | `is_superuser` |
-| GET | `/quizzes/attempt/<id>/` | quizzes | `is_superuser` |
-| GET | `/ege/class/` | ege | `is_superuser` |
-| GET | `/ege/task/<number>/similar/` | ege | `is_superuser` |
-| GET | `/ege/student/<user_id>/mistakes/` | ege | `is_superuser` |
-| GET | `/ege/<id>/results/student/<user_id>/` | ege | `is_superuser` |
-| GET | `/textbook/section/<slug>/stats/` | textbook | `is_superuser` |
-| GET | `/textbook/section/<slug>/stats/<user_id>/errors/` | textbook | `is_superuser` |
-| GET | `/games/svoya-igra/moderate/` | games | `is_staff` |
-| GET/POST | `/games/svoya-igra/moderate/<category_id>/` | games | `is_staff` |
-| POST | `/games/svoya-igra/category/<category_id>/edit/` | games | `is_staff` |
-| GET | `/games/svoya-igra/packs/manage/` | games | `is_staff` |
-| POST | `/games/svoya-igra/pack/<id>/toggle-public/` | games | `is_staff` |
-| GET/POST | `/games/svoya-igra/packs/create/` | games | `is_staff` |
-
-Деление на две таблицы – про то, где стоит проверка, а не про строгость доступа.
-В staff-таблице вьюха закрыта целиком (`@user_passes_test` / `UserPassesTestMixin`);
-ещё три маршрута из таблицы авторизованных (`…/classroom/`, `…/bank/`,
-`…/block/<pk>/visibility/`) доступны любому вошедшему по декоратору и отклоняют
-не-учителя внутри тела – так рубильник остаётся рядом с породившей его страницей.
-
-### WebSocket
-
-| URL | Consumer | Описание |
-|-----|----------|----------|
-| `ws/quiz/<quiz_id>/` | `QuizConsumer` | Результаты проверки кода в реальном времени |
-
-Маршрут объявлен в `quizzes/routing.py` и подключён в `config/asgi.py` через
-`AllowedHostsOriginValidator` + `AuthMiddlewareStack`.
-
----
-
-## Аутентификация
-
-Проект использует стандартную сессионную аутентификацию Django:
-
-- `django.contrib.auth.urls` – login, logout, password reset (8 маршрутов под `/accounts/`)
-- `@login_required` – большинство quiz/ege/учебных endpoints
-- `@user_passes_test(...)` – статистика и учительские страницы
-- `UserPassesTestMixin` – `AlumniView`
-- WebSocket – авторизация через session cookie в `QuizConsumer.connect()`
-
-Правило доступа у учительских страниц одно: `is_superuser` – там, где видно чужие
-имена и ответы (профили, отчёты, таблицы классов); `is_staff` – там, где работают
-с чужим контентом (модерация «Своей игры»). Это отдельный вопрос от
-`get_effective_quiz_settings()`: тот решает, назначен ли тест этому ученику, и
-работает поверх `@login_required`.
+Команда `python manage.py test config.test_api_docs` сверяет пути в таблицах с маршрутами Django и Channels. Каждый адрес указывается один раз. Для админки учитывается только точка входа, а раздача медиа в режиме разработки исключена. При изменении пути исправьте строку на странице соответствующего раздела. Методы, права доступа, параметры и ответы сверяйте отдельно по обработчику и его тестам.
